@@ -42,6 +42,8 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "couverture_visites" => crate::suivi::couverture_visites(base, f, o),
         "prospects" => crate::suivi::prospects(base, f, o),
         "segments_clients" => crate::competences::segments_clients(base, f, o),
+        "clients_a_risque" => crate::competences::clients_a_risque(base, f, o),
+        "remises_a_revoir" => crate::competences::remises_a_revoir(base, f, o),
         "clients_en_baisse" => mouvements(base, f, true, o),
         "clients_en_hausse" => mouvements(base, f, false, o),
         "clients_inactifs" => clients_inactifs(base, f, o),

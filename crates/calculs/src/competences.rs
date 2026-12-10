@@ -3,11 +3,11 @@
 use std::collections::BTreeMap;
 
 use base::tableau::{nombre, somme_exacte};
-use base::{Base, Filtre, Tableau, ToSql, euros, jour, nb, taux};
-use chrono::NaiveDate;
+use base::{Base, Filtre, Tableau, ToSql, euros, il_y_a_un_an, jour, nb, pourcent, taux};
+use chrono::{Duration, NaiveDate};
 use serde_json::Value;
 
-use crate::analyses::{douze_mois, sans_markdown};
+use crate::analyses::{aucune_vente, date_de, douze_mois, periode, sans_markdown, texte_de};
 use crate::{Options, R, Resultat};
 
 /// Jours depuis la dernière commande : récent, moyen, ancien au-delà.
@@ -156,5 +156,331 @@ pub fn segments_clients(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
         s.f.map_or(Value::Null, Value::from), s.m.map_or(Value::Null, Value::from),
     ]).collect();
     t.garder(o.limite.filter(|n| *n > 0));
+    Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &[]))
+}
+
+// --- Rythmes d'achat et signaux de risque ------------------------------------------------
+
+/// En dessous, pas de rythme habituel fiable pour un client.
+pub const COMMANDES_MIN: i64 = 4;
+/// Idem pour un produit chez un client.
+pub const ACHATS_MIN: i64 = 3;
+/// Silence d'au moins 2 fois le rythme habituel.
+pub const RUPTURE: f64 = 2.0;
+pub const RUPTURE_FORTE: f64 = 3.0;
+/// % de commandes en moins sur 90 jours, par rapport aux mêmes jours un an plus tôt.
+pub const BAISSE: f64 = 30.0;
+pub const SILENCE_PRODUIT: f64 = 60.0;
+pub const NIVEAUX: [&str; 3] = ["Élevé", "Moyen", "Faible"];
+/// Points de remise au-dessus des clients comparables, au moins, pour signaler une remise.
+pub const ECART_REMISE: f64 = 3.0;
+/// Autres clients du même type qui achètent le produit, au moins, pour comparer.
+pub const COMPARABLES_MIN: i64 = 3;
+
+/// Rythme d'achat d'un client, ou d'un produit chez un client, sur l'année qui précède sa dernière commande.
+#[derive(Debug, Clone)]
+pub struct Rythme {
+    pub client: String,
+    pub produit: Option<String>,
+    pub derniere: NaiveDate,
+    pub silence: i64,
+    pub rythme: Option<f64>,
+    pub pause_max: Option<f64>,
+    pub achats: i64,
+    pub annuel: f64,
+    pub recent: f64,
+    pub ancien: f64,
+    pub achats_anciens: i64,
+}
+
+/// Compte les commandes passées, facturées ou non. Les dates de `f` ne jouent pas.
+pub fn rythmes(base: &Base, f: &Filtre, par_produit: bool) -> R<Vec<Rythme>> {
+    let cles = if par_produit { "client, produit" } else { "client" };
+    let fin = base.bornes()?.1;
+    let un_an = il_y_a_un_an(fin);
+    let (ou, mut v) = f.sql(false);
+    for d in [fin, fin - Duration::days(90), un_an - Duration::days(90), un_an, un_an - Duration::days(90), un_an] {
+        v.push(Box::new(d));
+    }
+    let t = base.requete(&format!(r#"
+        WITH achats AS (SELECT {cles}, date_vente AS j, sum(montant)::DOUBLE AS m, sum(quantite) AS q
+                        FROM commandes WHERE {ou} AND montant > 0 GROUP BY ALL),
+             suite AS (SELECT *, max(j) OVER (PARTITION BY {cles}) AS derniere,
+                              date_diff('day', lag(j) OVER (PARTITION BY {cles} ORDER BY j), j) AS pause FROM achats)
+        SELECT {cles}, any_value(derniere) AS derniere, date_diff('day', any_value(derniere), ?::DATE) AS silence,
+               median(pause) FILTER (j > derniere - INTERVAL 1 YEAR)::DOUBLE AS rythme,
+               max(pause) FILTER (j > derniere - INTERVAL 1 YEAR)::DOUBLE AS pause_max,
+               count(*) FILTER (j > derniere - INTERVAL 1 YEAR) AS achats,
+               sum(m) FILTER (j > derniere - INTERVAL 1 YEAR) AS annuel,
+               coalesce(sum(m) FILTER (j > ?::DATE), 0) AS recent,
+               coalesce(sum(m) FILTER (j > ?::DATE AND j <= ?::DATE), 0) AS ancien,
+               count(*) FILTER (j > ?::DATE AND j <= ?::DATE) AS achats_anciens
+        FROM suite GROUP BY {cles} ORDER BY {cles}"#), &v)?;
+    let d = if par_produit { 1 } else { 0 };
+    Ok(t.lignes.iter().map(|l| Rythme {
+        client: texte_de(&l[0]),
+        produit: par_produit.then(|| texte_de(&l[1])),
+        derniere: date_de(&l[1 + d]).unwrap(),
+        silence: l[2 + d].as_i64().unwrap_or(0),
+        rythme: l[3 + d].as_f64(),
+        pause_max: l[4 + d].as_f64(),
+        achats: l[5 + d].as_i64().unwrap_or(0),
+        annuel: l[6 + d].as_f64().unwrap_or(0.0),
+        recent: l[7 + d].as_f64().unwrap_or(0.0),
+        ancien: l[8 + d].as_f64().unwrap_or(0.0),
+        achats_anciens: l[9 + d].as_i64().unwrap_or(0),
+    }).collect())
+}
+
+/// Produits achetés régulièrement, absents des dernières commandes d'un client qui, lui, a continué à commander.
+pub fn produits_abandonnes(base: &Base, f: &Filtre) -> R<Vec<Rythme>> {
+    let derniere: BTreeMap<String, NaiveDate> = rythmes(base, &Filtre { famille: vec![], produit: vec![], ..f.clone() }, false)?
+        .into_iter().map(|r| (r.client, r.derniere)).collect();
+    let mut l: Vec<Rythme> = rythmes(base, f, true)?.into_iter().filter(|r| {
+        let Some(client_derniere) = derniere.get(&r.client) else { return false };
+        let absence = (*client_derniere - r.derniere).num_days() as f64;
+        let (Some(rythme), Some(pause_max)) = (r.rythme, r.pause_max) else { return false };
+        let seuil = (rythme * RUPTURE_FORTE).max(SILENCE_PRODUIT);
+        r.achats >= ACHATS_MIN && absence >= seuil && absence > pause_max && r.silence <= 365
+    }).collect();
+    l.sort_by(|a, b| b.annuel.total_cmp(&a.annuel).then(a.produit.cmp(&b.produit)));
+    Ok(l)
+}
+
+/// Un client à risque : niveau et signaux.
+pub struct Signal {
+    pub r: Rythme,
+    pub niveau: &'static str,
+    pub signaux: String,
+    pub rupture: bool,
+    pub chute: bool,
+}
+
+/// Signaux de risque des clients qui ont commandé depuis moins d'un an.
+pub fn signaux(base: &Base, f: &Filtre) -> R<Vec<Signal>> {
+    let (premiere, fin) = base.bornes()?;
+    let couvert = premiere <= il_y_a_un_an(fin) - Duration::days(90);
+    let mut abandons: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for p in produits_abandonnes(base, f)? {
+        abandons.entry(p.client).or_default().push(p.produit.unwrap_or_default());
+    }
+    let mut sortie = Vec::new();
+    for r in rythmes(base, f, false)?.into_iter().filter(|r| r.silence <= 365) {
+        let silence = r.silence as f64;
+        // Une pause déjà vue dans l'année (congés, fermeture) n'est pas une rupture.
+        let rupture = r.achats >= COMMANDES_MIN
+            && r.rythme.is_some_and(|x| silence >= RUPTURE * x)
+            && r.pause_max.is_some_and(|p| silence > p);
+        let baisse = (couvert && r.ancien > 0.0).then(|| (r.recent - r.ancien) / r.ancien * 100.0);
+        // La chute doit se voir face à l'an dernier (saison) et face au rythme de l'année (hasard d'un trimestre).
+        let chute = baisse.is_some_and(|b| r.achats_anciens >= COMMANDES_MIN && b <= -BAISSE && r.recent <= r.annuel / 4.0 * (1.0 - BAISSE / 100.0));
+        let perdus = abandons.get(&r.client).cloned().unwrap_or_default();
+        let mut s = Vec::new();
+        if rupture {
+            s.push(format!("{} jours sans commande, rythme habituel {:.0} jours", r.silence, r.rythme.unwrap()));
+        }
+        if chute {
+            s.push(format!("commandes à {} sur 90 jours", pourcent(baisse.unwrap())));
+        }
+        if !perdus.is_empty() {
+            s.push(format!("{} ({}{})", nb(perdus.len() as i64, "produit abandonné"), perdus.iter().take(3).cloned().collect::<Vec<_>>().join(", "),
+                           if perdus.len() > 3 { "…" } else { "" }));
+        }
+        let fort = rupture && (chute || r.rythme.is_some_and(|x| silence >= RUPTURE_FORTE * x));
+        let niveau = if fort { NIVEAUX[0] } else if rupture || chute { NIVEAUX[1] } else if !perdus.is_empty() { NIVEAUX[2] } else { continue };
+        sortie.push(Signal { r, niveau, signaux: s.join(" ; "), rupture, chute });
+    }
+    Ok(sortie)
+}
+
+pub fn clients_a_risque(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    let fin = base.bornes()?.1;
+    let titre = format!("Clients à risque{}", f.perimetre());
+    let regles = format!("Un client est à risque s'il n'a pas commandé depuis au moins {RUPTURE:.0} fois son rythme habituel et plus longtemps que \
+        toutes ses pauses de l'année, ou si ses commandes sur 90 jours baissent d'au moins {BAISSE:.0} %, à la fois sur un an et face à son rythme \
+        de l'année. Le risque est faible s'il a seulement cessé de prendre un produit régulier. Les clients sans commande depuis plus d'un an ne \
+        sont pas repris.");
+    let mut d = signaux(base, f)?;
+    if d.is_empty() {
+        return Ok(Resultat::texte(titre, format!("Aucun signal de risque au {}. {regles}", jour(fin))));
+    }
+    let rang = |s: &Signal| NIVEAUX.iter().position(|n| *n == s.niveau).unwrap();
+    d.sort_by(|a, b| rang(a).cmp(&rang(b)).then(b.r.annuel.total_cmp(&a.r.annuel)).then(a.r.client.cmp(&b.r.client)));
+    let menace: Vec<&Signal> = d.iter().filter(|s| rang(s) < 2).collect();
+    let mut blocs = vec![if menace.is_empty() {
+        format!("Aucun client à risque au {}.", jour(fin))
+    } else {
+        format!("**{} à risque** au {}, dont {} en risque élevé. Commandes en jeu : **{}** par an.", nb(menace.len() as i64, "client"), jour(fin),
+                menace.iter().filter(|s| rang(s) == 0).count(), euros(somme_exacte(menace.iter().map(|s| s.r.annuel))))
+    }];
+    if d.len() > menace.len() {
+        blocs[0] += &format!(" Et {} en risque faible, pour un produit abandonné.", nb((d.len() - menace.len()) as i64, "client"));
+    }
+    let n = o.limite.filter(|n| *n > 0).unwrap_or(5).min(5);
+    blocs.push(format!("**À traiter d'abord**\n\n{}", d.iter().take(n).map(|s| format!("- **{}** ({}, {} par an) : {}",
+        sans_markdown(&s.r.client), s.niveau.to_lowercase(), euros(s.r.annuel), sans_markdown(&s.signaux))).collect::<Vec<_>>().join("\n")));
+    blocs.push(regles);
+    let mut t = Tableau::new(&["Client", "Risque", "Signaux", "CA annuel en jeu", "Dernière commande", "Jours sans commande", "Rythme habituel (jours)"]);
+    t.lignes = d.iter().map(|s| vec![
+        Value::String(s.r.client.clone()), Value::String(s.niveau.into()), Value::String(s.signaux.clone()), nombre(s.r.annuel),
+        base::tableau::date(s.r.derniere), s.r.silence.into(), s.r.rythme.map_or(Value::Null, nombre),
+    ]).collect();
+    t.garder(o.limite.filter(|n| *n > 0));
+    Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &["barres", "Client", "CA annuel en jeu"]))
+}
+
+// --- Remises comparées --------------------------------------------------------------------
+
+/// Arrondi comme numpy : au pair, à `n` décimales.
+fn arrondi(x: f64, n: i32) -> f64 {
+    let p = 10f64.powi(n);
+    (x * p).round_ties_even() / p
+}
+
+#[derive(Debug, Clone)]
+pub struct RemiseComparee {
+    pub client: String,
+    pub produit: String,
+    pub genre: String,
+    pub groupement: Value,
+    pub brut: f64,
+    pub net: f64,
+    pub vise: bool,
+    pub marge: Option<f64>,
+    pub brut_autres: f64,
+    pub net_autres: f64,
+    pub autres: i64,
+    pub remise: f64,
+    pub reference: Option<f64>,
+    pub ecart: Option<f64>,
+    pub en_trop: Option<f64>,
+}
+
+/// Par client et produit, sur la période de `f` : sa remise, et celle des autres clients du même type sur ce produit
+/// (de tous les autres clients si son type n'est pas renseigné). Les filtres de client, de ville et de groupement
+/// choisissent les clients examinés, pas ceux qui servent de comparaison.
+pub fn remises_comparees(base: &Base, f: &Filtre) -> R<Vec<RemiseComparee>> {
+    let mut g = Filtre::periode(f.debut, f.fin);
+    g.client = f.client.clone();
+    g.ville = f.ville.clone();
+    g.groupement = f.groupement.clone();
+    g.commercial = f.commercial.clone();
+    let (vises, mut v) = g.sql(false);
+    let mut h = Filtre::periode(f.debut, f.fin);
+    h.famille = f.famille.clone();
+    h.produit = f.produit.clone();
+    let (ou, v2) = h.sql(true);
+    v.extend(v2);
+    let t = base.requete(&format!(r#"
+        WITH l AS (SELECT client, produit, groupement, montant_brut, montant, cout_revient, {vises} AS vise
+                   FROM ventes WHERE {ou} AND montant_brut IS NOT NULL)
+        SELECT l.client, l.produit, coalesce(any_value(nullif(trim(t.type), '')), '') AS genre, any_value(l.groupement) AS groupement,
+               sum(l.montant_brut)::DOUBLE AS brut, sum(l.montant)::DOUBLE AS net, bool_or(l.vise) AS vise,
+               (sum(l.montant) FILTER (l.cout_revient IS NOT NULL)::DOUBLE - sum(l.cout_revient))
+                 / nullif(sum(l.montant) FILTER (l.cout_revient IS NOT NULL), 0)::DOUBLE * 100 AS marge
+        FROM l LEFT JOIN (SELECT nom, type FROM clients) t ON t.nom = l.client
+        GROUP BY 1, 2 HAVING sum(l.montant_brut) > 0 ORDER BY 1, 2"#), &v)?;
+    let mut d: Vec<RemiseComparee> = t.lignes.iter().map(|l| RemiseComparee {
+        client: texte_de(&l[0]), produit: texte_de(&l[1]), genre: texte_de(&l[2]), groupement: l[3].clone(),
+        brut: l[4].as_f64().unwrap_or(0.0), net: l[5].as_f64().unwrap_or(0.0), vise: l[6].as_bool().unwrap_or(false), marge: l[7].as_f64(),
+        brut_autres: 0.0, net_autres: 0.0, autres: 0, remise: 0.0, reference: None, ecart: None, en_trop: None,
+    }).collect();
+    // Sommes par produit et type, et par produit.
+    let mut meme: BTreeMap<(String, String), (Vec<f64>, Vec<f64>, i64)> = BTreeMap::new();
+    let mut tous: BTreeMap<String, (Vec<f64>, Vec<f64>, i64)> = BTreeMap::new();
+    for x in &d {
+        let m = meme.entry((x.produit.clone(), x.genre.clone())).or_default();
+        m.0.push(x.brut);
+        m.1.push(x.net);
+        m.2 += 1;
+        let a = tous.entry(x.produit.clone()).or_default();
+        a.0.push(x.brut);
+        a.1.push(x.net);
+        a.2 += 1;
+    }
+    for x in &mut d {
+        let (b, n, c) = if x.genre.is_empty() { &tous[&x.produit] } else { &meme[&(x.produit.clone(), x.genre.clone())] };
+        x.brut_autres = somme_exacte(b.iter().copied()) - x.brut;
+        x.net_autres = somme_exacte(n.iter().copied()) - x.net;
+        x.autres = c - 1;
+        x.remise = (1.0 - x.net / x.brut) * 100.0;
+        x.reference = (x.brut_autres > 0.0).then(|| (1.0 - x.net_autres / x.brut_autres) * 100.0);
+        x.ecart = x.reference.map(|r| arrondi(x.remise - r, 2));
+        // Ce que le client aurait payé en plus avec la remise des autres.
+        x.en_trop = x.reference.map(|r| x.brut * (x.remise - r) / 100.0);
+    }
+    Ok(d)
+}
+
+fn fois(x: f64) -> String {
+    format!("{x:.1} fois").replace('.', ",")
+}
+
+/// Remises nettement plus fortes que celles des clients comparables, sur le même produit et la même période.
+pub fn remises_a_revoir(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    let titre = format!("Remises à revoir{}", f.perimetre());
+    let k = base.indicateurs(f)?;
+    if k.lignes == 0 {
+        return Ok(Resultat::texte(titre, aucune_vente(base, f)?));
+    }
+    if k.remise.is_none() {
+        return Ok(Resultat::texte(titre, "Les remises ne sont pas renseignées dans votre fichier. \
+            Importez la colonne « Remise % », ou le prix unitaire avant remise avec la quantité."));
+    }
+    let regles = format!("Chaque remise est comparée, produit par produit et {}, à celle des autres clients du même type, ou de tous les autres \
+        clients si le type n'est pas renseigné dans la fiche. Il faut au moins {COMPARABLES_MIN} autres clients qui achètent le produit. Sont retenues \
+        les remises plus fortes d'au moins {ECART_REMISE:.0} points. La remise en trop est ce que le client aurait payé en plus avec la remise des autres. \
+        Un écart peut être voulu : gros volumes (comparez les achats au tarif), conditions d'un groupement, geste commercial. Sans l'une de ces \
+        raisons, une remise maintenue demande une contrepartie : plus de volume, une gamme en plus, un engagement.", periode(f));
+    let d: Vec<RemiseComparee> = remises_comparees(base, f)?.into_iter()
+        .filter(|x| x.vise && x.autres >= COMPARABLES_MIN && x.reference.is_some()).collect();
+    if d.is_empty() {
+        return Ok(Resultat::texte(titre, format!("Pas assez de clients comparables {} pour juger les remises. {regles}", periode(f))));
+    }
+    let distincts = |l: &[RemiseComparee], c: fn(&RemiseComparee) -> &str| l.iter().map(c).collect::<std::collections::BTreeSet<_>>().len() as i64;
+    let compares = format!("{} comparés chez {}", nb(distincts(&d, |x| &x.produit), "produit"), nb(distincts(&d, |x| &x.client), "client"));
+    let d: Vec<RemiseComparee> = d.into_iter().filter(|x| x.ecart.is_some_and(|e| e >= ECART_REMISE)).collect();
+    if d.is_empty() {
+        return Ok(Resultat::texte(titre, format!("Aucune remise au-dessus de celles des clients comparables {} ({compares}). {regles}", periode(f))));
+    }
+    let mut par_client: BTreeMap<&str, (Vec<f64>, i64)> = BTreeMap::new();
+    for x in &d {
+        let e = par_client.entry(x.client.as_str()).or_default();
+        e.0.push(x.en_trop.unwrap_or(0.0));
+        e.1 += 1;
+    }
+    let mut clients: Vec<(String, f64, i64)> = par_client.into_iter().map(|(c, (m, n))| (c.to_string(), somme_exacte(m.into_iter()), n)).collect();
+    clients.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+    if let Some(n) = o.limite.filter(|n| *n > 0) {
+        clients.truncate(n);
+    }
+    let rang = |c: &str| clients.iter().position(|x| x.0 == c);
+    let mut d: Vec<RemiseComparee> = d.into_iter().filter(|x| rang(&x.client).is_some()).collect();
+    d.sort_by(|a, b| rang(&a.client).cmp(&rang(&b.client)).then(b.en_trop.unwrap_or(0.0).total_cmp(&a.en_trop.unwrap_or(0.0)))
+        .then(a.produit.cmp(&b.produit)));
+    let n = clients.len();
+    let mut blocs = vec![format!("**{}** {} des remises au-dessus de celles des clients comparables {}, pour **{}** de remise en trop ({compares}).",
+                                 nb(n as i64, "client"), if n > 1 { "ont" } else { "a" }, periode(f),
+                                 euros(somme_exacte(clients.iter().map(|c| c.1))))];
+    let lignes: Vec<String> = clients.iter().take(5).map(|(c, en_trop, produits)| {
+        let pire = d.iter().find(|x| &x.client == c).unwrap();
+        let autres = if *produits > 1 { format!(", et {}", nb(produits - 1, "autre produit")) } else { String::new() };
+        let volume = pire.brut / (pire.brut_autres / pire.autres as f64);
+        format!("- **{}** : {} en trop, surtout sur {} ({} contre {}, pour des achats à {} la moyenne des comparables){autres}",
+                sans_markdown(c), euros(*en_trop), sans_markdown(&pire.produit), taux(pire.remise), taux(pire.reference.unwrap()), fois(volume))
+    }).collect();
+    blocs.push(format!("**À regarder d'abord**\n\n{}", lignes.join("\n")));
+    blocs.push(regles);
+    let mut t = Tableau::new(&["Client", "Produit", "Remise %", "Remise des comparables %", "Points de remise en plus", "Remise en trop",
+                               "Comparé à", "Achats au tarif", "Achats au tarif des comparables, en moyenne", "Marge restante %", "Groupement"]);
+    t.lignes = d.iter().map(|x| vec![
+        Value::String(x.client.clone()), Value::String(x.produit.clone()), nombre(x.remise), x.reference.map_or(Value::Null, nombre),
+        x.ecart.map_or(Value::Null, |e| nombre(arrondi(e, 1))), x.en_trop.map_or(Value::Null, nombre),
+        Value::String(format!("{} : {}", if x.genre.is_empty() { "tous les clients" } else { &x.genre }, nb(x.autres, "autre client"))),
+        nombre(x.brut), nombre(x.brut_autres / x.autres as f64), x.marge.map_or(Value::Null, nombre), x.groupement.clone(),
+    ]).collect();
+    if t.tout_vide("Marge restante %") {
+        t.retirer("Marge restante %");
+    }
     Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &[]))
 }

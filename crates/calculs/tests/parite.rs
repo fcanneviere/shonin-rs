@@ -51,7 +51,10 @@ fn ecart(r: &calculs::Reponse, attendu: &Value) -> Option<String> {
         return Some(format!("titre\n  rust     : {}\n  maquette : {}", res.titre, a["titre"]));
     }
     if res.texte != a["texte"].as_str().unwrap_or("") {
-        return Some(format!("texte\n  rust     : {}\n  maquette : {}", res.texte, a["texte"].as_str().unwrap_or("")));
+        let m = a["texte"].as_str().unwrap_or("");
+        let i = res.texte.chars().zip(m.chars()).take_while(|(x, y)| x == y).count();
+        let suite = |s: &str| s.chars().skip(i).take(40).collect::<String>();
+        return Some(format!("texte, écart au caractère {i}\n  rust     : {:?}\n  maquette : {:?}", suite(&res.texte), suite(m)));
     }
     if r.calcul != attendu["source"].as_str().unwrap_or("") {
         return Some(format!("ligne Calcul\n  rust     : {}\n  maquette : {}", r.calcul, attendu["source"]));
