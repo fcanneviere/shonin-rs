@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/*", "app/src-tauri"]
 
 # Les calculs et le modèle sont lents sans optimisation, même pendant le développement.
 [profile.dev.package."*"]

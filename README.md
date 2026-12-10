@@ -16,7 +16,7 @@ Ce projet remplace la maquette Python (dépôt `C:\dev\Shonin`, étiquette `maqu
 | Modèle | Ministral 3 3B Instruct Q4_K_M | Retenu par l'évaluation de la maquette |
 | Machine visée | 16 Go, processeur seul | Le processeur graphique viendra plus tard |
 | Installation | Installeur léger ; le modèle est téléchargé au premier lancement et vérifié par son empreinte | L'installeur NSIS tient mal au-delà de 2 Go |
-| Fonctions | Toutes celles de la maquette | Sauf la fiche PDF, à confirmer par l'étude terrain |
+| Fonctions | Toutes celles de la maquette | Sauf la fiche PDF, jugée inutile à l'interview |
 
 ## Où en est l'étape 0 (10/12/2026)
 
@@ -42,6 +42,17 @@ target/release/essai ca                 # chiffre d'affaires de la base de réf�
 target/release/essai fiches reference/modele/fiches.jsonl.gz   # moteur comparé à la maquette (20 min)
 target/release/essai question "Où en est mon chiffre ?"
 ```
+
+Interface (dans `app/`) :
+
+```bash
+npm run dev        # dans le navigateur, http://localhost:5173
+npm run fenetre    # dans la fenêtre Shonin, rechargée à chaque changement
+npm run livrer     # target/release/shonin.exe et l'installeur
+                   # target/release/bundle/nsis/Shonin_0.1.0_x64-setup.exe
+```
+
+L'installeur (2 Mo) s'installe sans droits d'administrateur. La fenêtre n'ouvre aucun port : l'interface est servie de l'intérieur du programme. Seul `npm run fenetre` passe par le port 5173 de la machine, pendant le développement.
 
 Le modèle est cherché dans `%LOCALAPPDATA%\Shonin\modeles` (ou `SHONIN_MODELE`).
 
