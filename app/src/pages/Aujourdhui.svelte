@@ -2,6 +2,7 @@
   import { SvelteSet } from "svelte/reactivity";
   import Icone from "../lib/Icone.svelte";
   import Jauge from "../lib/Jauge.svelte";
+  import Carte from "../lib/Carte.svelte";
   import {
     D, AUJOURDHUI, client, clientsVisibles, visitesDuJour, comptesRendusAEcrire, actionsEchues, prospectsARelancer,
     incidentsOuverts, ruptures, couleurSegment, couleurRisque, dansPerimetre,
@@ -139,6 +140,13 @@
     </div>
 
     <div class="pile">
+      {#if journee.length}
+        <section class="carte" aria-labelledby="trajet">
+          <div class="carte-titre"><Icone nom="lieu" /><h2 id="trajet">Mes visites du jour</h2>
+            <button class="lien" onclick={() => aller("agenda", "tournee")}>Tournée</button></div>
+          <Carte clients={journee.map((v) => client(v.client)).filter((c) => c != null)} etapes={journee.map((v) => v.heure ?? "")} hauteur="300px" />
+        </section>
+      {/if}
       <section class="carte" aria-labelledby="surveiller">
         <div class="carte-titre"><Icone nom="alerte" /><h2 id="surveiller">À surveiller</h2></div>
         <div class="pile">
