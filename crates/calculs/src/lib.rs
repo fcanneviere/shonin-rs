@@ -73,6 +73,8 @@ pub struct Options {
     pub mesure: Option<String>,
     /// Éléments cités, pour les objectifs : axe au pluriel → noms.
     pub sur: Vec<(String, Vec<String>)>,
+    /// Portées demandées pour les objectifs (« types », « familles »…) ; vide : les objectifs globaux ; `None` : tous.
+    pub portee: Option<Vec<String>>,
     pub nom_operation: Option<String>,
     /// Numéro de l'opération choisie.
     pub operation: Option<i64>,
@@ -108,6 +110,8 @@ impl Options {
                     .map(|(k, l)| (k.clone(), l.as_array().map_or(vec![], |l| l.iter().filter_map(|n| n.as_str().map(String::from)).collect())))
                     .collect()
             }),
+            portee: v.get("portee").and_then(Value::as_array)
+                .map(|l| l.iter().filter_map(|n| n.as_str().map(String::from)).collect()),
             nom_operation: texte("nom_operation"),
             operation: v.get("operation").and_then(Value::as_i64),
             sens: texte("sens"),

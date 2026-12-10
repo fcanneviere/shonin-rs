@@ -710,7 +710,7 @@ fn noms_axe<'a>(f: &'a Filtre, axe: &str) -> &'a Vec<String> {
     f.axes().into_iter().find(|(a, _)| *a == axe).map(|(_, n)| n).unwrap()
 }
 
-pub(crate) fn periode_courte(debut: NaiveDate, fin: NaiveDate) -> String {
+pub fn periode_courte(debut: NaiveDate, fin: NaiveDate) -> String {
     if debut == fin {
         jour(debut)
     } else if debut.year() == fin.year() {

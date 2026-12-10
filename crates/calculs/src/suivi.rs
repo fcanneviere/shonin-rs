@@ -1007,6 +1007,11 @@ pub fn suivi_objectifs(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
     if let Some(m) = o.mesure.as_deref() {
         retenus.retain(|x| x.mesure == m);
     }
+    // Portées demandées (« par famille ») ; aucune : les objectifs globaux.
+    if let Some(portee) = &o.portee {
+        retenus.retain(|x| if portee.is_empty() { PORTEES.iter().all(|c| x.portee(c).is_empty()) }
+                           else { portee.iter().any(|c| PORTEES.contains(&c.as_str()) && !x.portee(c).is_empty()) });
+    }
     for (colonne, noms) in &o.sur {
         if !PORTEES.contains(&colonne.as_str()) {
             continue;

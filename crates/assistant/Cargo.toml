@@ -1,0 +1,16 @@
+[package]
+name = "assistant"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+base = { path = "../base" }
+calculs = { path = "../calculs" }
+chrono = "0.4.46"
+fancy-regex = "0.14"
+thiserror = "2.0.21"
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+flate2 = "1.1.11"
