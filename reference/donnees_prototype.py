@@ -95,6 +95,19 @@ produits = requete(con, f"""
         WHERE date_vente > DATE '{AUJOURDHUI}' - INTERVAL 365 DAY GROUP BY produit) v USING (produit)
     ORDER BY famille, produit""")
 
+# Commandes des deux dernières années, avec leurs lignes (produit, quantité, tarif, remise, montant).
+commandes = []
+for cmd in requete(con, f"""
+        SELECT client, commande AS numero, min(coalesce(date_commande, date_facture))::DATE AS commande_le,
+               max(date_livraison)::DATE AS livree_le, max(date_facture)::DATE AS facturee_le,
+               bool_or(date_facture IS NULL) AS a_facturer, bool_or(date_livraison IS NULL AND date_facture IS NULL) AS a_livrer,
+               sum(montant)::DOUBLE AS montant,
+               list([produit, quantite::VARCHAR, tarif::VARCHAR, remise::VARCHAR, montant::VARCHAR] ORDER BY produit) AS lignes
+        FROM commandes WHERE date_vente > DATE '{AUJOURDHUI}' - INTERVAL 730 DAY
+        GROUP BY client, commande ORDER BY client, commande_le DESC"""):
+    cmd["lignes"] = [[l[0], *(float(v) if v is not None else None for v in l[1:])] for l in cmd["lignes"]]
+    commandes.append(cmd)
+
 ca = analyses.chiffre_affaires(con, annee)
 donnees = {
     "aujourdhui": AUJOURDHUI.isoformat(),
@@ -129,11 +142,12 @@ donnees = {
                                     AND date_vente > DATE '{AUJOURDHUI}' - INTERVAL 730 DAY)::DOUBLE AS ca12_avant,
                max(date_vente)::DATE AS derniere
         FROM ventes GROUP BY ALL ORDER BY ALL"""),
+    "commandes": commandes,
     "carnet": requete(con, "SELECT client, sum(montant)::DOUBLE AS montant FROM lignes WHERE date_facture IS NULL GROUP BY ALL"),
     "chiffre_affaires": {"titre": ca.titre, "texte": ca.texte},
     "segments_resume": competences.segments_clients(con, douze).texte,
     "risques_resume": competences.clients_a_risque(con, douze).texte,
 }
 SORTIE.parent.mkdir(parents=True, exist_ok=True)
-SORTIE.write_text(json.dumps(donnees, ensure_ascii=False, indent=1), encoding="utf-8")
+SORTIE.write_text(json.dumps(donnees, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print(SORTIE, round(SORTIE.stat().st_size / 1024), "Ko,", len(clients), "clients")

@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
+  import CommandesClient from "../lib/CommandesClient.svelte";
   import {
     D, AUJOURDHUI, client as trouver, visitesDuClient, couleurSegment, couleurRisque,
   } from "../lib/donnees";
@@ -27,7 +28,8 @@
 
   const onglets = [
     { id: "preparer", libelle: "Préparer la visite" },
-    { id: "historique", libelle: "Historique" },
+    { id: "historique", libelle: "Visites" },
+    { id: "commandes", libelle: "Commandes" },
     { id: "contacts", libelle: "Contacts" },
     { id: "comptes", libelle: "Comptes et conditions" },
   ];
@@ -251,9 +253,12 @@
             <div><div class="etiquette">Évolution</div><div class="chiffre moyen {evolution != null && evolution < 0 ? 'baisse' : 'hausse'}">{pourcent(evolution)}</div></div>
             <div><div class="etiquette">Commandes sur 12 mois</div><div class="chiffre moyen">{c.commandes12 ?? 0}</div></div>
           </div>
-          <p class="discret petit-texte" style="margin-top: 12px">Dans le produit : courbe mensuelle, ventes par année et par produit, commandes ligne à ligne (comme la fiche de la maquette).</p>
+          <button class="bouton petit" style="margin-top: 14px" onclick={() => ouvrirClient(nom, "commandes")}><Icone nom="liste" taille={18} /> Voir les commandes</button>
         </section>
       </div>
+
+    {:else if onglet === "commandes"}
+      {#key nom}<CommandesClient {nom} />{/key}
 
     {:else if onglet === "contacts"}
       <div class="grille-2">

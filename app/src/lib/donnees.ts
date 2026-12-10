@@ -33,6 +33,11 @@ interface Donnees {
   ventes_mois: { client: string; annee: number; mois: number; ca: number; marge: number }[];
   ventes_produits: { client: string; produit: string; famille: string; ca12: number | null; ca12_avant: number | null; derniere: string }[];
   carnet: { client: string; montant: number }[];
+  commandes: {
+    client: string; numero: string; commande_le: string; livree_le: string | null; facturee_le: string | null;
+    a_facturer: boolean; a_livrer: boolean; montant: number;
+    lignes: [string, number | null, number | null, number | null, number][]; // produit, quantité, tarif, remise %, montant
+  }[];
   chiffre_affaires: { titre: string; texte: string }; segments_resume: string; risques_resume: string;
 }
 
