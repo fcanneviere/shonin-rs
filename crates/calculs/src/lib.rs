@@ -69,6 +69,8 @@ pub struct Options {
     /// Éléments cités, pour les objectifs : axe au pluriel → noms.
     pub sur: Vec<(String, Vec<String>)>,
     pub nom_operation: Option<String>,
+    /// « baisse » ou « hausse » : le sens que la question suppose.
+    pub sens: Option<String>,
 }
 
 fn date_json(v: &Value) -> R<NaiveDate> {
@@ -98,6 +100,7 @@ impl Options {
                     .collect()
             }),
             nom_operation: texte("nom_operation"),
+            sens: texte("sens"),
         })
     }
 

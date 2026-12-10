@@ -33,6 +33,7 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "quantites" => quantites(base, f, o),
         "nombre" => nombre_de(base, f, o),
         "comparer" => comparer(base, f, o),
+        "analyse_ventes" => analyse_ventes(base, f, o),
         "clients_en_baisse" => mouvements(base, f, true, o),
         "clients_en_hausse" => mouvements(base, f, false, o),
         "clients_inactifs" => clients_inactifs(base, f, o),
@@ -881,4 +882,251 @@ fn produits_a_proposer(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
         euros(reel(t.premiere("CA annuel habituel")).unwrap_or(0.0)), jour(an.fin));
     t.garder(o.limite.or(Some(10)).filter(|n| *n > 0));
     Ok(Resultat::avec(titre, texte, t, &["barres", "Produit", "Pertinence %"]))
+}
+
+// --- Explication d'un écart -----------------------------------------------------------
+
+/// Ventes d'un couple client et produit, sur la période et sur la période de comparaison.
+struct Couple {
+    client: String,
+    produit: String,
+    famille: String,
+    ville: String,
+    ca: f64,
+    ca0: f64,
+    q: Option<f64>,
+    q0: Option<f64>,
+    brut: Option<f64>,
+    brut0: Option<f64>,
+    /// Présent sur la période, sur la période de comparaison.
+    maintenant: bool,
+    avant: bool,
+}
+
+impl Couple {
+    fn ecart(&self) -> f64 {
+        self.ca - self.ca0
+    }
+    fn axe(&self, nom: &str) -> &str {
+        match nom {
+            "client" => &self.client,
+            "produit" => &self.produit,
+            "famille" => &self.famille,
+            _ => &self.ville,
+        }
+    }
+}
+
+/// Cause d'un écart : libellé, montant et noms les plus concernés.
+type Cause = (&'static str, f64, Vec<String>);
+
+/// Décompose l'écart de CA entre deux périodes. Rend le détail par client et produit, puis les causes,
+/// dont la somme est exactement l'écart.
+fn causes_ecart(base: &Base, f: &Filtre, avant: &Filtre) -> R<(Vec<Couple>, Vec<Cause>)> {
+    type Ventes = BTreeMap<(String, String), (String, String, f64, Option<f64>, Option<f64>)>;
+    let lire = |g: &Filtre| -> R<Ventes> {
+        let (ou, v) = g.sql(true);
+        // Une quantité ou un tarif manquant rend le total du produit inutilisable : vide.
+        let t = base.requete(&format!(
+            "SELECT client, produit, any_value(famille), any_value(ville), sum(montant)::DOUBLE,
+                    CASE WHEN count(quantite) = count(*) THEN sum(quantite) END::DOUBLE,
+                    CASE WHEN count(montant_brut) = count(*) THEN sum(montant_brut) END::DOUBLE
+             FROM ventes WHERE {ou} GROUP BY 1, 2"), &v)?;
+        Ok(t.lignes.iter().map(|l| ((texte_de(&l[0]), texte_de(&l[1])),
+                                    (texte_de(&l[2]), texte_de(&l[3]), reel(&l[4]).unwrap_or(0.0), reel(&l[5]), reel(&l[6])))).collect())
+    };
+    let (a, b) = (lire(f)?, lire(avant)?);
+    let mut cles: Vec<&(String, String)> = a.keys().chain(b.keys()).collect();
+    cles.sort();
+    cles.dedup();
+    let d: Vec<Couple> = cles.into_iter().map(|cle| {
+        let (x, y) = (a.get(cle), b.get(cle));
+        let (famille, ville) = x.or(y).map(|v| (v.0.clone(), v.1.clone())).unwrap();
+        Couple {
+            client: cle.0.clone(), produit: cle.1.clone(), famille, ville,
+            ca: x.map_or(0.0, |v| v.2), ca0: y.map_or(0.0, |v| v.2),
+            q: x.and_then(|v| v.3), q0: y.and_then(|v| v.3), brut: x.and_then(|v| v.4), brut0: y.and_then(|v| v.4),
+            maintenant: x.is_some(), avant: y.is_some(),
+        }
+    }).collect();
+    let causes = regrouper_causes(&d);
+    Ok((d, causes))
+}
+
+fn regrouper_causes(d: &[Couple]) -> Vec<Cause> {
+    let actuels: Vec<&str> = d.iter().filter(|c| c.maintenant).map(|c| c.client.as_str()).collect();
+    let anciens: Vec<&str> = d.iter().filter(|c| c.avant).map(|c| c.client.as_str()).collect();
+    let perdu = |c: &Couple| !actuels.contains(&c.client.as_str());
+    let gagne = |c: &Couple| !anciens.contains(&c.client.as_str());
+    let suivi = |c: &Couple| c.maintenant && c.avant;
+    let mesurable = |c: &Couple| suivi(c) && c.q.is_some_and(|q| q > 0.0) && c.q0.is_some_and(|q| q > 0.0);
+    let detaille = |c: &Couple| mesurable(c) && c.brut.is_some_and(|b| b > 0.0) && c.brut0.is_some_and(|b| b > 0.0);
+    // CA = quantité × tarif × (1 − remise). On fait varier un terme après l'autre : la somme redonne l'écart.
+    let volume = |c: &Couple| (c.q.unwrap() - c.q0.unwrap()) * c.ca0 / c.q0.unwrap();
+    let tarif = |c: &Couple| (c.brut.unwrap() - c.q.unwrap() * c.brut0.unwrap() / c.q0.unwrap()) * c.ca0 / c.brut0.unwrap();
+    let remise = |c: &Couple| c.ca - c.brut.unwrap() * c.ca0 / c.brut0.unwrap();
+
+    type Regle<'a> = (&'static str, Box<dyn Fn(&Couple) -> bool + 'a>, Box<dyn Fn(&Couple) -> f64 + 'a>, &'static str);
+    let regles: Vec<Regle> = vec![
+        ("Clients sans achat facturé sur la période", Box::new(perdu), Box::new(Couple::ecart), "client"),
+        ("Nouveaux clients", Box::new(gagne), Box::new(Couple::ecart), "client"),
+        ("Produits qui ne sont plus achetés", Box::new(|c: &Couple| !c.maintenant && !perdu(c)), Box::new(Couple::ecart), "produit"),
+        ("Nouveaux produits achetés", Box::new(|c: &Couple| !c.avant && !gagne(c)), Box::new(Couple::ecart), "produit"),
+        ("Quantités en baisse", Box::new(|c: &Couple| mesurable(c) && volume(c) < 0.0), Box::new(volume), "produit"),
+        ("Quantités en hausse", Box::new(|c: &Couple| mesurable(c) && volume(c) > 0.0), Box::new(volume), "produit"),
+        ("Évolution des tarifs", Box::new(detaille), Box::new(tarif), "produit"),
+        ("Évolution des remises", Box::new(detaille), Box::new(remise), "produit"),
+        ("Évolution des prix nets", Box::new(|c: &Couple| mesurable(c) && !detaille(c)), Box::new(|c: &Couple| c.ecart() - volume(c)), "produit"),
+        ("Autres écarts, sans quantité exploitable", Box::new(|c: &Couple| suivi(c) && !mesurable(c)), Box::new(Couple::ecart), "produit"),
+    ];
+    let mut causes = Vec::new();
+    for (libelle, masque, montant, nom) in &regles {
+        let retenus: Vec<&Couple> = d.iter().filter(|c| masque(c)).collect();
+        let total = somme_exacte(retenus.iter().map(|c| montant(c)));
+        if total.abs() >= 0.005 {
+            let signe = if total > 0.0 { 1.0 } else { -1.0 };
+            let mut par_nom: BTreeMap<&str, Vec<f64>> = BTreeMap::new();
+            for c in &retenus {
+                par_nom.entry(c.axe(nom)).or_default().push(montant(c) * signe);
+            }
+            let mut par_nom: Vec<(&str, f64)> = par_nom.into_iter().map(|(n, m)| (n, somme_exacte(m.into_iter()))).collect();
+            par_nom.sort_by(|x, y| y.1.total_cmp(&x.1));
+            let noms = par_nom.iter().filter(|(_, m)| *m > 0.0).take(3).map(|(n, _)| n.to_string()).collect();
+            causes.push((*libelle, total, noms));
+        }
+    }
+    causes.sort_by(|x, y| y.1.abs().total_cmp(&x.1.abs()));
+    causes
+}
+
+/// Bilan des ventes et origine chiffrée de l'écart avec un an plus tôt, ou entre deux périodes citées.
+fn analyse_ventes(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    let titre = format!("Analyse des ventes{}", f.perimetre());
+    let dimension = dimension_par_defaut(f, o);
+    if !["client", "ville", "famille", "produit"].contains(&dimension.as_str()) {
+        // La maquette lève une erreur ici (écart connu, voir reference/README.md).
+        return Err(Erreur::Option("L'analyse des ventes se détaille par client, ville, famille ou produit.".into()));
+    }
+    let mut notes: Vec<String> = Vec::new();
+    let mut f = f.clone();
+    let avant = if !o.periodes.is_empty() {
+        let mut p = o.periodes.clone();
+        p.sort();
+        let ((d0, e0), (d1, e1)) = (p[0], p[1]);
+        f = Filtre { debut: d1, fin: e1, ..f };
+        if ((e1 - d1).num_days() - (e0 - d0).num_days()).abs() > 3 {
+            notes.push("**Attention :** les deux périodes n'ont pas la même durée.".into());
+        }
+        Filtre { debut: d0, fin: e0, ..f.clone() }
+    } else {
+        let mut avant = base.periode_precedente(&f)?;
+        if avant.is_none() && !o.explicite {
+            let an = douze_mois(base)?;
+            f = Filtre { debut: an.debut, fin: an.fin, ..f };
+            avant = base.periode_precedente(&f)?;
+            notes.push("La période du filtre n'a pas d'équivalent un an plus tôt : calcul sur les 12 derniers mois.".into());
+        }
+        match avant {
+            Some(a) => a,
+            None => {
+                let r = chiffre_affaires(base, &f)?;
+                return Ok(Resultat::texte(titre, r.texte + " Comparaison impossible : la période dépasse un an, ou la base ne couvre pas \
+                    la même période un an plus tôt."));
+            }
+        }
+    };
+    let (detail, causes) = causes_ecart(base, &f, &avant)?;
+    if detail.is_empty() {
+        return Ok(Resultat::texte(titre, aucune_vente(base, &f)? + &en_portefeuille(base, &f)?));
+    }
+    let (k, k0) = (base.indicateurs(&f)?, base.indicateurs(&avant)?);
+    let ecart = k.ca - k0.ca;
+    let mut blocs = Vec::new();
+    if let Some(sens) = o.sens.as_deref().filter(|s| !s.is_empty()) {
+        if ecart != 0.0 && (ecart < 0.0) != (sens == "baisse") {
+            blocs.push(format!("Sur cette période, le CA n'est pas en {sens} : il {}.", if ecart > 0.0 { "progresse" } else { "recule" }));
+        }
+    }
+    blocs.push(format!("**{}** facturés {}, contre {} {} : **{}**{}.", euros(k.ca), periode(&f), euros(k0.ca), periode(&avant),
+                       euros(ecart), variation(k.ca, k0.ca).map(|e| format!(" ({})", pourcent(e))).unwrap_or_default()));
+    // Un client qui s'est arrêté n'est pas un client qui commande moins.
+    let fin = base.bornes()?.1;
+    if f.client.len() == 1 && f.fin == fin {
+        let mut g = Filtre::periode(f.debut, fin);
+        g.client = f.client.clone();
+        if let Some(derniere) = base.derniere_commande(&g)? {
+            let arret = (fin - derniere).num_days();
+            blocs.push(if arret >= 60 {
+                format!("**Ce client n'a rien commandé depuis {arret} jours** (dernière commande le {}).", jour(derniere))
+            } else {
+                format!("Dernière commande le {}.", jour(derniere))
+            });
+        }
+    }
+    let visibles: Vec<&Cause> = causes.iter().filter(|c| c.1.abs() >= 0.5).collect();
+    if !visibles.is_empty() {
+        let lignes: Vec<String> = visibles.iter().map(|(libelle, montant, noms)| {
+            let noms = if noms.is_empty() { String::new() } else { format!(" ({})", noms.iter().map(|n| sans_markdown(n)).collect::<Vec<_>>().join(", ")) };
+            format!("- {libelle} : **{}{}**{noms}", if *montant > 0.0 { "+" } else { "" }, euros(*montant))
+        }).collect();
+        blocs.push(format!("**D'où vient l'écart**\n\n{}", lignes.join("\n")));
+    }
+    let rythme = |g: &Filtre| -> R<i64> {
+        let (ou, v) = g.sql(true);
+        Ok(base.ligne(&format!("SELECT count(DISTINCT commande) FROM ventes WHERE {ou} AND montant > 0"), &v, |r| r.get(0))?)
+    };
+    let (n, n0) = (rythme(&f)?, rythme(&avant)?);
+    let mut faits = vec![format!("- Commandes facturées : {n}, contre {n0}")];
+    if n > 0 && n0 > 0 {
+        faits.push(format!("- CA par commande : {}, contre {}", euros(k.ca / n as f64), euros(k0.ca / n0 as f64)));
+    }
+    if let (Some(r), Some(r0)) = (k.remise, k0.remise) {
+        faits.push(format!("- Remise moyenne : {}, contre {}", taux(r), taux(r0)));
+    }
+    if o.periodes.is_empty() {
+        let (mois, avec_avant) = par_mois(base, &f)?;
+        if !avec_avant {
+            return Err(Erreur::Option("pas de période de comparaison pour les mois".into()));
+        }
+        let signe = if ecart >= 0.0 { 1.0 } else { -1.0 };
+        let mut forts: Vec<(String, f64, f64)> = mois.lignes.iter().map(|l| {
+            let (ca, ca0) = (reel(&l[1]).unwrap_or(0.0), reel(&l[2]).unwrap_or(0.0));
+            (texte_de(&l[0]), (ca - ca0) * signe, ca - ca0)
+        }).filter(|m| m.1 > 0.0).collect();
+        forts.sort_by(|x, y| y.1.total_cmp(&x.1));
+        forts.truncate(3);
+        if mois.len() > 1 && !forts.is_empty() {
+            let liste: Vec<String> = forts.iter().map(|(m, _, e)| {
+                let m = NaiveDate::parse_from_str(m, "%Y-%m-%d").unwrap();
+                format!("{} ({})", m.format("%m/%Y"), euros(*e))
+            }).collect();
+            faits.push(format!("- Mois où {} est la plus forte : {}", if ecart >= 0.0 { "la hausse" } else { "la baisse" }, liste.join(", ")));
+        }
+    }
+    blocs.push(format!("**Ce qui a changé**\n\n{}", faits.join("\n")));
+    blocs.extend(notes);
+    let attente = en_portefeuille(base, &f)?;
+    if !attente.trim().is_empty() {
+        blocs.push(attente.trim().to_string());
+    }
+    blocs.push("Ces chiffres montrent où se fait l'écart. La raison, elle, est à demander au client.".into());
+
+    let nom = nom_axe(&dimension);
+    let mut groupes: BTreeMap<&str, [Vec<f64>; 5]> = BTreeMap::new();
+    for c in &detail {
+        let g = groupes.entry(c.axe(&dimension)).or_default();
+        g[0].push(c.ca);
+        g[1].push(c.ca0);
+        g[2].push(c.ecart());
+        g[3].extend(c.q);
+        g[4].extend(c.q0);
+    }
+    let mut t = Tableau::new(&[nom, "CA", "CA avant", "Écart", "Quantité", "Quantité avant"]);
+    for (n, g) in groupes {
+        let mut ligne = vec![Value::String(n.to_string())];
+        ligne.extend(g.into_iter().map(|v| nombre(somme_exacte(v.into_iter()))));
+        t.lignes.push(ligne);
+    }
+    trier(&mut t, &[("Écart", ecart < 0.0), (nom, true)]);
+    Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &["barres", nom, "Écart"]))
 }
