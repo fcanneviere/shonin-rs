@@ -1,7 +1,9 @@
 //! Premier essai : la base et le modèle, dans un seul programme.
 //!
 //!   essai ca                            chiffre d'affaires de la base de référence
-//!   essai fiches <fiches.jsonl.gz> [n]  rejoue les fiches du modèle enregistrées dans la maquette
+//!   essai fiches <fiches.jsonl.gz> [n] [--sortie f.jsonl]
+//!                                       rejoue les fiches du modèle enregistrées dans la maquette ;
+//!                                       `--sortie` écrit les fiches pour `reference/evaluer_fiches.py`
 //!   essai question "<texte>"            le modèle remplit la fiche ; si c'est le CA, Rust le calcule
 
 use std::io::{BufRead, BufReader};
@@ -29,6 +31,24 @@ fn prompt(consigne: &str, question: &str) -> String {
     format!("[SYSTEM_PROMPT]{consigne}[/SYSTEM_PROMPT][INST]Question : {question}\nFiche :[/INST]")
 }
 
+/// Début commun à tous les prompts : sa lecture est gardée sur disque.
+fn debut_prompt(consigne: &str) -> String {
+    format!("[SYSTEM_PROMPT]{consigne}[/SYSTEM_PROMPT][INST]Question :")
+}
+
+fn dossier_cache() -> PathBuf {
+    PathBuf::from(std::env::var("LOCALAPPDATA").unwrap()).join("Shonin/cache")
+}
+
+/// Session prête : modèle chargé, consigne lue ou reprise du disque.
+fn preparer<'m>(moteur: &'m ia::Moteur, consigne: &str) -> ia::Session<'m> {
+    let mut session = moteur.session(ia::fils_par_defaut()).unwrap();
+    let depart = Instant::now();
+    let reprise = session.lire_consigne(&debut_prompt(consigne), &dossier_cache()).unwrap();
+    println!("consigne {} en {:.1?}", if reprise { "reprise du disque" } else { "lue et enregistrée" }, depart.elapsed());
+    session
+}
+
 fn lignes(fichier: &Path) -> Vec<Value> {
     let brut = std::fs::File::open(fichier).expect("fichier de fiches");
     let lecteur: Box<dyn std::io::Read> =
@@ -54,18 +74,19 @@ fn ca() {
     println!("(base ouverte en {ouverture:.2?}, calcul en {:.2?})", depart.elapsed());
 }
 
-fn fiches(fichier: &Path, combien: usize) {
+fn fiches(fichier: &Path, combien: usize, sortie: Option<&Path>) {
     let fiches = lignes(fichier);
     let (consigne, format) = entete(&fiches);
     let grammaire = ia::grammaire(&format).unwrap();
     let depart = Instant::now();
     let moteur = ia::Moteur::charger(&chemin_modele()).unwrap();
-    let mut session = moteur.session(ia::fils_par_defaut()).unwrap();
     println!("modèle chargé en {:.1?}, {} fils", depart.elapsed(), ia::fils_par_defaut());
+    let mut session = preparer(&moteur, &consigne);
+    let mut ecrites = sortie.map(|f| std::io::BufWriter::new(std::fs::File::create(f).unwrap()));
 
     let (mut memes, mut prompts_identiques, mut jetons_identiques, mut durees) = (0, 0, 0, Vec::new());
     let questions: Vec<&Value> = fiches.iter().filter(|l| l["entete"] != true).take(combien).collect();
-    for (i, attendu) in questions.iter().enumerate() {
+    for attendu in &questions {
         let question = attendu["question"].as_str().unwrap();
         let texte = prompt(&consigne, question);
         prompts_identiques += (texte == attendu["prompt"].as_str().unwrap()) as usize;
@@ -77,20 +98,23 @@ fn fiches(fichier: &Path, combien: usize) {
         let sortie = session.completer(&texte, &grammaire).unwrap();
         let duree = depart.elapsed().as_secs_f64();
         let fiche: Value = serde_json::from_str(&sortie.texte).unwrap_or(Value::Null);
+        if let Some(f) = ecrites.as_mut() {
+            use std::io::Write;
+            writeln!(f, "{}", serde_json::json!({"question": question, "fiche": fiche})).unwrap();
+        }
         let meme = fiche == attendu["fiche"];
         memes += meme as usize;
-        if i > 0 {
-            durees.push(duree); // la première question lit toute la consigne
-        }
-        println!("{} {:5.2} s  lus {:4}  écrits {:3}  {question}{}", if meme { "=" } else { "≠" }, duree, sortie.jetons_lus,
-                 sortie.jetons_ecrits, if meme { String::new() } else { format!("\n    Rust : {}\n    attendu : {}", sortie.texte, attendu["fiche"]) });
+        durees.push(duree);
+        println!("{} {:5.2} s  lus {:4} ({:.2} s)  écrits {:3} (calcul {:.2} s, choix {:.2} s)  {question}{}",
+                 if meme { "=" } else { "≠" }, duree, sortie.jetons_lus, sortie.temps_lecture.as_secs_f64(), sortie.jetons_ecrits,
+                 sortie.temps_calcul.as_secs_f64(), sortie.temps_choix.as_secs_f64(), if meme { String::new() } else { format!("\n    Rust : {}\n    attendu : {}", sortie.texte, attendu["fiche"]) });
     }
     durees.sort_by(f64::total_cmp);
     let n = questions.len();
     println!("\nPrompts identiques : {prompts_identiques}/{n}. Jetons identiques : {jetons_identiques}/{n}. Fiches identiques : {memes}/{n}.");
     if !durees.is_empty() {
         let moyenne = durees.iter().sum::<f64>() / durees.len() as f64;
-        println!("Temps par question (hors première) : moyenne {moyenne:.2} s, médiane {:.2} s, pire {:.2} s.",
+        println!("Temps par question : moyenne {moyenne:.2} s, médiane {:.2} s, pire {:.2} s.",
                  durees[durees.len() / 2], durees[durees.len() - 1]);
     }
 }
@@ -99,7 +123,7 @@ fn question(texte: &str) {
     let fiches = lignes(&racine().join("reference/modele/fiches.jsonl.gz"));
     let (consigne, format) = entete(&fiches);
     let moteur = ia::Moteur::charger(&chemin_modele()).unwrap();
-    let mut session = moteur.session(ia::fils_par_defaut()).unwrap();
+    let mut session = preparer(&moteur, &consigne);
     let depart = Instant::now();
     let sortie = session.completer(&prompt(&consigne, texte), &ia::grammaire(&format).unwrap()).unwrap();
     println!("Fiche du modèle ({:.1?}) : {}", depart.elapsed(), sortie.texte);
@@ -116,8 +140,12 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("ca") => ca(),
-        Some("fiches") => fiches(Path::new(&args[1]), args.get(2).map_or(usize::MAX, |n| n.parse().unwrap())),
+        Some("fiches") => {
+            let combien = args.get(2).and_then(|n| n.parse().ok()).unwrap_or(usize::MAX);
+            let sortie = args.iter().position(|a| a == "--sortie").map(|i| Path::new(&args[i + 1]));
+            fiches(Path::new(&args[1]), combien, sortie)
+        }
         Some("question") => question(&args[1..].join(" ")),
-        _ => eprintln!("essai ca | essai fiches <fichier> [n] | essai question \"<texte>\""),
+        _ => eprintln!("essai ca | essai fiches <fichier> [n] [--sortie f.jsonl] | essai question \"<texte>\""),
     }
 }

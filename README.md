@@ -29,7 +29,29 @@ Ce projet remplace la maquette Python (dépôt `C:\dev\Shonin`, étiquette `maqu
 | Temps par question interprétée | 6,3 s en moyenne, comme la maquette. Première lecture de la consigne : 57 s |
 | Taille de l'exécutable d'essai (DuckDB et llama.cpp compris) | 45 Mo |
 
-Critère retenu pour le moteur : l'évaluation, pas l'identité des fiches. Prochain levier de vitesse : garder sur disque la consigne déjà lue (57 s au premier lancement aujourd'hui).
+Critère retenu pour le moteur : l'évaluation, pas l'identité des fiches.
+
+## Où en est l'étape 3 : le moteur (10/12/2026)
+
+| Contrôle | Avant | Maintenant |
+|---|---|---|
+| Première question (lecture de la consigne, 2 026 jetons) | 42 à 57 s | 0,1 s : la lecture est gardée sur disque (`%LOCALAPPDATA%\Shonin\cache`, 213 Mo) |
+| Temps par question (176 questions, Ryzen 7 5800H) | 6,3 s | **4,5 s** en moyenne, 7,4 s au pire |
+| Choix de chaque jeton sous la grammaire | 60 ms | 1 à 2 ms : la grammaire ne vérifie que le jeton le plus probable, sauf s'il est refusé. Même choix qu'avant |
+| Évaluation complète (`reference/evaluer_fiches.py`) | 0 « FAUX », 371 justes ou confirmées, 12 contresens | **0 « FAUX »**, 373 justes ou confirmées, 10 contresens, 5 prudentes |
+
+Ce qui reste : la lecture de la question (0,8 s) et le calcul de chaque jeton écrit (110 ms, une trentaine par fiche).
+
+Essayé et abandonné : écrire nous-mêmes les parties imposées de la fiche (noms des champs, fin d'un nom d'analyse). Sur ce processeur, lire plusieurs jetons d'un coup coûte presque autant que les lire un par un : aucun gain. Et imposer la ponctuation fait dérailler le modèle (noms vides, conditions inventées).
+
+Fils de calcul : un par cœur physique (8 ici). 4, 6 ou 12 ne font pas mieux. `SHONIN_FILS` en impose un autre nombre.
+
+Refaire la mesure (15 minutes), puis l'évaluation avec le Python de la maquette :
+
+```bash
+target/release/essai fiches reference/modele/fiches.jsonl.gz --sortie fiches_rust.jsonl
+python reference/evaluer_fiches.py C:/dev/Shonin fiches_rust.jsonl
+```
 
 ## Compiler
 
@@ -78,7 +100,7 @@ Le cœur ne dépend pas de Tauri : il servira tel quel au serveur.
 | 0 | Cadrage : résultats attendus exportés de la maquette, premier essai Tauri + DuckDB + llama.cpp | L'essai pose une question et affiche un chiffre |
 | 1 | Interface : étude terrain, parcours, maquettes, prototype testé | Prototype validé par 5 commerciaux |
 | 2 | Socle : base, reprise d'une base 1.16, sauvegarde, compilation automatique, installeur signé | Installation sans droits d'administrateur sur une machine neuve |
-| 3 | Moteur : banc d'essai, cache de la consigne, jetons imposés écrits d'un coup | Évaluation à 0 « FAUX », temps par question mesuré |
+| 3 | Moteur : banc d'essai, cache de la consigne, choix rapide sous la grammaire (fait) | Évaluation à 0 « FAUX », temps par question mesuré |
 | 4 | Calculs portés module par module, comparés à la maquette | Mêmes chiffres, ou écart voulu et écrit |
 | 5 | Écrans, parcours par parcours | Chaque parcours testé par un commercial |
 | 6 | Pilote avec 3 à 5 commerciaux | Ils ne veulent plus revenir à la maquette |

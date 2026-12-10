@@ -1820,8 +1820,8 @@ name = "ia"
 version = "0.1.0"
 dependencies = [
  "llama-cpp-2",
- "serde",
  "serde_json",
+ "sha2 0.10.9",
  "thiserror 2.0.21",
 ]
 
