@@ -3,11 +3,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use base::tableau::{date, nombre, reel, somme_exacte};
-use base::{Base, Filtre, Tableau, ToSql, du_au, euros, il_y_a_un_an, jour, nb, pourcent, taux};
+use base::{Base, Filtre, Tableau, ToSql, du_au, euros, il_y_a_un_an, jour, nb, pourcent, taux, unites};
 use chrono::{Duration, NaiveDate};
 use serde_json::Value;
 
-use crate::analyses::{NON_ATTRIBUE, date_de, periode_courte, liste_clients, sans_markdown, texte_de, trier, variation};
+use crate::analyses::{NON_ATTRIBUE, date_de, douze_mois, encours, periode_courte, liste_clients, sans_markdown, texte_de, trier, variation};
 use crate::competences::segments;
 use crate::{Options, R, Resultat};
 
@@ -702,4 +702,346 @@ pub fn bilan_operations(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
         _ => Ok(Resultat::texte("Bilan d'opération", format!("Plusieurs opérations : {}. Laquelle ?", choisie.iter()
             .map(|x| format!("{} ({})", sans_markdown(&x.libelle), periode_courte(x.debut, x.fin))).collect::<Vec<_>>().join(", ")))),
     }
+}
+
+// --- Objectifs ----------------------------------------------------------------------------
+
+/// Part de l'objectif attendue, au moins, avant de projeter la fin de période.
+pub const PART_PROJECTION: f64 = 0.25;
+/// Années précédentes dont la saison sert à l'attendu et à la projection.
+pub const SAISON_ANS: i32 = 2;
+pub const MESURES: [(&str, &str); 4] = [("ca", "CA facturé HT"), ("quantite", "Quantité facturée"), ("clients", "Clients acheteurs"),
+                                        ("visites", "Visites faites")];
+/// Portées d'un objectif, dans l'ordre des colonnes.
+pub const PORTEES: [&str; 7] = ["commerciaux", "types", "groupements", "familles", "produits", "villes", "clients"];
+/// Ordre d'affichage des objectifs.
+const ORDRE_PORTEES: [&str; 7] = ["commerciaux", "familles", "produits", "types", "groupements", "villes", "clients"];
+
+#[derive(Debug, Clone)]
+pub struct Objectif {
+    pub id: i64,
+    pub libelle: String,
+    pub debut: NaiveDate,
+    pub fin: NaiveDate,
+    pub mesure: String,
+    pub cible: f64,
+    /// Une liste par portée, dans l'ordre de `PORTEES`.
+    pub portees: [Vec<String>; 7],
+}
+
+impl Objectif {
+    pub fn portee(&self, nom: &str) -> &Vec<String> {
+        &self.portees[PORTEES.iter().position(|p| *p == nom).unwrap()]
+    }
+    fn global(&self) -> Objectif {
+        Objectif { portees: Default::default(), ..self.clone() }
+    }
+}
+
+fn forme(mesure: &str, valeur: f64) -> String {
+    match mesure {
+        "ca" => euros(valeur),
+        "quantite" => unites(valeur),
+        _ => nb(valeur.round_ties_even() as i64, mesure.strip_suffix('s').unwrap_or(mesure)),
+    }
+}
+
+/// Clients d'un objectif par type ou par nom. Vide : tous.
+fn clients_vises(base: &Base, o: &Objectif) -> R<Vec<String>> {
+    let (types, clients) = (o.portee("types"), o.portee("clients"));
+    if types.is_empty() {
+        return Ok(clients.clone());
+    }
+    let mut du_type: BTreeSet<String> = BTreeSet::new();
+    for t in types {
+        let l = base.requete("SELECT nom FROM clients WHERE type = ?", &[Box::new(t.clone())])?;
+        du_type.extend(l.lignes.iter().map(|x| texte_de(&x[0])));
+    }
+    let l: Vec<String> = if clients.is_empty() { du_type.into_iter().collect() } else { du_type.into_iter().filter(|c| clients.contains(c)).collect() };
+    // Aucun client ne porte ce nom : un filtre vide voudrait dire « tous ».
+    Ok(if l.is_empty() { vec![String::new()] } else { l })
+}
+
+fn perimetre_objectif(o: &Objectif) -> String {
+    let morceaux: Vec<String> = o.portees.iter().filter(|l| !l.is_empty()).map(|l| {
+        let debut = l.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
+        if l.len() > 3 { format!("{debut} et {} autres", l.len() - 3) } else { debut }
+    }).collect();
+    if morceaux.is_empty() { "Global".into() } else { morceaux.join(" · ") }
+}
+
+fn filtre_objectif(base: &Base, o: &Objectif, debut: NaiveDate, fin: NaiveDate) -> R<Filtre> {
+    let mut f = Filtre::periode(debut, fin);
+    f.client = clients_vises(base, o)?;
+    f.ville = o.portee("villes").clone();
+    f.famille = o.portee("familles").clone();
+    f.produit = o.portee("produits").clone();
+    f.groupement = o.portee("groupements").clone();
+    f.commercial = o.portee("commerciaux").clone();
+    Ok(f)
+}
+
+/// Réalisé sur le périmètre de l'objectif, entre deux dates.
+fn mesurer(base: &Base, o: &Objectif, debut: NaiveDate, fin: NaiveDate, aujourdhui: NaiveDate) -> R<f64> {
+    let f = filtre_objectif(base, o, debut, fin)?;
+    Ok(match o.mesure.as_str() {
+        "visites" => visites(base, Some(&f), true, aujourdhui)?.iter().filter(|v| v.etat == "Faite").count() as f64,
+        "quantite" => {
+            let (ou, v) = f.sql(true);
+            base.ligne(&format!("SELECT coalesce(sum(quantite), 0)::DOUBLE FROM ventes WHERE {ou}"), &v, |r| r.get(0))?
+        }
+        "clients" => base.indicateurs(&f)?.clients as f64,
+        _ => base.indicateurs(&f)?.ca,
+    })
+}
+
+fn ans_avant(mut jour_: NaiveDate, ans: i32) -> NaiveDate {
+    for _ in 0..ans {
+        jour_ = il_y_a_un_an(jour_);
+    }
+    jour_
+}
+
+/// Réalisé de la même période `ans` ans plus tôt. None si les données ne la couvrent pas.
+fn un_an_avant(base: &Base, o: &Objectif, ans: i32, aujourdhui: NaiveDate) -> R<Option<f64>> {
+    let (debut, fin) = (ans_avant(o.debut, ans), ans_avant(o.fin, ans));
+    let source = if o.mesure == "visites" { "SELECT min(date_visite) FROM visites" } else { "SELECT min(date_facture) FROM lignes" };
+    let premiere: Option<NaiveDate> = base.ligne(source, &[], |r| r.get(0))?;
+    match premiere {
+        Some(p) if debut >= p - Duration::days(31) && fin <= base.bornes()?.1 => Ok(Some(mesurer(base, o, debut, fin, aujourdhui)?)),
+        _ => Ok(None),
+    }
+}
+
+/// Part de l'objectif qui devrait être faite à `reference`, et sa méthode : « 2 ans », « 1 an » (saison) ou « jours ».
+///
+/// Ventes : moyenne des parts faites à la même date sur l'ensemble des ventes des deux années précédentes, pour tenir compte
+/// de la saison sans dépendre d'une seule année ; une seule si l'autre manque ; sinon au prorata des jours.
+/// Clients facturés : rien, car un même client ne compte qu'une fois et le nombre ne progresse pas régulièrement.
+fn part_attendue(base: &Base, o: &Objectif, reference: NaiveDate, aujourdhui: NaiveDate) -> R<(Option<f64>, Option<String>)> {
+    if reference >= o.fin {
+        return Ok((Some(1.0), None));
+    }
+    if o.mesure == "clients" {
+        return Ok((None, None));
+    }
+    if o.mesure == "ca" || o.mesure == "quantite" {
+        let tout = o.global();
+        let mut parts = Vec::new();
+        for ans in 1..=SAISON_ANS {
+            if let Some(total) = un_an_avant(base, &tout, ans, aujourdhui)?.filter(|t| *t > 0.0) {
+                parts.push(mesurer(base, &tout, ans_avant(o.debut, ans), ans_avant(reference, ans), aujourdhui)? / total);
+            }
+        }
+        if !parts.is_empty() {
+            let n = parts.len();
+            return Ok((Some(parts.iter().sum::<f64>() / n as f64), Some(format!("{n} an{}", if n > 1 { "s" } else { "" }))));
+        }
+    }
+    Ok((Some(((reference - o.debut).num_days() + 1) as f64 / ((o.fin - o.debut).num_days() + 1) as f64), Some("jours".into())))
+}
+
+/// Avancement d'un objectif.
+#[derive(Debug, Clone)]
+pub struct Avancement {
+    pub o: Objectif,
+    pub realise: f64,
+    pub atteint: f64,
+    pub attendu: Option<f64>,
+    pub reste: f64,
+    pub portefeuille: Option<f64>,
+    pub statut: &'static str,
+    /// Le résultat attendu, traduit en activité : commandes à prendre (et panier moyen), ou visites par semaine.
+    pub activite: Option<(&'static str, i64, Option<f64>)>,
+    /// Valeur, % de la cible, méthode.
+    pub projection: Option<(f64, f64, String)>,
+}
+
+pub fn avancement(base: &Base, o: &Objectif, aujourdhui: NaiveDate) -> R<Avancement> {
+    let reference = if o.mesure == "visites" { aujourdhui } else { base.bornes()?.1 };
+    if o.debut > reference {
+        return Ok(Avancement { o: o.clone(), realise: 0.0, atteint: 0.0, attendu: None, reste: o.cible, portefeuille: None, statut: "À venir",
+                               activite: None, projection: None });
+    }
+    let realise = mesurer(base, o, o.debut, o.fin.min(reference), aujourdhui)?;
+    let (part, methode) = part_attendue(base, o, reference, aujourdhui)?;
+    let attendu = part.map(|p| p * o.cible);
+    let statut = if realise >= o.cible {
+        "Atteint"
+    } else if reference >= o.fin {
+        "Non atteint"
+    } else {
+        match attendu {
+            None => "En cours",
+            Some(a) if realise >= a => "Dans les temps",
+            Some(_) => "En retard",
+        }
+    };
+    let f = filtre_objectif(base, o, o.debut, reference)?;
+    let mut portefeuille = None;
+    if (o.mesure == "ca" || o.mesure == "quantite") && reference <= o.fin {
+        let e = encours(base, &f, false, None)?.0;
+        portefeuille = Some(if o.mesure == "ca" { e.montant } else { e.quantite });
+    }
+    let reste = (o.cible - realise).max(0.0);
+    let mut activite = None;
+    if reste > 0.0 && matches!(statut, "En retard" | "Dans les temps" | "En cours") {
+        if o.mesure == "ca" {
+            let an = douze_mois(base)?;
+            let (ou, v) = Filtre { debut: an.debut, fin: an.fin, ..f.clone() }.sql(true);
+            let (n, total): (i64, f64) = base.ligne(&format!("SELECT count(DISTINCT commande), coalesce(sum(montant), 0)::DOUBLE FROM ventes \
+                                                              WHERE {ou} AND montant > 0"), &v, |r| Ok((r.get(0)?, r.get(1)?)))?;
+            let a_prendre = reste - portefeuille.unwrap_or(0.0).max(0.0).min(reste);
+            if n > 0 && total > 0.0 && a_prendre > 0.0 {
+                let panier = total / n as f64;
+                activite = Some(("commandes", (a_prendre / panier).ceil() as i64, Some(panier)));
+            }
+        } else if o.mesure == "visites" {
+            let semaines = ((o.fin - aujourdhui).num_days() as f64 / 7.0).max(1.0);
+            activite = Some(("visites", (reste / semaines).ceil() as i64, None));
+        }
+    }
+    // Projection de fin de période : le réalisé, prolongé selon la même part attendue. Pas avant qu'une part suffisante soit écoulée.
+    let mut projection = None;
+    if (o.mesure == "ca" || o.mesure == "quantite") && matches!(statut, "En retard" | "Dans les temps") {
+        if let Some(p) = part.filter(|p| *p >= PART_PROJECTION) {
+            projection = Some((realise / p, realise / p / o.cible * 100.0, methode.unwrap_or_default()));
+        }
+    }
+    Ok(Avancement { o: o.clone(), realise, atteint: realise / o.cible * 100.0, attendu, reste, portefeuille, statut, activite, projection })
+}
+
+/// Objectifs, sans leur avancement. Les globaux d'abord, puis par portée.
+pub fn liste_objectifs(base: &Base) -> R<Vec<Objectif>> {
+    let t = base.requete(&format!("SELECT id, libelle, debut, fin, mesure, cible, {} FROM objectifs ORDER BY debut DESC, fin DESC, id",
+                                  PORTEES.join(", ")), &[])?;
+    let mut tous: Vec<Objectif> = t.lignes.iter().map(|l| Objectif {
+        id: l[0].as_i64().unwrap_or(0), libelle: texte_de(&l[1]), debut: date_de(&l[2]).unwrap(), fin: date_de(&l[3]).unwrap(),
+        mesure: texte_de(&l[4]), cible: reel(&l[5]).unwrap_or(0.0), portees: std::array::from_fn(|i| liste_de(&l[6 + i])),
+    }).collect();
+    let rang = |o: &Objectif| ORDRE_PORTEES.iter().position(|c| !o.portee(c).is_empty()).map_or(0, |i| i + 1);
+    tous.sort_by_key(rang);
+    Ok(tous)
+}
+
+pub fn en_cours(base: &Base, o: &Objectif, aujourdhui: NaiveDate) -> R<bool> {
+    let reference = if o.mesure == "visites" { aujourdhui } else { base.bornes()?.1 };
+    Ok(o.debut <= reference && reference <= o.fin)
+}
+
+/// « 250 000 € sur 280 000 €, 89 % atteint… »
+pub fn phrase(a: &Avancement) -> String {
+    let f = |v: f64| forme(&a.o.mesure, v);
+    if a.statut == "À venir" {
+        return format!("cible de {}, à partir du {}", f(a.o.cible), jour(a.o.debut));
+    }
+    let mut texte = format!("**{}** sur {}, soit {}", f(a.realise), f(a.o.cible), taux(a.atteint));
+    if matches!(a.statut, "En retard" | "Dans les temps") {
+        let attendu = a.attendu.unwrap();
+        let ecart = a.realise - attendu;
+        texte += &format!(". Attendu à ce jour : {}, {} de {}", f(attendu), if ecart >= 0.0 { "avance" } else { "retard" }, f(ecart.abs()));
+    }
+    let portefeuille = a.portefeuille.filter(|p| *p != 0.0);
+    if a.reste > 0.0 {
+        match portefeuille {
+            Some(p) => texte += &format!(". Reste {}, dont {} déjà au carnet de commandes", f(a.reste), f(p.max(0.0).min(a.reste))),
+            None => texte += &format!(". Reste {}", f(a.reste)),
+        }
+    }
+    match a.activite {
+        Some(("commandes", n, panier)) => texte += &format!(". {} faut environ {} au panier moyen de {} (12 derniers mois)",
+                                                             if portefeuille.is_some() { "Hors carnet de commandes, il" } else { "Il" },
+                                                             nb(n, "commande"), euros(panier.unwrap_or(0.0))),
+        Some((_, n, _)) => texte += &format!(", soit environ {} par semaine", nb(n, "visite")),
+        None => {}
+    }
+    texte
+}
+
+/// « Projection au 31/12/2026 : environ 875 €, soit 88 % de la cible… ». Vide sans projection.
+/// Réservée aux pages : l'assistant ne fait pas de prévision.
+pub fn phrase_projection(a: &Avancement) -> String {
+    let Some((valeur, atteint, methode)) = &a.projection else { return String::new() };
+    let selon = match methode.as_str() {
+        "2 ans" => "si la suite suit la saison moyenne des ventes des deux années précédentes",
+        "1 an" => "si la suite suit la saison des ventes de l'an dernier",
+        _ => "si le rythme reste le même chaque jour",
+    };
+    format!("Projection au {} : environ **{}**, soit {} de la cible, {selon}. Une estimation, pas un résultat", jour(a.o.fin),
+            forme(&a.o.mesure, *valeur), taux(*atteint))
+}
+
+pub fn tableau_objectifs(lignes: &[Avancement], projection: bool) -> Tableau {
+    let mut t = Tableau::new(&["Objectif", "Statut", "Atteint %", "Réalisé", "Cible", "Attendu à ce jour", "Reste à faire", "Au carnet de commandes",
+                               "Mesure", "Périmètre", "Période"]);
+    let f = |a: &Avancement, v: Option<f64>| v.map_or(Value::Null, |x| Value::String(forme(&a.o.mesure, x)));
+    t.lignes = lignes.iter().map(|a| vec![
+        Value::String(a.o.libelle.clone()), Value::String(a.statut.into()), nombre(a.atteint), f(a, Some(a.realise)), f(a, Some(a.o.cible)),
+        f(a, a.attendu), f(a, Some(a.reste)), f(a, a.portefeuille),
+        Value::String(MESURES.iter().find(|m| m.0 == a.o.mesure).map_or(String::new(), |m| m.1.into())),
+        Value::String(perimetre_objectif(&a.o)), Value::String(periode_courte(a.o.debut, a.o.fin)),
+    ]).collect();
+    if projection {
+        t.inserer(6, "Projection fin de période", lignes.iter().map(|a| f(a, a.projection.as_ref().map(|p| p.0))).collect());
+    }
+    t
+}
+
+/// Avancement des objectifs en cours, ou de ceux qui commencent dans la période citée.
+/// `sur` : éléments cités, l'objectif doit porter sur eux et rien d'autre.
+pub fn suivi_objectifs(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    let titre = "Objectifs";
+    let aujourdhui = o.aujourdhui();
+    let tous = liste_objectifs(base)?;
+    if tous.is_empty() {
+        return Ok(Resultat::texte(titre, "Aucun objectif enregistré. Ajoutez-les dans la page Objectifs."));
+    }
+    let mut retenus = Vec::new();
+    for x in tous {
+        let garde = if o.explicite { f.debut <= x.debut && x.debut <= f.fin } else { en_cours(base, &x, aujourdhui)? };
+        if garde {
+            retenus.push(x);
+        }
+    }
+    let quand = if o.explicite { format!("qui commencent {}", du_au(f.debut, f.fin)) } else { "en cours".into() };
+    if let Some(m) = o.mesure.as_deref() {
+        retenus.retain(|x| x.mesure == m);
+    }
+    for (colonne, noms) in &o.sur {
+        if !PORTEES.contains(&colonne.as_str()) {
+            continue;
+        }
+        let mut gardes = Vec::new();
+        for x in retenus {
+            let vises: BTreeSet<String> = if colonne == "clients" { clients_vises(base, &x)?.into_iter().collect() } else { x.portee(colonne).iter().cloned().collect() };
+            if !vises.is_empty() && vises.iter().all(|v| noms.contains(v)) {
+                gardes.push(x);
+            }
+        }
+        retenus = gardes;
+    }
+    if retenus.is_empty() {
+        return Ok(Resultat::texte(titre, format!("Aucun objectif {quand} ne correspond à votre demande.").replace("qui commencent", "qui commence")));
+    }
+    let lignes: Vec<Avancement> = retenus.iter().map(|x| avancement(base, x, aujourdhui)).collect::<R<_>>()?;
+    // Nombre par statut, le plus fréquent d'abord.
+    let mut compte: Vec<(&str, usize)> = Vec::new();
+    for a in &lignes {
+        match compte.iter_mut().find(|c| c.0 == a.statut) {
+            Some(c) => c.1 += 1,
+            None => compte.push((a.statut, 1)),
+        }
+    }
+    compte.sort_by(|a, b| b.1.cmp(&a.1));
+    let mut blocs = vec![format!("**{}** {quand} : ", nb(lignes.len() as i64, "objectif")).replace("**1 objectif** qui commencent", "**1 objectif** qui commence")
+                         + &compte.iter().map(|(s, n)| format!("{n} {}", s.to_lowercase())).collect::<Vec<_>>().join(", ") + "."];
+    let mut urgents: Vec<&Avancement> = lignes.iter().collect();
+    urgents.sort_by_key(|a| a.statut != "En retard");
+    blocs.push(urgents.iter().take(8).map(|a| format!("- **{}** ({}) : {}.", sans_markdown(&a.o.libelle), a.statut.to_lowercase(), phrase(a)))
+               .collect::<Vec<_>>().join("\n"));
+    if lignes.iter().any(|a| a.attendu.is_some() && (a.o.mesure == "ca" || a.o.mesure == "quantite")) {
+        blocs.push("« Attendu à ce jour » suit la saison moyenne des ventes des deux années précédentes, ou de la seule précédente ; \
+                    sans cet historique, le prorata des jours.".into());
+    }
+    Ok(Resultat::avec(titre, blocs.join("\n\n"), tableau_objectifs(&lignes, false), &["barres", "Objectif", "Atteint %"]))
 }

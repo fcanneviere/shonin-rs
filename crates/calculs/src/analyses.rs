@@ -47,6 +47,7 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "cibler_clients" => crate::competences::cibler_clients(base, f, o),
         "impayes" => crate::suivi::impayes(base, f, o),
         "bilan_operations" => crate::suivi::bilan_operations(base, f, o),
+        "suivi_objectifs" => crate::suivi::suivi_objectifs(base, f, o),
         "clients_en_baisse" => mouvements(base, f, true, o),
         "clients_en_hausse" => mouvements(base, f, false, o),
         "clients_inactifs" => clients_inactifs(base, f, o),
@@ -124,18 +125,18 @@ fn livraisons_connues(base: &Base) -> R<bool> {
 }
 
 /// Carnet de commandes : commandé et non facturé.
-struct Encours {
-    montant: f64,
-    livre: f64,
-    quantite: f64,
-    lignes: i64,
-    commandes: i64,
-    clients: i64,
-    ancienne: Option<NaiveDate>,
+pub(crate) struct Encours {
+    pub montant: f64,
+    pub livre: f64,
+    pub quantite: f64,
+    pub lignes: i64,
+    pub commandes: i64,
+    pub clients: i64,
+    pub ancienne: Option<NaiveDate>,
 }
 
 /// Toutes dates de commande, sauf si la période est `explicite`. Rend aussi le filtre SQL du détail.
-fn encours(base: &Base, f: &Filtre, explicite: bool, jours: Option<i64>) -> R<(Encours, String, Vec<Box<dyn ToSql>>)> {
+pub(crate) fn encours(base: &Base, f: &Filtre, explicite: bool, jours: Option<i64>) -> R<(Encours, String, Vec<Box<dyn ToSql>>)> {
     let (mut ou, mut v) = f.sql(explicite);
     ou += " AND date_facture IS NULL";
     if let Some(j) = jours.filter(|j| *j != 0) {
