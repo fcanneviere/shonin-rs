@@ -71,6 +71,8 @@ pub struct Options {
     /// Éléments cités, pour les objectifs : axe au pluriel → noms.
     pub sur: Vec<(String, Vec<String>)>,
     pub nom_operation: Option<String>,
+    /// Numéro de l'opération choisie.
+    pub operation: Option<i64>,
     /// « baisse » ou « hausse » : le sens que la question suppose.
     pub sens: Option<String>,
     /// Date du jour, pour les visites, les actions et les objectifs. Les ventes, elles, s'arrêtent à la dernière date de la base.
@@ -104,6 +106,7 @@ impl Options {
                     .collect()
             }),
             nom_operation: texte("nom_operation"),
+            operation: v.get("operation").and_then(Value::as_i64),
             sens: texte("sens"),
             aujourdhui: v.get("aujourdhui").filter(|d| !d.is_null()).map(date_json).transpose()?,
         })

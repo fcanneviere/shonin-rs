@@ -3,11 +3,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use base::tableau::{date, nombre, reel, somme_exacte};
-use base::{Base, Filtre, Tableau, ToSql, du_au, euros, jour, nb, pourcent, taux};
+use base::{Base, Filtre, Tableau, ToSql, du_au, euros, il_y_a_un_an, jour, nb, pourcent, taux};
 use chrono::{Duration, NaiveDate};
 use serde_json::Value;
 
-use crate::analyses::{NON_ATTRIBUE, date_de, liste_clients, sans_markdown, texte_de, trier, variation};
+use crate::analyses::{NON_ATTRIBUE, date_de, periode_courte, liste_clients, sans_markdown, texte_de, trier, variation};
 use crate::competences::segments;
 use crate::{Options, R, Resultat};
 
@@ -543,4 +543,163 @@ pub fn impayes(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
     blocs.push(format!("{} Avant de prendre une nouvelle commande chez ces clients, faites le point sur leurs factures.", phrase_situation(base, aujourdhui)?));
     echus.garder(o.limite.filter(|n| *n > 0));
     Ok(Resultat::avec(titre, blocs.join("\n\n"), echus, &["barres", "Client", "Échu"]))
+}
+
+// --- Opérations commerciales --------------------------------------------------------------
+
+/// Jours avant une opération : le rythme de référence.
+pub const AVANT_OPERATION: i64 = 56;
+
+#[derive(Debug, Clone)]
+pub struct Operation {
+    pub id: i64,
+    pub libelle: String,
+    pub debut: NaiveDate,
+    pub fin: NaiveDate,
+    pub familles: Vec<String>,
+    pub produits: Vec<String>,
+}
+
+fn liste_de(v: &Value) -> Vec<String> {
+    v.as_array().map_or(vec![], |l| l.iter().map(texte_de).collect())
+}
+
+pub fn liste_operations(base: &Base) -> R<Vec<Operation>> {
+    let t = base.requete("SELECT id, libelle, debut, fin, familles, produits FROM operations ORDER BY debut DESC, id DESC", &[])?;
+    Ok(t.lignes.iter().map(|l| Operation {
+        id: l[0].as_i64().unwrap_or(0), libelle: texte_de(&l[1]), debut: date_de(&l[2]).unwrap(), fin: date_de(&l[3]).unwrap(),
+        familles: liste_de(&l[4]), produits: liste_de(&l[5]),
+    }).collect())
+}
+
+/// Familles des produits cités.
+fn familles_de(base: &Base, produits: &[String]) -> R<Vec<String>> {
+    let t = base.requete("SELECT DISTINCT famille FROM commandes WHERE produit IN (SELECT unnest(?::VARCHAR[]))",
+                         &[Box::new(format!("[{}]", produits.iter().map(|p| format!("'{}'", p.replace('\'', "''"))).collect::<Vec<_>>().join(", ")))])?;
+    Ok(t.lignes.iter().map(|l| texte_de(&l[0])).collect())
+}
+
+/// Commandes du périmètre de l'opération pendant et après, face au rythme des 8 semaines d'avant ramené à la même durée.
+///
+/// Montants commandés, à la date de commande. Sans coût ni marge, le bilan ne dit pas si l'opération a été rentable.
+pub fn bilan_operation(base: &Base, o: &Operation) -> R<Resultat> {
+    let titre = format!("Bilan — {}", o.libelle);
+    let mut vise = Filtre::periode(o.debut, o.fin);
+    vise.famille = o.familles.clone();
+    vise.produit = o.produits.clone();
+    if vise.famille.is_empty() && vise.produit.is_empty() {
+        return Ok(Resultat::texte(titre, "Indiquez les produits ou les familles de l'opération."));
+    }
+    let (premiere, derniere) = base.bornes()?;
+    if o.debut > derniere {
+        return Ok(Resultat::texte(titre, format!("L'opération commence après la dernière date de la base ({}) : rien à mesurer.", jour(derniere))));
+    }
+    let fin = o.fin.min(derniere);
+    let duree = (fin - o.debut).num_days() + 1;
+    let jours = |n: i64| Duration::days(n);
+    if o.debut - jours(AVANT_OPERATION) < premiere {
+        return Ok(Resultat::texte(titre, format!("La base ne couvre pas les {AVANT_OPERATION} jours qui précèdent l'opération : pas de référence.")));
+    }
+    let somme = |debut: NaiveDate, terme: NaiveDate, g: &Filtre| -> R<(f64, i64)> {
+        let (ou, v) = Filtre { debut, fin: terme, ..g.clone() }.sql(true);
+        Ok(base.ligne(&format!("SELECT coalesce(sum(montant), 0)::DOUBLE, count(DISTINCT client) FILTER (montant > 0) FROM commandes WHERE {ou}"),
+                      &v, |r| Ok((r.get(0)?, r.get(1)?)))?)
+    };
+    // Rythme des 8 semaines avant `debut`, ramené à la durée de l'opération.
+    let reference = |debut: NaiveDate, g: &Filtre| -> R<f64> {
+        Ok(somme(debut - jours(AVANT_OPERATION), debut - jours(1), g)?.0 * duree as f64 / AVANT_OPERATION as f64)
+    };
+    let signe = |x: f64| if x >= 0.0 { "+" } else { "" };
+    let mut lignes: Vec<(&str, f64, f64)> = Vec::new();
+    let (pendant, acheteurs) = somme(o.debut, fin, &vise)?;
+    let attendu = reference(o.debut, &vise)?;
+    lignes.push(("Pendant l'opération", pendant, attendu));
+    let ecart = pendant - attendu;
+    let mut blocs = vec![format!("**{}** commandés {}, contre {} au rythme des {} semaines d'avant : **{}{}**{}.", euros(pendant), du_au(o.debut, fin),
+        euros(attendu), AVANT_OPERATION / 7, signe(ecart), euros(ecart),
+        if attendu > 0.0 { format!(" ({})", pourcent(variation(pendant, attendu).unwrap())) } else { String::new() })];
+    if fin < o.fin {
+        blocs.push(format!("L'opération n'est pas finie dans la base : mesure arrêtée au {}.", jour(fin)));
+    }
+    // Après : un creux signale des clients qui ont acheté d'avance.
+    let apres_fin = fin + jours(duree);
+    if fin == o.fin && apres_fin <= derniere {
+        let apres = somme(fin + jours(1), apres_fin, &vise)?.0;
+        lignes.push(("Même durée après", apres, attendu));
+        let creux = apres - attendu;
+        blocs.push(if creux < 0.0 {
+            format!("Sur les {duree} jours suivants : {}, soit {} sous le rythme d'avant. Des clients ont sans doute acheté d'avance pendant l'opération.",
+                    euros(apres), euros(creux))
+        } else {
+            format!("Sur les {duree} jours suivants : {}, sans creux sous le rythme d'avant.", euros(apres))
+        });
+        blocs.push(format!("**Effet sur la période et la suite : {}{}**.", signe(ecart + creux), euros(ecart + creux)));
+    } else {
+        blocs.push(format!("Les {duree} jours qui suivent ne sont pas encore dans la base : l'achat d'avance ne se mesure pas encore."));
+    }
+    // Autres produits des mêmes familles : un report de leurs ventes vers les produits de l'opération.
+    if !vise.produit.is_empty() {
+        let familles = familles_de(base, &vise.produit)?;
+        if !familles.is_empty() {
+            let mut gamme = Filtre::periode(o.debut, fin);
+            gamme.famille = familles.clone();
+            let autres = somme(o.debut, fin, &gamme)?.0 - pendant;
+            let autres_attendu = reference(o.debut, &gamme)? - attendu;
+            if autres_attendu > 0.0 {
+                lignes.push(("Autres produits des mêmes familles, pendant", autres, autres_attendu));
+                let recul = autres - autres_attendu;
+                blocs.push(format!("Autres produits des mêmes familles ({}) pendant l'opération : {} contre {} attendus{}", familles.join(", "),
+                    euros(autres), euros(autres_attendu),
+                    if recul < 0.0 { format!(", soit {} : une partie des achats s'est peut-être reportée.", euros(recul)) } else { ", sans recul.".into() }));
+            }
+        }
+    }
+    // Saison : le même moment un an plus tôt.
+    let (debut_n1, fin_n1) = (il_y_a_un_an(o.debut), il_y_a_un_an(fin));
+    if debut_n1 - jours(AVANT_OPERATION) >= premiere {
+        let avant_n1 = somme(debut_n1 - jours(AVANT_OPERATION), debut_n1 - jours(1), &vise)?.0 * duree as f64 / AVANT_OPERATION as f64;
+        let meme_n1 = somme(debut_n1, fin_n1, &vise)?.0;
+        lignes.push(("Mêmes dates un an plus tôt", meme_n1, avant_n1));
+        if avant_n1 > 0.0 {
+            blocs.push(format!("Un an plus tôt, aux mêmes dates, ces produits faisaient {} face à leurs {} semaines d'avant : une partie de l'écart \
+                                peut venir de la saison.", pourcent(variation(meme_n1, avant_n1).unwrap()), AVANT_OPERATION / 7));
+        }
+    }
+    let clients = |debut: NaiveDate, terme: NaiveDate| -> R<BTreeSet<String>> {
+        let (ou, v) = Filtre { debut, fin: terme, ..vise.clone() }.sql(true);
+        Ok(base.requete(&format!("SELECT DISTINCT client FROM commandes WHERE {ou} AND montant > 0"), &v)?.lignes.iter().map(|l| texte_de(&l[0])).collect())
+    };
+    let anciens = clients(o.debut - jours(365), o.debut - jours(1))?;
+    let nouveaux = clients(o.debut, fin)?.difference(&anciens).count();
+    blocs.push(format!("{} en ont commandé pendant l'opération, dont {nouveaux} qui n'en avaient pas pris depuis un an.", nb(acheteurs, "client")));
+    blocs.push("Montants commandés, à la date de commande. Sans le coût de l'opération ni la marge, ce bilan ne dit pas si elle a été rentable.".into());
+    let mut t = Tableau::new(&["Période", "CA commandé", "CA attendu au rythme d'avant", "Écart"]);
+    t.lignes = lignes.iter().map(|(p, c, a)| vec![Value::String((*p).into()), nombre(*c), nombre(*a), nombre(c - a)]).collect();
+    Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &["barres", "Période", "Écart"]))
+}
+
+/// Opérations qui portent sur les produits ou les familles cités ; toutes si rien n'est cité.
+pub fn operations_visees(base: &Base, f: &Filtre) -> R<Vec<Operation>> {
+    let tous = liste_operations(base)?;
+    if f.produit.is_empty() && f.famille.is_empty() {
+        return Ok(tous);
+    }
+    let mut familles: BTreeSet<String> = f.famille.iter().cloned().collect();
+    familles.extend(familles_de(base, &f.produit)?);
+    Ok(tous.into_iter().filter(|o| o.produits.iter().any(|p| f.produit.contains(p)) || o.familles.iter().any(|x| familles.contains(x))).collect())
+}
+
+/// Bilan d'une opération : celle choisie, ou la seule qui porte sur ce qui est cité.
+pub fn bilan_operations(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    let choisie = match o.operation {
+        Some(id) => liste_operations(base)?.into_iter().filter(|x| x.id == id).collect(),
+        None => operations_visees(base, f)?,
+    };
+    match choisie.len() {
+        0 => Ok(Resultat::texte("Bilan d'opération", format!("Aucune opération enregistrée{}. Notez-les dans Produits > Opérations : dates et produits concernés.",
+                                                             if f.produit.is_empty() && f.famille.is_empty() { "" } else { " sur ces produits" }))),
+        1 => bilan_operation(base, &choisie[0]),
+        _ => Ok(Resultat::texte("Bilan d'opération", format!("Plusieurs opérations : {}. Laquelle ?", choisie.iter()
+            .map(|x| format!("{} ({})", sans_markdown(&x.libelle), periode_courte(x.debut, x.fin))).collect::<Vec<_>>().join(", ")))),
+    }
 }

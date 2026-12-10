@@ -46,6 +46,7 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "remises_a_revoir" => crate::competences::remises_a_revoir(base, f, o),
         "cibler_clients" => crate::competences::cibler_clients(base, f, o),
         "impayes" => crate::suivi::impayes(base, f, o),
+        "bilan_operations" => crate::suivi::bilan_operations(base, f, o),
         "clients_en_baisse" => mouvements(base, f, true, o),
         "clients_en_hausse" => mouvements(base, f, false, o),
         "clients_inactifs" => clients_inactifs(base, f, o),
@@ -706,7 +707,7 @@ fn noms_axe<'a>(f: &'a Filtre, axe: &str) -> &'a Vec<String> {
     f.axes().into_iter().find(|(a, _)| *a == axe).map(|(_, n)| n).unwrap()
 }
 
-fn periode_courte(debut: NaiveDate, fin: NaiveDate) -> String {
+pub(crate) fn periode_courte(debut: NaiveDate, fin: NaiveDate) -> String {
     if debut == fin {
         jour(debut)
     } else if debut.year() == fin.year() {
