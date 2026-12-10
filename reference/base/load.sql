@@ -1,0 +1,15 @@
+COPY arguments FROM 'C:/dev/shonin-rs/reference/base/arguments.parquet' (FORMAT 'parquet');
+COPY catalogue FROM 'C:/dev/shonin-rs/reference/base/catalogue.parquet' (FORMAT 'parquet');
+COPY clients FROM 'C:/dev/shonin-rs/reference/base/clients.parquet' (FORMAT 'parquet');
+COPY concurrence FROM 'C:/dev/shonin-rs/reference/base/concurrence.parquet' (FORMAT 'parquet');
+COPY conditions FROM 'C:/dev/shonin-rs/reference/base/conditions.parquet' (FORMAT 'parquet');
+COPY contacts FROM 'C:/dev/shonin-rs/reference/base/contacts.parquet' (FORMAT 'parquet');
+COPY etapes FROM 'C:/dev/shonin-rs/reference/base/etapes.parquet' (FORMAT 'parquet');
+COPY factures FROM 'C:/dev/shonin-rs/reference/base/factures.parquet' (FORMAT 'parquet');
+COPY incidents FROM 'C:/dev/shonin-rs/reference/base/incidents.parquet' (FORMAT 'parquet');
+COPY journal FROM 'C:/dev/shonin-rs/reference/base/journal.parquet' (FORMAT 'parquet');
+COPY lignes FROM 'C:/dev/shonin-rs/reference/base/lignes.parquet' (FORMAT 'parquet');
+COPY objectifs FROM 'C:/dev/shonin-rs/reference/base/objectifs.parquet' (FORMAT 'parquet');
+COPY operations FROM 'C:/dev/shonin-rs/reference/base/operations.parquet' (FORMAT 'parquet');
+COPY parametres FROM 'C:/dev/shonin-rs/reference/base/parametres.parquet' (FORMAT 'parquet');
+COPY visites FROM 'C:/dev/shonin-rs/reference/base/visites.parquet' (FORMAT 'parquet');
