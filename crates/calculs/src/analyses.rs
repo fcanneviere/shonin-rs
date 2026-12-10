@@ -45,6 +45,7 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "clients_a_risque" => crate::competences::clients_a_risque(base, f, o),
         "remises_a_revoir" => crate::competences::remises_a_revoir(base, f, o),
         "cibler_clients" => crate::competences::cibler_clients(base, f, o),
+        "impayes" => crate::suivi::impayes(base, f, o),
         "clients_en_baisse" => mouvements(base, f, true, o),
         "clients_en_hausse" => mouvements(base, f, false, o),
         "clients_inactifs" => clients_inactifs(base, f, o),

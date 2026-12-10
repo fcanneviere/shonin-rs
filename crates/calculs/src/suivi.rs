@@ -426,3 +426,121 @@ pub fn prospects(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
         .into());
     Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &[]))
 }
+
+// --- Encours et impayés -------------------------------------------------------------------
+
+/// Date de l'échéancier importé : les retards sont comptés à cette date.
+pub fn situation(base: &Base) -> R<Option<NaiveDate>> {
+    let t = base.requete("SELECT valeur FROM parametres WHERE cle = 'encours_au'", &[])?;
+    Ok(t.lignes.first().and_then(|l| l[0].as_str()).and_then(|s| NaiveDate::parse_from_str(s, "%Y-%m-%d").ok()))
+}
+
+/// Par client : encours (tout ce qui reste dû), échu (échéance passée à la date de la situation), retard et plafond.
+/// `f` : filtres de client, de ville, de groupement et de commercial.
+pub fn comptes(base: &Base, f: Option<&Filtre>) -> R<Tableau> {
+    let jour_ = situation(base)?;
+    let v: Vec<Box<dyn ToSql>> = (0..5).map(|_| Box::new(jour_) as Box<dyn ToSql>).collect();
+    let mut t = base.requete(r#"
+        SELECT f.client AS "Client", sum(montant)::DOUBLE AS "Encours", coalesce(sum(montant) FILTER (echeance < ?), 0)::DOUBLE AS "Échu",
+               count(*) FILTER (echeance < ? AND montant > 0) AS "Factures échues",
+               max(date_diff('day', echeance, ?::DATE)) FILTER (echeance < ? AND montant > 0) AS "Retard (jours)",
+               min(echeance) FILTER (echeance < ? AND montant > 0) AS "Plus ancienne échéance",
+               any_value(c.plafond) AS "Encours autorisé"
+        FROM factures f LEFT JOIN clients c ON c.nom = f.client GROUP BY 1 ORDER BY 3 DESC, 2 DESC, 1"#, &v)?;
+    if let Some(f) = f.filter(|f| !(f.client.is_empty() && f.ville.is_empty() && f.groupement.is_empty() && f.commercial.is_empty())) {
+        let gardes: BTreeSet<String> = liste_clients(base, f, false)?.valeurs("Client").map(texte_de).collect();
+        let c = t.col("Client");
+        t.lignes.retain(|l| gardes.contains(&texte_de(&l[c])));
+    }
+    let (e, p) = (t.col("Encours"), t.col("Encours autorisé"));
+    let depassement = t.lignes.iter().map(|l| match (reel(&l[e]), reel(&l[p])) {
+        (Some(x), Some(y)) if x > y => nombre(x - y),
+        _ => Value::Null,
+    }).collect();
+    t.ajouter("Dépassement", depassement);
+    Ok(t)
+}
+
+pub fn phrase_situation(base: &Base, aujourdhui: NaiveDate) -> R<String> {
+    let Some(jour_) = situation(base)? else { return Ok(String::new()) };
+    let mut texte = format!("Situation des comptes au {}.", jour(jour_));
+    if (aujourdhui - jour_).num_days() > 7 {
+        texte += " Elle date de plus d'une semaine : importez l'échéancier du jour (Importer > Encours clients).";
+    }
+    Ok(texte)
+}
+
+/// Ce qui doit être réglé avant de vendre : impayés, encours au-delà du plafond, incidents ouverts.
+pub fn alertes_client(base: &Base, client: &str) -> R<Vec<String>> {
+    let mut points = Vec::new();
+    let mut f = Filtre::periode(NaiveDate::MIN, NaiveDate::MAX);
+    f.client = vec![client.to_string()];
+    let c = comptes(base, Some(&f))?;
+    if let Some(l) = c.lignes.first() {
+        let x = |nom: &str| &l[c.col(nom)];
+        if reel(x("Échu")).unwrap_or(0.0) > 0.5 {
+            points.push(format!("**Impayés** : {} échus et non réglés ({}, la plus ancienne échue depuis {})", euros(reel(x("Échu")).unwrap()),
+                                nb(x("Factures échues").as_i64().unwrap_or(0), "facture"), nb(x("Retard (jours)").as_i64().unwrap_or(0), "jour")));
+        }
+        if !x("Dépassement").is_null() {
+            points.push(format!("**Encours au-delà du plafond** : {} dus pour {} autorisés", euros(reel(x("Encours")).unwrap()),
+                                euros(reel(x("Encours autorisé")).unwrap())));
+        }
+    }
+    let ouverts = base.requete("SELECT date_incident, type, produit, description FROM incidents WHERE client = ? AND NOT coalesce(regle, false)
+                                ORDER BY date_incident DESC, id DESC", &[Box::new(client.to_string())])?;
+    for l in ouverts.lignes.iter().take(3) {
+        let quoi = texte_ou_rien(&l[2]).map_or(String::new(), |p| format!(", {}", sans_markdown(&p)));
+        let detail = texte_ou_rien(&l[3]).map_or(String::new(), |d| format!(" : {}", sans_markdown(&d)));
+        points.push(format!("**{} ouvert** depuis le {}{quoi}{detail}", texte_de(&l[1]), jour(date_de(&l[0]).unwrap())));
+    }
+    if ouverts.len() > 3 {
+        points.push(format!("Et {}", nb(ouverts.len() as i64 - 3, "autre incident ouvert")));
+    }
+    Ok(points)
+}
+
+/// Factures échues et non réglées, par client, à la date de l'échéancier importé.
+pub fn impayes(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    let titre = format!("Impayés{}", f.perimetre());
+    if situation(base)?.is_none() {
+        return Ok(Resultat::texte(titre, "Aucun échéancier importé. Importez la liste des factures non réglées : Importer > Encours clients."));
+    }
+    let aujourdhui = o.aujourdhui();
+    let df = comptes(base, Some(f))?;
+    let mut echus = df.clone();
+    let ce = echus.col("Échu");
+    echus.lignes.retain(|l| reel(&l[ce]).unwrap_or(0.0) > 0.5);
+    if f.client.len() == 1 {
+        let factures = base.requete(r#"SELECT numero AS "Facture", date_facture AS "Facturé le", echeance AS "Échéance", montant AS "Reste dû"
+                                       FROM factures WHERE client = ? ORDER BY echeance"#, &[Box::new(f.client[0].clone())])?;
+        if factures.est_vide() {
+            return Ok(Resultat::texte(titre, format!("Rien à régler pour ce client. {}", phrase_situation(base, aujourdhui)?)));
+        }
+        let mut blocs = vec![if echus.est_vide() {
+            format!("Encours : **{}**, rien d'échu.", euros(factures.somme("Reste dû")))
+        } else {
+            format!("Encours : **{}**, dont **{}** échus.", euros(factures.somme("Reste dû")), euros(echus.somme("Échu")))
+        }];
+        blocs.extend(alertes_client(base, &f.client[0])?.into_iter().filter(|p| !p.starts_with("**Impayés")));
+        blocs.push(phrase_situation(base, aujourdhui)?);
+        return Ok(Resultat::avec(titre, blocs.join("\n\n"), factures, &[]));
+    }
+    if echus.est_vide() {
+        return Ok(Resultat::texte(titre, format!("Aucune facture échue non réglée. Encours total : {}. {}", euros(df.somme("Encours")),
+                                                 phrase_situation(base, aujourdhui)?)));
+    }
+    let p = &echus.lignes[0];
+    let mut blocs = vec![format!("**{}** échus et non réglés chez **{}**, sur {} d'encours. Le plus gros : **{}**, {}, échu depuis {}.",
+        euros(echus.somme("Échu")), nb(echus.len() as i64, "client"), euros(df.somme("Encours")), sans_markdown(&texte_de(&p[echus.col("Client")])),
+        euros(reel(&p[ce]).unwrap()), nb(p[echus.col("Retard (jours)")].as_i64().unwrap_or(0), "jour"))];
+    let (cc, cd) = (df.col("Client"), df.col("Dépassement"));
+    let depasses: Vec<String> = df.lignes.iter().filter(|l| !l[cd].is_null()).take(5)
+        .map(|l| format!("{} ({} de trop)", sans_markdown(&texte_de(&l[cc])), euros(reel(&l[cd]).unwrap()))).collect();
+    if !depasses.is_empty() {
+        blocs.push(format!("**Au-delà de l'encours autorisé** : {}.", depasses.join(", ")));
+    }
+    blocs.push(format!("{} Avant de prendre une nouvelle commande chez ces clients, faites le point sur leurs factures.", phrase_situation(base, aujourdhui)?));
+    echus.garder(o.limite.filter(|n| *n > 0));
+    Ok(Resultat::avec(titre, blocs.join("\n\n"), echus, &["barres", "Client", "Échu"]))
+}
