@@ -1,0 +1,7 @@
+/target/
+node_modules/
+/app/dist/
+*.gguf
+*.duckdb
+*.duckdb.wal
+.env
