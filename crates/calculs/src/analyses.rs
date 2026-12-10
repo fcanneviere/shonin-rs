@@ -48,6 +48,7 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "impayes" => crate::suivi::impayes(base, f, o),
         "bilan_operations" => crate::suivi::bilan_operations(base, f, o),
         "suivi_objectifs" => crate::suivi::suivi_objectifs(base, f, o),
+        "fiche_produit" => crate::catalogue::fiche_produit(base, f, o),
         "clients_en_baisse" => mouvements(base, f, true, o),
         "clients_en_hausse" => mouvements(base, f, false, o),
         "clients_inactifs" => clients_inactifs(base, f, o),

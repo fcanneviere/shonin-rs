@@ -4,6 +4,7 @@
 //! un titre, un texte, un tableau et le graphique à tracer. `lancer` ajoute la ligne « Calcul ».
 
 pub mod analyses;
+pub mod catalogue;
 pub mod competences;
 pub mod outils;
 pub mod suivi;
