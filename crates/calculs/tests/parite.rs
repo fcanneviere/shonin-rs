@@ -94,7 +94,9 @@ fn outils_comme_la_maquette() {
     for c in cas("outils.jsonl.gz") {
         let nom = c["outil"].as_str().unwrap().to_string();
         let f = filtre(&c["filtre"]);
-        let options = Options::depuis_json(&c["options"]).unwrap();
+        let mut options = Options::depuis_json(&c["options"]).unwrap();
+        // La maquette a été exportée avec la date du jour fixée au 08/12/2026.
+        options.aujourdhui = NaiveDate::from_ymd_opt(2026, 12, 8);
         let ligne = bilan.entry(nom.clone()).or_default();
         ligne.1 += 1;
         let contexte = format!("{} {} {}", c["contexte"], c["periode"], c["options"]);

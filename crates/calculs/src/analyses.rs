@@ -37,6 +37,11 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "fiche_client" => fiche_client(base, f),
         "potentiel_clients" => potentiel_clients(base, f, o),
         "cohortes" => cohortes(base, f),
+        "historique_visites" => crate::suivi::historique_visites(base, f, o),
+        "clients_a_visiter" => crate::suivi::clients_a_visiter(base, f, o),
+        "couverture_visites" => crate::suivi::couverture_visites(base, f, o),
+        "prospects" => crate::suivi::prospects(base, f, o),
+        "segments_clients" => crate::competences::segments_clients(base, f, o),
         "clients_en_baisse" => mouvements(base, f, true, o),
         "clients_en_hausse" => mouvements(base, f, false, o),
         "clients_inactifs" => clients_inactifs(base, f, o),
@@ -87,7 +92,7 @@ pub fn sans_markdown(texte: &str) -> String {
     s
 }
 
-fn texte_de(v: &Value) -> String {
+pub(crate) fn texte_de(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
         Value::Null => "None".into(),
@@ -96,15 +101,15 @@ fn texte_de(v: &Value) -> String {
 }
 
 /// « 25 » comme `f"{x:.0f}"`.
-fn arrondi(x: f64) -> String {
+pub(crate) fn arrondi(x: f64) -> String {
     format!("{x:.0}")
 }
 
-fn periode(f: &Filtre) -> String {
+pub(crate) fn periode(f: &Filtre) -> String {
     du_au(f.debut, f.fin)
 }
 
-fn aucune_vente(base: &Base, f: &Filtre) -> R<String> {
+pub(crate) fn aucune_vente(base: &Base, f: &Filtre) -> R<String> {
     let (premiere, derniere) = base.bornes()?;
     Ok(format!("Aucune vente facturée {}. La base couvre du {} au {}.", periode(f), jour(premiere), jour(derniere)))
 }
@@ -283,7 +288,7 @@ fn evolution_mensuelle(base: &Base, f: &Filtre) -> R<Resultat> {
 }
 
 /// Tri stable sur plusieurs colonnes, comme `sort_values` : vides en dernier.
-fn trier(t: &mut Tableau, cles: &[(&str, bool)]) {
+pub(crate) fn trier(t: &mut Tableau, cles: &[(&str, bool)]) {
     let rangs: Vec<(usize, bool)> = cles.iter().map(|(c, croissant)| (t.col(c), *croissant)).collect();
     t.lignes.sort_by(|a, b| {
         for &(i, croissant) in &rangs {
@@ -383,7 +388,7 @@ fn commandes(base: &Base, f: &Filtre) -> R<Resultat> {
     Ok(Resultat::texte(titre, texte.replace("1 commande** passées", "1 commande** passée")))
 }
 
-fn dimension_par_defaut(f: &Filtre, o: &Options) -> String {
+pub(crate) fn dimension_par_defaut(f: &Filtre, o: &Options) -> String {
     o.dimension.clone().filter(|d| !d.is_empty()).unwrap_or_else(|| if f.client.len() == 1 { "produit" } else { "client" }.into())
 }
 
@@ -750,7 +755,7 @@ fn comparer(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
     Ok(Resultat::avec(format!("Comparaison{}", f.perimetre()), blocs.join("\n\n"), t, &["barres", nom, "CA"]))
 }
 
-fn douze_mois(base: &Base) -> R<Filtre> {
+pub(crate) fn douze_mois(base: &Base) -> R<Filtre> {
     let fin = base.bornes()?.1;
     Ok(Filtre::periode(crate::il_y_a_un_an(fin) + Duration::days(1), fin))
 }
@@ -1140,7 +1145,7 @@ pub const INDEPENDANTS: &str = "Indépendants";
 pub const NON_ATTRIBUE: &str = "Non attribué";
 
 /// Vrai pour une valeur renseignée : ni vide, ni texte vide, ni zéro.
-fn renseigne(v: &Value) -> bool {
+pub(crate) fn renseigne(v: &Value) -> bool {
     match v {
         Value::Null => false,
         Value::String(s) => !s.is_empty(),
@@ -1159,7 +1164,7 @@ pub fn statut(derniere: Option<NaiveDate>, fin: NaiveDate) -> &'static str {
     }
 }
 
-fn date_de(v: &Value) -> Option<NaiveDate> {
+pub(crate) fn date_de(v: &Value) -> Option<NaiveDate> {
     v.as_str().and_then(|d| NaiveDate::parse_from_str(&d[..d.len().min(10)], "%Y-%m-%d").ok())
 }
 

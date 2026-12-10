@@ -4,7 +4,9 @@
 //! un titre, un texte, un tableau et le graphique à tracer. `lancer` ajoute la ligne « Calcul ».
 
 pub mod analyses;
+pub mod competences;
 pub mod outils;
+pub mod suivi;
 
 use base::{Base, Filtre, Tableau, du_au, pluriel};
 use chrono::{Datelike, Duration, NaiveDate};
@@ -71,6 +73,8 @@ pub struct Options {
     pub nom_operation: Option<String>,
     /// « baisse » ou « hausse » : le sens que la question suppose.
     pub sens: Option<String>,
+    /// Date du jour, pour les visites, les actions et les objectifs. Les ventes, elles, s'arrêtent à la dernière date de la base.
+    pub aujourdhui: Option<NaiveDate>,
 }
 
 fn date_json(v: &Value) -> R<NaiveDate> {
@@ -101,7 +105,13 @@ impl Options {
             }),
             nom_operation: texte("nom_operation"),
             sens: texte("sens"),
+            aujourdhui: v.get("aujourdhui").filter(|d| !d.is_null()).map(date_json).transpose()?,
         })
+    }
+
+    /// La date du jour donnée, sinon celle de l'horloge : lue ici, une seule fois, jamais au milieu d'un calcul.
+    pub fn aujourdhui(&self) -> NaiveDate {
+        self.aujourdhui.unwrap_or_else(|| chrono::Local::now().date_naive())
     }
 
     pub fn moins(&self) -> bool {
