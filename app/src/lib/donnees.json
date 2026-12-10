@@ -7949,6 +7949,6920 @@
    "ca_avant": 36014.28
   }
  ],
+ "ventes_mois": [
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 930.25,
+   "marge": 207.90999999999997
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 593.7,
+   "marge": 112.37999999999998
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 598.9,
+   "marge": 115.17999999999998
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 1210.4,
+   "marge": 283.34
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 645.7,
+   "marge": 145.84000000000003
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 1252.35,
+   "marge": 242.84999999999997
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 785.1,
+   "marge": 185.27999999999997
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 952.5,
+   "marge": 206.70000000000002
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 301.0,
+   "marge": 72.75999999999999
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 1013.45,
+   "marge": 212.68999999999994
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 667.3,
+   "marge": 154.84
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 696.0,
+   "marge": 140.64
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 722.8,
+   "marge": 149.91999999999993
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 802.2,
+   "marge": 176.63999999999996
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 454.35,
+   "marge": 95.72999999999999
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 760.1,
+   "marge": 197.84000000000003
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 505.2,
+   "marge": 122.46
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 588.8,
+   "marge": 133.76
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 225.0,
+   "marge": 54.72
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 805.3,
+   "marge": 181.78
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 450.85,
+   "marge": 94.74999999999999
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 431.5,
+   "marge": 98.2
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 405.8,
+   "marge": 69.91999999999999
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 3283.6,
+   "marge": 589.5600000000001
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 2498.95,
+   "marge": 454.7499999999999
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 2849.75,
+   "marge": 463.90999999999997
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 2783.0,
+   "marge": 448.93999999999977
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 4591.25,
+   "marge": 876.71
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 1713.45,
+   "marge": 350.13
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 4931.05,
+   "marge": 758.4099999999999
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 2024.7,
+   "marge": 334.0199999999998
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 3915.35,
+   "marge": 707.5099999999998
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 5594.1,
+   "marge": 1062.8999999999999
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 3427.2,
+   "marge": 550.28
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 4539.55,
+   "marge": 833.6099999999999
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 4502.45,
+   "marge": 743.4499999999999
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 3521.9,
+   "marge": 641.2199999999999
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 5371.05,
+   "marge": 883.21
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 2355.75,
+   "marge": 365.30999999999995
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 5910.6,
+   "marge": 1162.6000000000001
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 3084.85,
+   "marge": 605.01
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 2300.1,
+   "marge": 454.38000000000005
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 4292.35,
+   "marge": 756.25
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 4597.15,
+   "marge": 875.6299999999999
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 7611.2,
+   "marge": 1274.2799999999997
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 3024.15,
+   "marge": 535.4099999999999
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 2576.65,
+   "marge": 403.0899999999998
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 255.0,
+   "marge": 71.98000000000002
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 209.5,
+   "marge": 55.540000000000006
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 83.65,
+   "marge": 22.51
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 358.45,
+   "marge": 99.07000000000002
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 80.75,
+   "marge": 22.69
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 145.05,
+   "marge": 43.43000000000001
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 25.9,
+   "marge": 7.42
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 137.95,
+   "marge": 38.849999999999994
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 221.75,
+   "marge": 62.37000000000002
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 151.25,
+   "marge": 44.19000000000001
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 71.1,
+   "marge": 20.28
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 261.05,
+   "marge": 68.83000000000001
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 84.7,
+   "marge": 23.620000000000005
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 110.0,
+   "marge": 30.400000000000006
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 82.85,
+   "marge": 20.630000000000003
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 146.55,
+   "marge": 43.010000000000005
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 109.6,
+   "marge": 32.53999999999999
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 137.85,
+   "marge": 38.21
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 105.15,
+   "marge": 25.650000000000006
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 62.3,
+   "marge": 15.98
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 43.7,
+   "marge": 11.899999999999999
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 336.45,
+   "marge": 94.03000000000002
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 73.15,
+   "marge": 21.25
+  },
+  {
+   "client": "Boulangerie Martin",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 91.4,
+   "marge": 25.240000000000002
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 623.51,
+   "marge": 150.19
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 294.11,
+   "marge": 78.47000000000003
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 984.88,
+   "marge": 244.05999999999997
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 371.29,
+   "marge": 103.42999999999999
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 487.54,
+   "marge": 123.12
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 569.54,
+   "marge": 158.0
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 438.59,
+   "marge": 104.42999999999998
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 381.32,
+   "marge": 113.10000000000002
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 763.5,
+   "marge": 214.26
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 143.9,
+   "marge": 34.58
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 657.26,
+   "marge": 164.27999999999997
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 662.9,
+   "marge": 173.68
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 421.85,
+   "marge": 114.67
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 607.23,
+   "marge": 164.92999999999998
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 287.93,
+   "marge": 70.66999999999999
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 401.71,
+   "marge": 101.47
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 551.72,
+   "marge": 150.7
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 891.66,
+   "marge": 230.27999999999997
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 752.04,
+   "marge": 199.62000000000003
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 294.83,
+   "marge": 77.63
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 587.56,
+   "marge": 154.3
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 699.31,
+   "marge": 182.47
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 439.14,
+   "marge": 127.30000000000001
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 1271.5,
+   "marge": 286.84000000000003
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 987.2,
+   "marge": 195.20000000000005
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 383.4,
+   "marge": 98.82000000000001
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 1075.3,
+   "marge": 240.42
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 1169.05,
+   "marge": 251.02999999999997
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 396.0,
+   "marge": 91.34
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 438.25,
+   "marge": 78.37
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 931.65,
+   "marge": 198.92999999999998
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 1494.25,
+   "marge": 347.71
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 940.4,
+   "marge": 198.38
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 1064.6,
+   "marge": 242.40000000000003
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 1378.7,
+   "marge": 342.06
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 431.35,
+   "marge": 108.53000000000002
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 732.0,
+   "marge": 155.1
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 252.9,
+   "marge": 57.9
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 1329.5,
+   "marge": 303.9000000000001
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 1107.3,
+   "marge": 278.08000000000004
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 1019.45,
+   "marge": 259.41
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 1573.15,
+   "marge": 342.21000000000004
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 958.4,
+   "marge": 213.94
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 563.7,
+   "marge": 138.39999999999998
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 1131.7,
+   "marge": 260.31999999999994
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 1024.5,
+   "marge": 237.24
+  },
+  {
+   "client": "Boulangerie Petit",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 83.7,
+   "marge": 16.739999999999995
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 124.2,
+   "marge": 37.360000000000014
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 768.8,
+   "marge": 201.44000000000005
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 287.1,
+   "marge": 79.80000000000001
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 763.2,
+   "marge": 193.46000000000004
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 322.95,
+   "marge": 77.59000000000002
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 546.2,
+   "marge": 142.40000000000003
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 625.8,
+   "marge": 129.04000000000002
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 417.75,
+   "marge": 96.91000000000001
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 464.8,
+   "marge": 101.86000000000001
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 260.6,
+   "marge": 55.12000000000001
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 553.1,
+   "marge": 131.64
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 803.0,
+   "marge": 208.24000000000004
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 189.0,
+   "marge": 44.00000000000001
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 277.7,
+   "marge": 69.14000000000001
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 428.7,
+   "marge": 109.40000000000003
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 708.5,
+   "marge": 196.24
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 405.55,
+   "marge": 104.41
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 310.4,
+   "marge": 87.64000000000001
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 908.55,
+   "marge": 230.85000000000002
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 408.0,
+   "marge": 102.14000000000003
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 95.4,
+   "marge": 29.68000000000001
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 665.5,
+   "marge": 183.94
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 282.6,
+   "marge": 74.88000000000002
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 333.0,
+   "marge": 80.52000000000001
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 1738.58,
+   "marge": 460.4
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 866.96,
+   "marge": 235.70000000000005
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 1668.68,
+   "marge": 406.28
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 1401.16,
+   "marge": 370.9
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 2113.52,
+   "marge": 523.0600000000001
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 2462.14,
+   "marge": 509.09999999999997
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 2448.83,
+   "marge": 557.6300000000001
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 1172.08,
+   "marge": 279.86
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 1308.72,
+   "marge": 324.4799999999999
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 1417.72,
+   "marge": 403.34000000000003
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 1135.32,
+   "marge": 269.99999999999994
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 3384.2,
+   "marge": 726.06
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 684.94,
+   "marge": 162.32000000000005
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 1409.28,
+   "marge": 333.22
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 2496.3,
+   "marge": 548.0399999999998
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 632.36,
+   "marge": 120.48
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 3165.34,
+   "marge": 728.44
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 2191.12,
+   "marge": 484.1199999999999
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 1533.12,
+   "marge": 419.1200000000001
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 1850.71,
+   "marge": 443.18999999999994
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 1937.28,
+   "marge": 457.2399999999999
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 751.8,
+   "marge": 217.14000000000001
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 661.0,
+   "marge": 188.12000000000003
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 642.0,
+   "marge": 200.64
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 560.1,
+   "marge": 176.7
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 527.2,
+   "marge": 169.06
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 1011.0,
+   "marge": 331.62
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 673.0,
+   "marge": 228.82000000000002
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 646.25,
+   "marge": 205.19
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 857.1,
+   "marge": 274.29999999999995
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 738.3,
+   "marge": 193.97999999999996
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 917.55,
+   "marge": 268.11
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 811.0,
+   "marge": 270.8
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 1151.7,
+   "marge": 346.62
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 328.4,
+   "marge": 109.68
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 354.9,
+   "marge": 101.1
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 451.3,
+   "marge": 123.89999999999999
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 1001.0,
+   "marge": 304.58
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 196.0,
+   "marge": 54.879999999999995
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 153.9,
+   "marge": 47.88000000000001
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 936.9,
+   "marge": 285.46000000000004
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 189.0,
+   "marge": 71.82000000000001
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 1350.95,
+   "marge": 434.0899999999999
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 341.0,
+   "marge": 121.26
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 158.15,
+   "marge": 48.33
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 259.85,
+   "marge": 66.59
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 148.4,
+   "marge": 48.56
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 222.15,
+   "marge": 67.45000000000002
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 125.5,
+   "marge": 39.300000000000004
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 191.6,
+   "marge": 59.84000000000002
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 225.8,
+   "marge": 71.84
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 350.1,
+   "marge": 107.06000000000003
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 163.85,
+   "marge": 51.63000000000001
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 195.7,
+   "marge": 64.86
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 265.55,
+   "marge": 81.89000000000001
+  },
+  {
+   "client": "Café Central",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 190.7,
+   "marge": 58.02
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 171.5,
+   "marge": 49.8
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 75.2,
+   "marge": 25.4
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 163.6,
+   "marge": 49.680000000000014
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 124.85,
+   "marge": 30.350000000000005
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 57.6,
+   "marge": 15.359999999999996
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 131.1,
+   "marge": 41.46000000000001
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 86.55,
+   "marge": 28.05
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 206.15,
+   "marge": 60.95
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 151.1,
+   "marge": 46.02
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 160.5,
+   "marge": 47.74
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 166.25,
+   "marge": 53.63000000000001
+  },
+  {
+   "client": "Café Central",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 25.2,
+   "marge": 6.719999999999999
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 253.37,
+   "marge": 69.49
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 262.02,
+   "marge": 70.6
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 342.98,
+   "marge": 95.06000000000002
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 396.5,
+   "marge": 114.57999999999998
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 353.67,
+   "marge": 96.14999999999999
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 387.48,
+   "marge": 105.61999999999998
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 545.76,
+   "marge": 158.04000000000005
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 299.33,
+   "marge": 85.94999999999999
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 506.16,
+   "marge": 141.4
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 392.62,
+   "marge": 107.74
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 48.76,
+   "marge": 15.139999999999999
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 302.92,
+   "marge": 88.78
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 319.84,
+   "marge": 92.71999999999998
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 274.94,
+   "marge": 77.52
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 204.04,
+   "marge": 53.32000000000001
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 203.64,
+   "marge": 51.88
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 301.41,
+   "marge": 81.53
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 316.52,
+   "marge": 93.43999999999998
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 343.86,
+   "marge": 94.12
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 162.72,
+   "marge": 43.9
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 157.62,
+   "marge": 46.099999999999994
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 228.47,
+   "marge": 63.349999999999994
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 167.79,
+   "marge": 46.129999999999995
+  },
+  {
+   "client": "Café Le Balto",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 18.4,
+   "marge": 5.5200000000000005
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 1328.15,
+   "marge": 359.1500000000001
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 732.1,
+   "marge": 185.79999999999998
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 1991.4,
+   "marge": 529.1
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 979.2,
+   "marge": 273.22
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 2335.6,
+   "marge": 608.32
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 1244.7,
+   "marge": 325.8200000000001
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 967.45,
+   "marge": 302.48999999999995
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 2428.95,
+   "marge": 610.4100000000001
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 1647.7,
+   "marge": 473.48
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 1370.2,
+   "marge": 322.1200000000001
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 1938.6,
+   "marge": 526.6800000000001
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 4064.2,
+   "marge": 1084.2
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 2177.95,
+   "marge": 603.2499999999999
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 1586.15,
+   "marge": 434.01000000000005
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 2836.0,
+   "marge": 754.8000000000001
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 3555.9,
+   "marge": 1047.94
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 3032.8,
+   "marge": 737.2000000000002
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 2115.0,
+   "marge": 579.3600000000001
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 2674.55,
+   "marge": 774.5700000000002
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 1100.8,
+   "marge": 276.3400000000001
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 3343.45,
+   "marge": 933.8100000000001
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 702.55,
+   "marge": 191.25000000000006
+  },
+  {
+   "client": "Café de la Gare",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 3747.3,
+   "marge": 1026.24
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 223.85,
+   "marge": 78.85
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 146.88,
+   "marge": 48.24
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 130.18,
+   "marge": 43.76
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 137.24,
+   "marge": 46.18
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 159.3,
+   "marge": 54.28
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 105.64,
+   "marge": 34.879999999999995
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 186.99,
+   "marge": 62.26999999999998
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 192.78,
+   "marge": 61.61999999999999
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 20.28,
+   "marge": 6.359999999999999
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 276.62,
+   "marge": 82.78
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 199.36,
+   "marge": 62.980000000000004
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 135.44,
+   "marge": 40.24
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 148.72,
+   "marge": 45.400000000000006
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 41.19,
+   "marge": 13.929999999999998
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 87.36,
+   "marge": 26.999999999999996
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 45.3,
+   "marge": 16.3
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 94.48,
+   "marge": 27.739999999999995
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 121.52,
+   "marge": 42.64
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 194.23,
+   "marge": 57.269999999999996
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 115.72,
+   "marge": 36.22
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 39.58,
+   "marge": 12.299999999999997
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 146.78,
+   "marge": 47.0
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 90.22,
+   "marge": 31.64
+  },
+  {
+   "client": "Café de la Place",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 33.12,
+   "marge": 12.239999999999998
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 128.6,
+   "marge": 49.72000000000001
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 382.25,
+   "marge": 128.39
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 487.85,
+   "marge": 159.44999999999996
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 88.85,
+   "marge": 34.330000000000005
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 380.05,
+   "marge": 124.54999999999998
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 477.15,
+   "marge": 153.48999999999995
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 589.3,
+   "marge": 195.94
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 220.7,
+   "marge": 77.92
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 410.6,
+   "marge": 135.75999999999996
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 386.8,
+   "marge": 135.36
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 279.65,
+   "marge": 96.74999999999999
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 76.75,
+   "marge": 27.450000000000003
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 424.0,
+   "marge": 129.33999999999997
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 227.05,
+   "marge": 74.78999999999996
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 120.05,
+   "marge": 41.07
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 401.35,
+   "marge": 126.88999999999996
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 454.25,
+   "marge": 147.51
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 783.1,
+   "marge": 250.92000000000004
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 188.6,
+   "marge": 72.02000000000001
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 196.4,
+   "marge": 63.96000000000001
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 507.1,
+   "marge": 148.92
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 354.95,
+   "marge": 106.11000000000001
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 491.05,
+   "marge": 159.95
+  },
+  {
+   "client": "Café des Arts",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 11.4,
+   "marge": 4.440000000000001
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 261.2,
+   "marge": 84.32000000000001
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 154.6,
+   "marge": 51.64
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 236.6,
+   "marge": 80.54
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 270.3,
+   "marge": 89.16000000000003
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 226.6,
+   "marge": 79.11999999999999
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 519.0,
+   "marge": 169.32
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 421.85,
+   "marge": 141.35000000000002
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 228.5,
+   "marge": 71.0
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 135.0,
+   "marge": 47.339999999999996
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 371.1,
+   "marge": 120.54
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 105.2,
+   "marge": 36.68
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 153.1,
+   "marge": 52.9
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 407.75,
+   "marge": 132.23000000000002
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 275.95,
+   "marge": 94.15000000000002
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 325.6,
+   "marge": 109.24000000000001
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 222.0,
+   "marge": 76.38
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 293.8,
+   "marge": 100.0
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 112.75,
+   "marge": 36.97
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 330.2,
+   "marge": 114.62
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 228.5,
+   "marge": 76.28
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 163.95,
+   "marge": 52.650000000000006
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 59.0,
+   "marge": 21.5
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 141.65,
+   "marge": 46.730000000000004
+  },
+  {
+   "client": "Café du Commerce",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 13.3,
+   "marge": 4.0600000000000005
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 293.2,
+   "marge": 101.44
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 72.0,
+   "marge": 20.159999999999997
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 330.85,
+   "marge": 106.69
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 315.1,
+   "marge": 113.03999999999999
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 130.0,
+   "marge": 44.199999999999996
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 167.5,
+   "marge": 52.18000000000001
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 319.3,
+   "marge": 131.66
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 77.0,
+   "marge": 20.559999999999995
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 134.6,
+   "marge": 42.239999999999995
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 180.2,
+   "marge": 61.99999999999999
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 171.2,
+   "marge": 58.599999999999994
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 296.25,
+   "marge": 103.49
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 171.1,
+   "marge": 46.98
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 38.2,
+   "marge": 17.56
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 67.4,
+   "marge": 19.28
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 44.8,
+   "marge": 15.36
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 124.6,
+   "marge": 45.24
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 92.4,
+   "marge": 26.639999999999997
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 66.0,
+   "marge": 29.020000000000003
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 137.5,
+   "marge": 47.059999999999995
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 47.0,
+   "marge": 21.48
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 98.5,
+   "marge": 36.300000000000004
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 64.0,
+   "marge": 21.26
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 80.0,
+   "marge": 24.92
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 1016.2,
+   "marge": 204.92000000000002
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 615.6,
+   "marge": 135.43999999999997
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 656.2,
+   "marge": 163.76000000000002
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 970.7,
+   "marge": 255.32000000000005
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 970.0,
+   "marge": 219.26
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 1309.8,
+   "marge": 302.76
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 702.4,
+   "marge": 175.24
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 1284.15,
+   "marge": 314.45
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 574.0,
+   "marge": 140.79999999999998
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 628.8,
+   "marge": 169.35999999999999
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 1410.3,
+   "marge": 325.74000000000007
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 1024.2,
+   "marge": 289.80000000000007
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 1275.2,
+   "marge": 316.6
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 514.05,
+   "marge": 146.43
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 996.8,
+   "marge": 243.42
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 957.0,
+   "marge": 231.28
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 891.2,
+   "marge": 201.25999999999996
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 1004.1,
+   "marge": 233.09999999999997
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 556.8,
+   "marge": 147.20000000000002
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 852.5,
+   "marge": 236.96000000000004
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 601.9,
+   "marge": 139.03999999999994
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 298.68,
+   "marge": 91.62
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 174.41,
+   "marge": 52.06999999999999
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 411.48,
+   "marge": 107.10000000000001
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 352.7,
+   "marge": 97.77999999999999
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 714.34,
+   "marge": 139.07999999999998
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 618.87,
+   "marge": 132.42999999999998
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 467.32,
+   "marge": 133.11999999999998
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 283.36,
+   "marge": 90.63999999999999
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 290.81,
+   "marge": 75.87
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 547.71,
+   "marge": 120.67
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 402.76,
+   "marge": 113.89999999999999
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 230.76,
+   "marge": 78.9
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 342.74,
+   "marge": 86.36
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 101.2,
+   "marge": 28.60000000000001
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 371.68,
+   "marge": 98.6
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 367.45,
+   "marge": 93.55000000000001
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 698.05,
+   "marge": 188.07
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 251.34,
+   "marge": 71.32
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 1006.51,
+   "marge": 254.22999999999996
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 882.3,
+   "marge": 202.7800000000001
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 305.7,
+   "marge": 85.92000000000002
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 1018.4,
+   "marge": 260.96
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 486.05,
+   "marge": 87.58999999999997
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 361.65,
+   "marge": 95.39
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 608.95,
+   "marge": 145.27000000000004
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 1475.9,
+   "marge": 361.38
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 555.9,
+   "marge": 134.79999999999995
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 628.2,
+   "marge": 175.07999999999998
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 680.8,
+   "marge": 191.04
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 488.55,
+   "marge": 88.99
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 823.3,
+   "marge": 199.00000000000003
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 1256.0,
+   "marge": 285.64000000000004
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 689.2,
+   "marge": 166.27999999999997
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 770.2,
+   "marge": 201.04
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 306.0,
+   "marge": 78.87999999999998
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 193.6,
+   "marge": 61.080000000000005
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 933.7,
+   "marge": 216.67999999999995
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 419.6,
+   "marge": 130.23999999999998
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 1309.7,
+   "marge": 320.29999999999995
+  },
+  {
+   "client": "Hôtel du Port",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 221.6,
+   "marge": 47.27999999999999
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 950.05,
+   "marge": 263.73
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 231.0,
+   "marge": 73.5
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 669.4,
+   "marge": 216.26000000000005
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 42.0,
+   "marge": 14.280000000000001
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 480.1,
+   "marge": 146.98
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 696.0,
+   "marge": 265.68
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 488.9,
+   "marge": 174.92
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 352.0,
+   "marge": 111.27999999999999
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 456.5,
+   "marge": 150.60000000000002
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 110.0,
+   "marge": 37.400000000000006
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 451.4,
+   "marge": 160.68
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 312.0,
+   "marge": 101.64
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 545.0,
+   "marge": 198.90000000000003
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 548.0,
+   "marge": 192.32
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 228.4,
+   "marge": 64.74
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 264.7,
+   "marge": 94.66
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 1882.8,
+   "marge": 591.52
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 538.0,
+   "marge": 182.92000000000002
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 647.2,
+   "marge": 219.51999999999998
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 221.0,
+   "marge": 77.42000000000002
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 158.4,
+   "marge": 42.24000000000001
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 964.2,
+   "marge": 240.62
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 381.8,
+   "marge": 92.06
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 498.75,
+   "marge": 118.30999999999997
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 340.0,
+   "marge": 88.54000000000002
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 208.5,
+   "marge": 55.3
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 121.55,
+   "marge": 27.82999999999999
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 634.15,
+   "marge": 128.23000000000002
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 218.4,
+   "marge": 49.819999999999986
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 389.3,
+   "marge": 99.32000000000001
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 332.4,
+   "marge": 94.68
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 214.2,
+   "marge": 75.05999999999999
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 1259.25,
+   "marge": 251.73
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 380.95,
+   "marge": 94.13000000000001
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 409.7,
+   "marge": 94.79999999999997
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 634.85,
+   "marge": 152.69000000000003
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 554.9,
+   "marge": 132.92000000000002
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 225.45,
+   "marge": 43.21000000000001
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 724.95,
+   "marge": 219.15000000000003
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 1225.28,
+   "marge": 330.86
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 777.4,
+   "marge": 238.74000000000004
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 530.3,
+   "marge": 159.92000000000002
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 713.0,
+   "marge": 257.70000000000005
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 1803.24,
+   "marge": 450.78000000000003
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 1296.22,
+   "marge": 300.52000000000004
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 413.08,
+   "marge": 127.94000000000003
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 1283.22,
+   "marge": 335.38000000000005
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 38.64,
+   "marge": 14.280000000000001
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 313.08,
+   "marge": 106.2
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 2465.6,
+   "marge": 709.2
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 849.12,
+   "marge": 204.54
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 1451.76,
+   "marge": 391.74000000000007
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 134.48,
+   "marge": 26.239999999999995
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 2068.98,
+   "marge": 569.4200000000001
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 903.69,
+   "marge": 272.10999999999996
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 2392.0,
+   "marge": 691.96
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 1840.19,
+   "marge": 541.27
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 14.72,
+   "marge": 5.440000000000001
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 1314.68,
+   "marge": 355.5799999999999
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 413.57,
+   "marge": 175.99
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 19.68,
+   "marge": 5.760000000000002
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 972.44,
+   "marge": 322.30000000000007
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 1089.3,
+   "marge": 338.20000000000005
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 987.8,
+   "marge": 260.46000000000004
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 617.2,
+   "marge": 135.46000000000004
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 1041.2,
+   "marge": 232.64
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 1244.2,
+   "marge": 281.0
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 306.0,
+   "marge": 79.74000000000001
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 590.4,
+   "marge": 99.83999999999999
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 760.0,
+   "marge": 136.23999999999998
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 424.0,
+   "marge": 136.8
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 649.7,
+   "marge": 197.96
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 1569.9,
+   "marge": 378.96000000000015
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 774.9,
+   "marge": 202.73999999999998
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 313.7,
+   "marge": 85.18
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 316.5,
+   "marge": 77.39999999999998
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 757.95,
+   "marge": 196.56999999999994
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 613.8,
+   "marge": 152.56
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 960.0,
+   "marge": 248.32000000000005
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 481.65,
+   "marge": 143.37
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 1466.2,
+   "marge": 330.4200000000001
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 1018.35,
+   "marge": 268.96999999999997
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 954.8,
+   "marge": 239.12
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 1283.4,
+   "marge": 406.1
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 2197.45,
+   "marge": 549.81
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 1722.65,
+   "marge": 304.87
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 1830.05,
+   "marge": 414.36999999999995
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 1618.35,
+   "marge": 318.34999999999985
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 2217.8,
+   "marge": 451.70000000000005
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 2190.25,
+   "marge": 517.2700000000001
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 2523.7,
+   "marge": 442.06000000000006
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 1126.1,
+   "marge": 272.58
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 1529.65,
+   "marge": 198.44999999999996
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 1422.45,
+   "marge": 327.93
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 2567.7,
+   "marge": 520.4000000000001
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 2669.45,
+   "marge": 704.17
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 1798.0,
+   "marge": 411.35999999999996
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 1792.1,
+   "marge": 399.3000000000001
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 2342.15,
+   "marge": 512.4900000000001
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 2888.55,
+   "marge": 683.8699999999998
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 481.95,
+   "marge": 130.41000000000003
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 4147.0,
+   "marge": 917.26
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 85.25,
+   "marge": 27.270000000000007
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 112.2,
+   "marge": 33.0
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 119.9,
+   "marge": 49.60000000000001
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 193.8,
+   "marge": 59.96000000000001
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 139.65,
+   "marge": 45.75000000000001
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 193.65,
+   "marge": 61.59000000000001
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 268.4,
+   "marge": 78.44
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 8.5,
+   "marge": 2.7
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 238.45,
+   "marge": 66.09
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 244.2,
+   "marge": 68.22
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 73.5,
+   "marge": 22.119999999999997
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 189.15,
+   "marge": 60.49
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 364.2,
+   "marge": 103.74000000000001
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 178.2,
+   "marge": 50.42
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 211.3,
+   "marge": 74.18
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 192.3,
+   "marge": 55.38000000000001
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 226.1,
+   "marge": 69.9
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 249.85,
+   "marge": 74.11000000000001
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 2724.08,
+   "marge": 671.0799999999999
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 2831.84,
+   "marge": 849.92
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 2338.54,
+   "marge": 712.82
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 2836.9,
+   "marge": 778.18
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 1493.04,
+   "marge": 410.15999999999997
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 1498.81,
+   "marge": 390.68999999999994
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 2786.0,
+   "marge": 863.88
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 1869.9,
+   "marge": 515.32
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 2675.08,
+   "marge": 732.24
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 3318.8,
+   "marge": 891.28
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 2615.39,
+   "marge": 734.25
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 2191.64,
+   "marge": 591.6200000000001
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 1320.2,
+   "marge": 398.73999999999995
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 2999.27,
+   "marge": 861.8700000000002
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 738.76,
+   "marge": 233.62
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 1827.52,
+   "marge": 441.03999999999996
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 4378.65,
+   "marge": 1220.97
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 801.32,
+   "marge": 268.74
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 3255.0,
+   "marge": 877.0999999999999
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 2272.8,
+   "marge": 639.3600000000001
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 2313.97,
+   "marge": 719.61
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 5152.52,
+   "marge": 1487.6400000000003
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 1089.8,
+   "marge": 355.98
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 1313.76,
+   "marge": 428.4000000000001
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 1139.35,
+   "marge": 251.89
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 651.25,
+   "marge": 179.31000000000003
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 1375.55,
+   "marge": 323.07
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 1769.0,
+   "marge": 462.35999999999996
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 1389.7,
+   "marge": 296.0999999999999
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 2139.2,
+   "marge": 419.4
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 1766.6,
+   "marge": 372.44
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 1990.8,
+   "marge": 465.82000000000005
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 2050.2,
+   "marge": 483.55999999999995
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 2898.0,
+   "marge": 736.9200000000001
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 1933.2,
+   "marge": 381.41999999999996
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 4117.3,
+   "marge": 1034.44
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 2283.35,
+   "marge": 546.6299999999999
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 1576.1,
+   "marge": 325.92
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 642.6,
+   "marge": 160.0
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 1982.6,
+   "marge": 537.18
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 1752.5,
+   "marge": 369.4599999999999
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 907.2,
+   "marge": 181.83999999999995
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 2988.1,
+   "marge": 822.98
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 1091.2,
+   "marge": 241.74
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 1226.95,
+   "marge": 355.2900000000001
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 2659.6,
+   "marge": 573.1
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 768.8,
+   "marge": 132.0
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 1087.5,
+   "marge": 278.8
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 247.48,
+   "marge": 107.6
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 823.2,
+   "marge": 180.48
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 437.92,
+   "marge": 154.0
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 1132.93,
+   "marge": 330.71000000000004
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 795.98,
+   "marge": 245.70000000000013
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 632.58,
+   "marge": 170.6
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 471.1,
+   "marge": 137.82
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 530.12,
+   "marge": 169.64
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 887.68,
+   "marge": 241.44000000000003
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 970.46,
+   "marge": 312.04
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 648.6,
+   "marge": 215.8
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 361.94,
+   "marge": 140.56
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 1028.95,
+   "marge": 264.19
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 104.44,
+   "marge": 43.599999999999994
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 718.06,
+   "marge": 201.49999999999997
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 205.44,
+   "marge": 68.47999999999999
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 449.73,
+   "marge": 168.79
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 588.72,
+   "marge": 203.70000000000005
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 133.44,
+   "marge": 41.36
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 143.52,
+   "marge": 40.56
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 353.04,
+   "marge": 105.67999999999999
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 173.13,
+   "marge": 56.050000000000004
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 158.24,
+   "marge": 51.120000000000005
+  },
+  {
+   "client": "Traiteur Delorme",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 277.13,
+   "marge": 92.85
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 484.1,
+   "marge": 130.82
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 595.45,
+   "marge": 158.15
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 762.75,
+   "marge": 177.71
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 385.35,
+   "marge": 103.15
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 590.25,
+   "marge": 185.73000000000002
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 375.55,
+   "marge": 118.01000000000002
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 209.95,
+   "marge": 85.53
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 680.55,
+   "marge": 216.10999999999999
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 432.25,
+   "marge": 109.64999999999998
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 505.15,
+   "marge": 155.51
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 1643.85,
+   "marge": 427.83000000000004
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 139.65,
+   "marge": 63.21
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 684.65,
+   "marge": 234.25
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 716.5,
+   "marge": 203.14000000000001
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 652.2,
+   "marge": 194.22000000000003
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 590.2,
+   "marge": 209.23999999999998
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 297.5,
+   "marge": 86.66
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 1523.5,
+   "marge": 397.15999999999997
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 1502.5,
+   "marge": 446.28
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 878.9,
+   "marge": 243.05999999999997
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 651.3,
+   "marge": 183.66
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 275.5,
+   "marge": 88.66
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 79.8,
+   "marge": 36.12
+  },
+  {
+   "client": "Traiteur Dubois",
+   "annee": 2026,
+   "mois": 12,
+   "ca": 518.7,
+   "marge": 128.46000000000004
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 821.44,
+   "marge": 190.83999999999995
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 936.36,
+   "marge": 227.29999999999995
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 508.76,
+   "marge": 137.26
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 1077.14,
+   "marge": 334.21999999999997
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 1094.87,
+   "marge": 286.61
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 389.16,
+   "marge": 126.9
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 1229.94,
+   "marge": 295.67999999999995
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 1374.44,
+   "marge": 375.62
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 510.62,
+   "marge": 179.4
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 1734.48,
+   "marge": 506.81999999999994
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 1630.26,
+   "marge": 521.4399999999999
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 1780.98,
+   "marge": 363.98
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 1695.5,
+   "marge": 450.98
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 455.4,
+   "marge": 123.30000000000001
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 1938.22,
+   "marge": 503.4599999999999
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 674.3,
+   "marge": 191.8
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 664.52,
+   "marge": 139.88
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 1804.36,
+   "marge": 576.86
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 1314.82,
+   "marge": 397.1400000000001
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 1484.08,
+   "marge": 426.74
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 946.86,
+   "marge": 215.7
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 679.84,
+   "marge": 154.39999999999998
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 2328.58,
+   "marge": 690.3000000000001
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 1,
+   "ca": 469.9,
+   "marge": 145.74
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 2,
+   "ca": 125.2,
+   "marge": 38.4
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 3,
+   "ca": 217.2,
+   "marge": 72.0
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 4,
+   "ca": 376.9,
+   "marge": 125.52000000000001
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 5,
+   "ca": 172.0,
+   "marge": 48.16
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 6,
+   "ca": 146.7,
+   "marge": 57.72
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 7,
+   "ca": 180.0,
+   "marge": 61.36
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 8,
+   "ca": 316.7,
+   "marge": 107.5
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 9,
+   "ca": 290.9,
+   "marge": 95.3
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 10,
+   "ca": 175.8,
+   "marge": 50.120000000000005
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 11,
+   "ca": 130.0,
+   "marge": 51.68
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2025,
+   "mois": 12,
+   "ca": 64.15,
+   "marge": 20.749999999999996
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 1,
+   "ca": 163.9,
+   "marge": 47.86000000000001
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 2,
+   "ca": 57.6,
+   "marge": 14.399999999999999
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 3,
+   "ca": 256.2,
+   "marge": 87.24000000000001
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 4,
+   "ca": 113.0,
+   "marge": 39.74
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 5,
+   "ca": 220.7,
+   "marge": 70.28
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 6,
+   "ca": 69.0,
+   "marge": 26.22
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 7,
+   "ca": 23.0,
+   "marge": 8.74
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 8,
+   "ca": 131.2,
+   "marge": 43.24000000000001
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 9,
+   "ca": 74.0,
+   "marge": 27.0
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 10,
+   "ca": 138.0,
+   "marge": 42.22
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "annee": 2026,
+   "mois": 11,
+   "ca": 102.3,
+   "marge": 37.620000000000005
+  }
+ ],
+ "ventes_produits": [
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 1794.0,
+   "ca12_avant": 3208.4,
+   "derniere": "2026-10-24"
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 1258.6,
+   "ca12_avant": 1233.8,
+   "derniere": "2026-11-22"
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 922.8,
+   "ca12_avant": 1244.4,
+   "derniere": "2026-11-22"
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 679.8,
+   "ca12_avant": 924.0,
+   "derniere": "2026-11-04"
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 791.1,
+   "ca12_avant": 1297.35,
+   "derniere": "2026-10-18"
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 525.0,
+   "ca12_avant": 450.1,
+   "derniere": "2026-10-24"
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 876.6,
+   "ca12_avant": 1522.8,
+   "derniere": "2026-09-26"
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 10281.3,
+   "ca12_avant": 8084.0,
+   "derniere": "2026-12-02"
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 4954.8,
+   "ca12_avant": 6793.2,
+   "derniere": "2026-12-02"
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 7321.6,
+   "ca12_avant": 4339.5,
+   "derniere": "2026-12-02"
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 4149.6,
+   "ca12_avant": 3903.55,
+   "derniere": "2026-10-27"
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 11613.25,
+   "ca12_avant": 8817.05,
+   "derniere": "2026-11-12"
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 4015.2,
+   "ca12_avant": 2174.2,
+   "derniere": "2026-12-02"
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 9964.8,
+   "ca12_avant": 7671.6,
+   "derniere": "2026-10-31"
+  },
+  {
+   "client": "Boulangerie Martin",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 181.2,
+   "ca12_avant": 219.6,
+   "derniere": "2026-10-27"
+  },
+  {
+   "client": "Boulangerie Martin",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 204.6,
+   "ca12_avant": 268.4,
+   "derniere": "2026-10-19"
+  },
+  {
+   "client": "Boulangerie Martin",
+   "produit": "Fruits rouges 2,5 kg",
+   "famille": "Surgelés",
+   "ca12": 169.05,
+   "ca12_avant": 218.5,
+   "derniere": "2026-12-01"
+  },
+  {
+   "client": "Boulangerie Martin",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 338.25,
+   "ca12_avant": 530.95,
+   "derniere": "2026-10-27"
+  },
+  {
+   "client": "Boulangerie Martin",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 195.75,
+   "ca12_avant": 224.1,
+   "derniere": "2026-12-01"
+  },
+  {
+   "client": "Boulangerie Martin",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 91.0,
+   "ca12_avant": 240.8,
+   "derniere": "2026-12-01"
+  },
+  {
+   "client": "Boulangerie Martin",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 334.8,
+   "ca12_avant": 264.6,
+   "derniere": "2026-12-01"
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 1268.28,
+   "ca12_avant": 1639.04,
+   "derniere": "2026-10-07"
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 984.25,
+   "ca12_avant": 854.67,
+   "derniere": "2026-09-27"
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 792.0,
+   "ca12_avant": 881.1,
+   "derniere": "2026-11-27"
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 622.63,
+   "ca12_avant": 506.35,
+   "derniere": "2026-11-21"
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 1639.18,
+   "ca12_avant": 1268.13,
+   "derniere": "2026-11-27"
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 629.64,
+   "ca12_avant": 802.17,
+   "derniere": "2026-11-27"
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 472.48,
+   "ca12_avant": 599.84,
+   "derniere": "2026-11-04"
+  },
+  {
+   "client": "Boulangerie Petit",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 1528.65,
+   "ca12_avant": 2543.45,
+   "derniere": "2026-11-15"
+  },
+  {
+   "client": "Boulangerie Petit",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 2706.6,
+   "ca12_avant": 2381.6,
+   "derniere": "2026-11-15"
+  },
+  {
+   "client": "Boulangerie Petit",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 1447.7,
+   "ca12_avant": 1878.6,
+   "derniere": "2026-12-01"
+  },
+  {
+   "client": "Boulangerie Petit",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 1105.2,
+   "ca12_avant": 1038.0,
+   "derniere": "2026-11-24"
+  },
+  {
+   "client": "Boulangerie Petit",
+   "produit": "Fruits rouges 2,5 kg",
+   "famille": "Surgelés",
+   "ca12": 898.15,
+   "ca12_avant": 713.0,
+   "derniere": "2026-10-20"
+  },
+  {
+   "client": "Boulangerie Petit",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 2193.5,
+   "ca12_avant": 1933.15,
+   "derniere": "2026-11-24"
+  },
+  {
+   "client": "Boulangerie Petit",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 1583.55,
+   "ca12_avant": 1050.3,
+   "derniere": "2026-10-20"
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 787.8,
+   "ca12_avant": 1258.4,
+   "derniere": "2026-07-30"
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 700.6,
+   "ca12_avant": 787.4,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "produit": "Filets de cabillaud 5 kg",
+   "famille": "Surgelés",
+   "ca12": 1917.6,
+   "ca12_avant": 1825.8,
+   "derniere": "2026-10-27"
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 357.2,
+   "ca12_avant": 422.75,
+   "derniere": "2026-10-15"
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 1211.55,
+   "ca12_avant": 955.3,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 330.75,
+   "ca12_avant": 334.8,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Boulangerie Saint-Michel",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 481.6,
+   "ca12_avant": 361.6,
+   "derniere": "2026-11-21"
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 6053.11,
+   "ca12_avant": 4585.52,
+   "derniere": "2026-09-30"
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 2180.16,
+   "ca12_avant": 2949.12,
+   "derniere": "2026-09-30"
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 1463.0,
+   "ca12_avant": 3280.42,
+   "derniere": "2026-08-12"
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 1179.9,
+   "ca12_avant": 2928.28,
+   "derniere": "2026-09-04"
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "produit": "Fruits rouges 2,5 kg",
+   "famille": "Surgelés",
+   "ca12": 3465.64,
+   "ca12_avant": 1967.65,
+   "derniere": "2026-09-30"
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 1178.56,
+   "ca12_avant": 1998.4,
+   "derniere": "2026-09-30"
+  },
+  {
+   "client": "Boulangerie des Halles",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 3313.8,
+   "ca12_avant": 2044.08,
+   "derniere": "2026-09-14"
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 1736.8,
+   "ca12_avant": 2724.8,
+   "derniere": "2026-11-20"
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 917.6,
+   "ca12_avant": 1191.95,
+   "derniere": "2026-08-03"
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 732.0,
+   "ca12_avant": 1050.0,
+   "derniere": "2026-10-11"
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 1033.6,
+   "ca12_avant": 429.4,
+   "derniere": "2026-11-20"
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 1256.65,
+   "ca12_avant": 1414.5,
+   "derniere": "2026-10-28"
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 815.4,
+   "ca12_avant": 1229.85,
+   "derniere": "2026-10-11"
+  },
+  {
+   "client": "Boulangerie du Marché",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 774.0,
+   "ca12_avant": 615.6,
+   "derniere": "2026-10-28"
+  },
+  {
+   "client": "Café Central",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 247.5,
+   "ca12_avant": 486.0,
+   "derniere": "2026-11-03"
+  },
+  {
+   "client": "Café Central",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 144.1,
+   "ca12_avant": 574.2,
+   "derniere": "2026-09-02"
+  },
+  {
+   "client": "Café Central",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 641.65,
+   "ca12_avant": 801.55,
+   "derniere": "2026-11-21"
+  },
+  {
+   "client": "Café Central",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 68.25,
+   "ca12_avant": 84.0,
+   "derniere": "2026-10-19"
+  },
+  {
+   "client": "Café Central",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 372.8,
+   "ca12_avant": 331.2,
+   "derniere": "2026-11-03"
+  },
+  {
+   "client": "Café Central",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 152.6,
+   "ca12_avant": 297.5,
+   "derniere": "2026-12-08"
+  },
+  {
+   "client": "Café Le Balto",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 115.36,
+   "ca12_avant": 155.44,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Café Le Balto",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 738.98,
+   "ca12_avant": 718.08,
+   "derniere": "2026-11-26"
+  },
+  {
+   "client": "Café Le Balto",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 920.45,
+   "ca12_avant": 1938.89,
+   "derniere": "2026-11-26"
+  },
+  {
+   "client": "Café Le Balto",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 342.88,
+   "ca12_avant": 648.0,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Café Le Balto",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 400.96,
+   "ca12_avant": 564.9,
+   "derniere": "2026-11-26"
+  },
+  {
+   "client": "Café Le Balto",
+   "produit": "Thé vert bio",
+   "famille": "Boissons",
+   "ca12": 334.26,
+   "ca12_avant": 372.78,
+   "derniere": "2026-11-08"
+  },
+  {
+   "client": "Café de la Gare",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 5071.5,
+   "ca12_avant": 2481.3,
+   "derniere": "2026-11-18"
+  },
+  {
+   "client": "Café de la Gare",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 4035.9,
+   "ca12_avant": 4944.5,
+   "derniere": "2026-11-18"
+  },
+  {
+   "client": "Café de la Gare",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 15375.0,
+   "ca12_avant": 7642.4,
+   "derniere": "2026-11-22"
+  },
+  {
+   "client": "Café de la Gare",
+   "produit": "Jus d'orange 1 L",
+   "famille": "Boissons",
+   "ca12": 959.4,
+   "ca12_avant": 597.9,
+   "derniere": "2026-11-22"
+  },
+  {
+   "client": "Café de la Gare",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 1581.75,
+   "ca12_avant": 1086.25,
+   "derniere": "2026-11-18"
+  },
+  {
+   "client": "Café de la Gare",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 2949.1,
+   "ca12_avant": 2912.7,
+   "derniere": "2026-11-22"
+  },
+  {
+   "client": "Café de la Place",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 477.0,
+   "ca12_avant": 804.06,
+   "derniere": "2026-12-03"
+  },
+  {
+   "client": "Café de la Place",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 67.72,
+   "ca12_avant": 130.36,
+   "derniere": "2026-11-06"
+  },
+  {
+   "client": "Café de la Place",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 366.96,
+   "ca12_avant": 493.9,
+   "derniere": "2026-10-31"
+  },
+  {
+   "client": "Café de la Place",
+   "produit": "Jus d'orange 1 L",
+   "famille": "Boissons",
+   "ca12": 60.12,
+   "ca12_avant": 99.72,
+   "derniere": "2026-11-06"
+  },
+  {
+   "client": "Café de la Place",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 76.2,
+   "ca12_avant": 101.05,
+   "derniere": "2026-10-31"
+  },
+  {
+   "client": "Café de la Place",
+   "produit": "Thé vert bio",
+   "famille": "Boissons",
+   "ca12": 198.0,
+   "ca12_avant": 515.97,
+   "derniere": "2026-11-29"
+  },
+  {
+   "client": "Café des Arts",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 619.2,
+   "ca12_avant": 909.9,
+   "derniere": "2026-11-30"
+  },
+  {
+   "client": "Café des Arts",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 2540.2,
+   "ca12_avant": 1853.8,
+   "derniere": "2026-11-15"
+  },
+  {
+   "client": "Café des Arts",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 236.6,
+   "ca12_avant": 203.2,
+   "derniere": "2026-12-01"
+  },
+  {
+   "client": "Café des Arts",
+   "produit": "Jus d'orange 1 L",
+   "famille": "Boissons",
+   "ca12": 148.2,
+   "ca12_avant": 200.55,
+   "derniere": "2026-11-15"
+  },
+  {
+   "client": "Café des Arts",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 269.75,
+   "ca12_avant": 316.25,
+   "derniere": "2026-11-30"
+  },
+  {
+   "client": "Café des Arts",
+   "produit": "Thé vert bio",
+   "famille": "Boissons",
+   "ca12": 413.55,
+   "ca12_avant": 523.35,
+   "derniere": "2026-11-30"
+  },
+  {
+   "client": "Café du Commerce",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 371.7,
+   "ca12_avant": 279.0,
+   "derniere": "2026-11-11"
+  },
+  {
+   "client": "Café du Commerce",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 917.8,
+   "ca12_avant": 1050.4,
+   "derniere": "2026-09-23"
+  },
+  {
+   "client": "Café du Commerce",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 366.3,
+   "ca12_avant": 328.9,
+   "derniere": "2026-09-30"
+  },
+  {
+   "client": "Café du Commerce",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 723.65,
+   "ca12_avant": 772.85,
+   "derniere": "2026-11-22"
+  },
+  {
+   "client": "Café du Commerce",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 197.6,
+   "ca12_avant": 340.0,
+   "derniere": "2026-11-22"
+  },
+  {
+   "client": "Café du Commerce",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 150.5,
+   "ca12_avant": 343.0,
+   "derniere": "2026-12-04"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 104.4,
+   "ca12_avant": 300.6,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 365.8,
+   "ca12_avant": 599.85,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 24.0,
+   "ca12_avant": 442.8,
+   "derniere": "2026-01-25"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Dégraissant 5 L",
+   "famille": "Hygiène",
+   "ca12": 68.0,
+   "ca12_avant": 221.0,
+   "derniere": "2026-08-02"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Essuie-mains x12",
+   "famille": "Hygiène",
+   "ca12": 102.9,
+   "ca12_avant": 227.85,
+   "derniere": "2026-10-21"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 149.6,
+   "ca12_avant": 259.6,
+   "derniere": "2026-11-17"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 109.6,
+   "ca12_avant": 84.4,
+   "derniere": "2026-11-17"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Jus d'orange 1 L",
+   "famille": "Boissons",
+   "ca12": 23.1,
+   "ca12_avant": 44.7,
+   "derniere": "2026-11-17"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 155.2,
+   "ca12_avant": 319.2,
+   "derniere": "2026-08-21"
+  },
+  {
+   "client": "Hôtel Beaurivage",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 77.7,
+   "ca12_avant": 189.0,
+   "derniere": "2026-08-21"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 1344.6,
+   "ca12_avant": 980.1,
+   "derniere": "2026-08-18"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 702.0,
+   "ca12_avant": 1950.0,
+   "derniere": "2026-09-02"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 614.4,
+   "ca12_avant": 1573.2,
+   "derniere": "2026-08-18"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 168.4,
+   "ca12_avant": 163.6,
+   "derniere": "2026-09-10"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 198.0,
+   "ca12_avant": 392.0,
+   "derniere": "2026-09-25"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 1535.45,
+   "ca12_avant": 2125.85,
+   "derniere": "2026-08-18"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 962.4,
+   "ca12_avant": 1044.8,
+   "derniere": "2026-09-12"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 795.9,
+   "ca12_avant": 1164.1,
+   "derniere": "2026-07-17"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Thé vert bio",
+   "famille": "Boissons",
+   "ca12": 375.3,
+   "ca12_avant": 461.7,
+   "derniere": "2026-09-23"
+  },
+  {
+   "client": "Hôtel Le Cèdre",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 1605.6,
+   "ca12_avant": 2268.0,
+   "derniere": "2026-09-10"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 435.16,
+   "ca12_avant": 1315.8,
+   "derniere": "2026-07-14"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 277.92,
+   "ca12_avant": 430.56,
+   "derniere": "2026-07-25"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 537.23,
+   "ca12_avant": 879.47,
+   "derniere": "2026-07-14"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 44.64,
+   "ca12_avant": 136.64,
+   "derniere": "2026-05-29"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 425.04,
+   "ca12_avant": 843.48,
+   "derniere": "2026-07-14"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 856.08,
+   "ca12_avant": 113.16,
+   "derniere": "2026-07-25"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Jus d'orange 1 L",
+   "famille": "Boissons",
+   "ca12": 46.92,
+   "ca12_avant": 123.0,
+   "derniere": "2026-03-22"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 137.7,
+   "ca12_avant": 208.45,
+   "derniere": "2026-06-11"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 426.88,
+   "ca12_avant": 743.36,
+   "derniere": "2026-05-17"
+  },
+  {
+   "client": "Hôtel des Voyageurs",
+   "produit": "Thé vert bio",
+   "famille": "Boissons",
+   "ca12": 182.16,
+   "ca12_avant": 121.5,
+   "derniere": "2026-07-25"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 507.6,
+   "ca12_avant": 880.2,
+   "derniere": "2026-08-31"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 2477.8,
+   "ca12_avant": 1960.4,
+   "derniere": "2026-09-07"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 115.2,
+   "ca12_avant": 147.6,
+   "derniere": "2026-09-07"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 206.8,
+   "ca12_avant": 217.8,
+   "derniere": "2026-08-11"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 262.4,
+   "ca12_avant": 327.2,
+   "derniere": "2026-08-31"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 791.3,
+   "ca12_avant": 1619.5,
+   "derniere": "2026-08-31"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Jus d'orange 1 L",
+   "famille": "Boissons",
+   "ca12": 87.3,
+   "ca12_avant": 160.2,
+   "derniere": "2026-09-07"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 864.8,
+   "ca12_avant": 750.4,
+   "derniere": "2026-09-07"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 329.0,
+   "ca12_avant": 666.4,
+   "derniere": "2026-08-10"
+  },
+  {
+   "client": "Hôtel du Port",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 712.8,
+   "ca12_avant": 1686.6,
+   "derniere": "2026-08-11"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 1032.0,
+   "ca12_avant": 812.7,
+   "derniere": "2026-05-16"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 816.4,
+   "ca12_avant": 520.0,
+   "derniere": "2026-06-17"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 655.2,
+   "ca12_avant": 542.4,
+   "derniere": "2026-07-28"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 20.0,
+   "ca12_avant": 72.0,
+   "derniere": "2026-07-28"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Essuie-mains x12",
+   "famille": "Hygiène",
+   "ca12": 224.7,
+   "ca12_avant": 336.0,
+   "derniere": "2026-04-02"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 246.4,
+   "ca12_avant": 602.8,
+   "derniere": "2026-09-01"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Filets de cabillaud 5 kg",
+   "famille": "Surgelés",
+   "ca12": 1224.0,
+   "ca12_avant": 799.0,
+   "derniere": "2026-07-28"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 228.0,
+   "ca12_avant": 275.5,
+   "derniere": "2026-08-21"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 369.0,
+   "ca12_avant": 477.65,
+   "derniere": "2026-08-21"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 85.0,
+   "ca12_avant": 111.5,
+   "derniere": "2026-03-22"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 226.1,
+   "ca12_avant": 233.8,
+   "derniere": "2026-06-30"
+  },
+  {
+   "client": "Restaurant Bellevue",
+   "produit": "Thé vert bio",
+   "famille": "Boissons",
+   "ca12": 218.7,
+   "ca12_avant": 144.0,
+   "derniere": "2026-05-16"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 365.5,
+   "ca12_avant": 485.9,
+   "derniere": "2026-05-07"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 795.6,
+   "ca12_avant": 530.4,
+   "derniere": "2026-04-06"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 142.8,
+   "ca12_avant": 230.4,
+   "derniere": "2026-02-26"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Essuie-mains x12",
+   "famille": "Hygiène",
+   "ca12": 219.45,
+   "ca12_avant": 599.55,
+   "derniere": "2026-02-05"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 130.9,
+   "ca12_avant": 389.4,
+   "derniere": "2026-04-06"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Filets de cabillaud 5 kg",
+   "famille": "Surgelés",
+   "ca12": 693.6,
+   "ca12_avant": 1244.4,
+   "derniere": "2026-04-13"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 122.4,
+   "ca12_avant": 163.6,
+   "derniere": "2026-05-29"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Jus d'orange 1 L",
+   "famille": "Boissons",
+   "ca12": 7.65,
+   "ca12_avant": 54.9,
+   "derniere": "2026-01-07"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 19.25,
+   "ca12_avant": 28.75,
+   "derniere": "2026-03-18"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 313.2,
+   "ca12_avant": 364.5,
+   "derniere": "2026-04-20"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Thé vert bio",
+   "famille": "Boissons",
+   "ca12": 94.05,
+   "ca12_avant": 224.1,
+   "derniere": "2026-05-07"
+  },
+  {
+   "client": "Restaurant Chez Paul",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 367.2,
+   "ca12_avant": 424.8,
+   "derniere": "2026-05-16"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 1560.9,
+   "ca12_avant": 2236.43,
+   "derniere": "2026-06-09"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 3060.2,
+   "ca12_avant": 1005.68,
+   "derniere": "2026-09-06"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 1044.39,
+   "ca12_avant": 969.68,
+   "derniere": "2026-09-25"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 294.08,
+   "ca12_avant": 13.92,
+   "derniere": "2026-11-09"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Essuie-mains x12",
+   "famille": "Hygiène",
+   "ca12": 765.45,
+   "ca12_avant": 966.84,
+   "derniere": "2026-10-25"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 1016.84,
+   "ca12_avant": 553.96,
+   "derniere": "2026-07-11"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Filets de cabillaud 5 kg",
+   "famille": "Surgelés",
+   "ca12": 2940.32,
+   "ca12_avant": 2128.4,
+   "derniere": "2026-12-08"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 594.32,
+   "ca12_avant": 618.26,
+   "derniere": "2026-12-08"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Fruits rouges 2,5 kg",
+   "famille": "Surgelés",
+   "ca12": 412.85,
+   "ca12_avant": 529.0,
+   "derniere": "2026-07-11"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 242.88,
+   "ca12_avant": 404.8,
+   "derniere": "2026-12-08"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 1681.0,
+   "ca12_avant": 1056.98,
+   "derniere": "2026-09-06"
+  },
+  {
+   "client": "Restaurant L'Ardoise",
+   "produit": "Jus d'orange 1 L",
+   "famille": "Boissons",
+   "ca12": 148.8,
+   "ca12_avant": 98.82,
+   "derniere": "2026-12-08"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 608.4,
+   "ca12_avant": 1508.0,
+   "derniere": "2026-04-23"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 195.3,
+   "ca12_avant": 861.8,
+   "derniere": "2025-12-30"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 110.4,
+   "ca12_avant": 138.4,
+   "derniere": "2026-05-25"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Filets de cabillaud 5 kg",
+   "famille": "Surgelés",
+   "ca12": 734.4,
+   "ca12_avant": 3226.6,
+   "derniere": "2026-05-16"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 388.55,
+   "ca12_avant": 989.9,
+   "derniere": "2026-04-23"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 175.2,
+   "ca12_avant": 280.8,
+   "derniere": "2026-05-25"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": null,
+   "ca12_avant": 578.1,
+   "derniere": "2025-04-25"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 106.5,
+   "ca12_avant": 96.0,
+   "derniere": "2026-05-25"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 236.8,
+   "ca12_avant": 734.4,
+   "derniere": "2026-03-23"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 121.1,
+   "ca12_avant": 753.2,
+   "derniere": "2026-02-19"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Thé vert bio",
+   "famille": "Boissons",
+   "ca12": 97.2,
+   "ca12_avant": 78.3,
+   "derniere": "2026-05-16"
+  },
+  {
+   "client": "Restaurant La Marmite",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 963.0,
+   "ca12_avant": 918.0,
+   "derniere": "2026-05-25"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 2707.2,
+   "ca12_avant": 2148.3,
+   "derniere": "2026-11-08"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 3129.45,
+   "ca12_avant": 1973.15,
+   "derniere": "2026-11-19"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 2458.8,
+   "ca12_avant": 2040.0,
+   "derniere": "2026-11-29"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 290.4,
+   "ca12_avant": 397.0,
+   "derniere": "2026-08-27"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Essuie-mains x12",
+   "famille": "Hygiène",
+   "ca12": 3035.55,
+   "ca12_avant": 1976.1,
+   "derniere": "2026-11-29"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 2386.4,
+   "ca12_avant": 579.5,
+   "derniere": "2026-11-29"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 1339.6,
+   "ca12_avant": 1254.0,
+   "derniere": "2026-11-08"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Jus d'orange 1 L",
+   "famille": "Boissons",
+   "ca12": 224.55,
+   "ca12_avant": 173.1,
+   "derniere": "2026-08-03"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 2671.65,
+   "ca12_avant": 2736.45,
+   "derniere": "2026-11-29"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 2396.8,
+   "ca12_avant": 1765.6,
+   "derniere": "2026-11-02"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 1320.2,
+   "ca12_avant": 840.7,
+   "derniere": "2026-09-29"
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 3328.2,
+   "ca12_avant": 2748.6,
+   "derniere": "2026-09-13"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 222.3,
+   "ca12_avant": 180.9,
+   "derniere": "2026-06-09"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 201.6,
+   "ca12_avant": 204.0,
+   "derniere": "2026-05-10"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Dégraissant 5 L",
+   "famille": "Hygiène",
+   "ca12": 61.2,
+   "ca12_avant": 153.0,
+   "derniere": "2026-04-13"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 30.4,
+   "ca12_avant": 48.2,
+   "derniere": "2026-05-23"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": null,
+   "ca12_avant": 214.5,
+   "derniere": "2025-12-02"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 108.3,
+   "ca12_avant": 102.6,
+   "derniere": "2026-06-09"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Fruits rouges 2,5 kg",
+   "famille": "Surgelés",
+   "ca12": 167.9,
+   "ca12_avant": 189.75,
+   "derniere": "2026-03-19"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": null,
+   "ca12_avant": 100.4,
+   "derniere": "2025-11-18"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 233.7,
+   "ca12_avant": null,
+   "derniere": "2026-07-23"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 19.0,
+   "ca12_avant": 37.0,
+   "derniere": "2026-01-31"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Thé vert bio",
+   "famille": "Boissons",
+   "ca12": 73.35,
+   "ca12_avant": 166.5,
+   "derniere": "2026-07-03"
+  },
+  {
+   "client": "Restaurant Le Gourmet",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 372.6,
+   "ca12_avant": 437.4,
+   "derniere": "2026-07-23"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Café en grains 1 kg",
+   "famille": "Boissons",
+   "ca12": 314.64,
+   "ca12_avant": 3286.8,
+   "derniere": "2026-07-14"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 3428.88,
+   "ca12_avant": 6293.04,
+   "derniere": "2026-09-27"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 2700.0,
+   "ca12_avant": 1824.96,
+   "derniere": "2026-10-09"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 203.84,
+   "ca12_avant": 467.8,
+   "derniere": "2026-11-19"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Filets de cabillaud 5 kg",
+   "famille": "Surgelés",
+   "ca12": 7183.52,
+   "ca12_avant": 5692.96,
+   "derniere": "2026-12-01"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 2869.19,
+   "ca12_avant": 1880.62,
+   "derniere": "2026-11-19"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Fruits rouges 2,5 kg",
+   "famille": "Surgelés",
+   "ca12": 1417.72,
+   "ca12_avant": 2903.29,
+   "derniere": "2026-10-24"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 1227.84,
+   "ca12_avant": 457.6,
+   "derniere": "2026-11-19"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 5708.84,
+   "ca12_avant": 5355.42,
+   "derniere": "2026-10-24"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 583.6,
+   "ca12_avant": 731.85,
+   "derniere": "2026-11-19"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 2385.76,
+   "ca12_avant": 2098.72,
+   "derniere": "2026-10-19"
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 1216.46,
+   "ca12_avant": 1391.6,
+   "derniere": "2026-11-13"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 2021.0,
+   "ca12_avant": 3784.0,
+   "derniere": "2026-10-01"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 4453.8,
+   "ca12_avant": 4435.6,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 3467.35,
+   "ca12_avant": 3681.25,
+   "derniere": "2026-11-19"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 1662.0,
+   "ca12_avant": 1880.4,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Dégraissant 5 L",
+   "famille": "Hygiène",
+   "ca12": 1610.75,
+   "ca12_avant": 1225.7,
+   "derniere": "2026-09-18"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Eau pétillante x6",
+   "famille": "Boissons",
+   "ca12": 168.0,
+   "ca12_avant": 321.6,
+   "derniere": "2026-12-08"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 2256.1,
+   "ca12_avant": 1379.4,
+   "derniere": "2026-10-01"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 604.8,
+   "ca12_avant": 387.2,
+   "derniere": "2026-12-08"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 3226.7,
+   "ca12_avant": 3368.15,
+   "derniere": "2026-12-05"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Limonade artisanale",
+   "famille": "Boissons",
+   "ca12": 321.0,
+   "ca12_avant": 147.25,
+   "derniere": "2026-12-08"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Riz basmati 5 kg",
+   "famille": "Épicerie",
+   "ca12": 432.0,
+   "ca12_avant": 1348.0,
+   "derniere": "2026-08-09"
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 919.8,
+   "ca12_avant": 1003.1,
+   "derniere": "2026-10-30"
+  },
+  {
+   "client": "Traiteur Delorme",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 792.48,
+   "ca12_avant": 1679.08,
+   "derniere": "2026-08-18"
+  },
+  {
+   "client": "Traiteur Delorme",
+   "produit": "Comté 12 mois",
+   "famille": "Crèmerie",
+   "ca12": 733.77,
+   "ca12_avant": 684.48,
+   "derniere": "2026-12-07"
+  },
+  {
+   "client": "Traiteur Delorme",
+   "produit": "Dégraissant 5 L",
+   "famille": "Hygiène",
+   "ca12": 545.19,
+   "ca12_avant": 1547.68,
+   "derniere": "2026-12-07"
+  },
+  {
+   "client": "Traiteur Delorme",
+   "produit": "Essuie-mains x12",
+   "famille": "Hygiène",
+   "ca12": 843.15,
+   "ca12_avant": 494.34,
+   "derniere": "2026-12-07"
+  },
+  {
+   "client": "Traiteur Delorme",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 297.0,
+   "ca12_avant": 347.82,
+   "derniere": "2026-11-22"
+  },
+  {
+   "client": "Traiteur Delorme",
+   "produit": "Filets de cabillaud 5 kg",
+   "famille": "Surgelés",
+   "ca12": 605.2,
+   "ca12_avant": 2369.8,
+   "derniere": "2026-10-11"
+  },
+  {
+   "client": "Traiteur Delorme",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 430.35,
+   "ca12_avant": 571.52,
+   "derniere": "2026-12-07"
+  },
+  {
+   "client": "Traiteur Delorme",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 132.24,
+   "ca12_avant": 95.68,
+   "derniere": "2026-11-22"
+  },
+  {
+   "client": "Traiteur Delorme",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 316.4,
+   "ca12_avant": 574.98,
+   "derniere": "2026-11-08"
+  },
+  {
+   "client": "Traiteur Dubois",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 1655.5,
+   "ca12_avant": 1868.35,
+   "derniere": "2026-12-06"
+  },
+  {
+   "client": "Traiteur Dubois",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 912.6,
+   "ca12_avant": 1034.8,
+   "derniere": "2026-08-02"
+  },
+  {
+   "client": "Traiteur Dubois",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 1236.0,
+   "ca12_avant": 711.6,
+   "derniere": "2026-12-06"
+  },
+  {
+   "client": "Traiteur Dubois",
+   "produit": "Essuie-mains x12",
+   "famille": "Hygiène",
+   "ca12": 852.6,
+   "ca12_avant": 600.6,
+   "derniere": "2026-11-18"
+  },
+  {
+   "client": "Traiteur Dubois",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 788.7,
+   "ca12_avant": 286.0,
+   "derniere": "2026-10-13"
+  },
+  {
+   "client": "Traiteur Dubois",
+   "produit": "Filets de cabillaud 5 kg",
+   "famille": "Surgelés",
+   "ca12": 1638.8,
+   "ca12_avant": 1261.4,
+   "derniere": "2026-07-25"
+  },
+  {
+   "client": "Traiteur Dubois",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 374.3,
+   "ca12_avant": 645.05,
+   "derniere": "2026-10-24"
+  },
+  {
+   "client": "Traiteur Dubois",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 710.1,
+   "ca12_avant": 704.7,
+   "derniere": "2026-12-06"
+  },
+  {
+   "client": "Traiteur Dubois",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 342.3,
+   "ca12_avant": 366.1,
+   "derniere": "2026-12-06"
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "produit": "Chocolat pâtissier 5 kg",
+   "famille": "Épicerie",
+   "ca12": 2074.8,
+   "ca12_avant": 2858.44,
+   "derniere": "2026-08-12"
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 1002.24,
+   "ca12_avant": 1362.24,
+   "derniere": "2026-11-05"
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "produit": "Essuie-mains x12",
+   "famille": "Hygiène",
+   "ca12": 1342.32,
+   "ca12_avant": 1262.94,
+   "derniere": "2026-11-12"
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "produit": "Farine T55 25 kg",
+   "famille": "Épicerie",
+   "ca12": 1771.0,
+   "ca12_avant": 1937.32,
+   "derniere": "2026-07-17"
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 1588.4,
+   "ca12_avant": 1153.11,
+   "derniere": "2026-11-12"
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "produit": "Fruits rouges 2,5 kg",
+   "famille": "Surgelés",
+   "ca12": 1929.7,
+   "ca12_avant": 1729.14,
+   "derniere": "2026-11-20"
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "produit": "Gants nitrile x100",
+   "famille": "Hygiène",
+   "ca12": 195.68,
+   "ca12_avant": 257.76,
+   "derniere": "2026-06-27"
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "produit": "Pâte feuilletée x20",
+   "famille": "Surgelés",
+   "ca12": 2145.96,
+   "ca12_avant": 957.96,
+   "derniere": "2026-11-20"
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 3129.48,
+   "ca12_avant": 1474.92,
+   "derniere": "2026-11-20"
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "produit": "Beurre doux 5 kg",
+   "famille": "Crèmerie",
+   "ca12": 129.0,
+   "ca12_avant": 468.7,
+   "derniere": "2026-10-11"
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "produit": "Crème entière 5 L",
+   "famille": "Crèmerie",
+   "ca12": 163.2,
+   "ca12_avant": 403.2,
+   "derniere": "2026-10-11"
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "produit": "Dégraissant 5 L",
+   "famille": "Hygiène",
+   "ca12": 77.35,
+   "ca12_avant": 338.3,
+   "derniere": "2026-11-20"
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "produit": "Filets de cabillaud 5 kg",
+   "famille": "Surgelés",
+   "ca12": 197.2,
+   "ca12_avant": 387.6,
+   "derniere": "2026-08-23"
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "produit": "Frites 10 kg",
+   "famille": "Surgelés",
+   "ca12": 70.3,
+   "ca12_avant": 129.2,
+   "derniere": "2026-10-11"
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "produit": "Fruits rouges 2,5 kg",
+   "famille": "Surgelés",
+   "ca12": 292.1,
+   "ca12_avant": 201.25,
+   "derniere": "2026-11-05"
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "produit": "Huile d'olive 5 L",
+   "famille": "Épicerie",
+   "ca12": 241.9,
+   "ca12_avant": 524.8,
+   "derniere": "2026-05-17"
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "produit": "Sucre en poudre 10 kg",
+   "famille": "Épicerie",
+   "ca12": 98.0,
+   "ca12_avant": 219.8,
+   "derniere": "2026-11-05"
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "produit": "Œufs plein air x180",
+   "famille": "Crèmerie",
+   "ca12": 144.0,
+   "ca12_avant": 216.0,
+   "derniere": "2026-05-17"
+  }
+ ],
+ "carnet": [
+  {
+   "client": "Boulangerie du Marché",
+   "montant": 243.0
+  },
+  {
+   "client": "Boulangerie Lefèvre",
+   "montant": 878.9
+  },
+  {
+   "client": "Boulangerie Au Bon Pain Doré",
+   "montant": 59.4
+  },
+  {
+   "client": "Boulangerie Moreau",
+   "montant": 85.35
+  },
+  {
+   "client": "Boulangerie Petit",
+   "montant": 344.7
+  },
+  {
+   "client": "Restaurant Le Vieux Port",
+   "montant": 507.84
+  },
+  {
+   "client": "Restaurant La Table Ronde",
+   "montant": 2147.45
+  },
+  {
+   "client": "Restaurant Les Tilleuls",
+   "montant": 988.2
+  },
+  {
+   "client": "Café de la Gare",
+   "montant": 1408.6
+  },
+  {
+   "client": "Café des Arts",
+   "montant": 535.0
+  },
+  {
+   "client": "Café du Commerce",
+   "montant": 55.4
+  },
+  {
+   "client": "Café Le Balto",
+   "montant": 44.36
+  },
+  {
+   "client": "Café de la Place",
+   "montant": 73.15
+  },
+  {
+   "client": "Traiteur Saveurs & Co",
+   "montant": 146.0
+  },
+  {
+   "client": "Traiteur Dubois",
+   "montant": 595.2
+  },
+  {
+   "client": "Traiteur Réception Plus",
+   "montant": 690.0
+  }
+ ],
  "chiffre_affaires": {
   "titre": "Chiffre d'affaires facturé",
   "texte": "**278 332 €** facturés du 01/01/2026 au 08/12/2026, contre 280 524 € un an plus tôt, du 01/01/2025 au 08/12/2025 (**-0,8 %**). 30 clients actifs, 21 produits vendus. Remise moyenne : 12,1 %. Marge brute : 69 685 € (25,0 %). Au carnet de commandes, non compris ci-dessus : 8 803 € commandés et non facturés."

@@ -30,6 +30,9 @@ interface Donnees {
   visites: Visite[]; contacts: Ligne[]; concurrence: Ligne[]; incidents: Ligne[]; factures: Ligne[];
   produits: Ligne[]; arguments: Ligne[]; operations: Ligne[]; conditions: Ligne[]; objectifs: Ligne[]; prospects: Ligne[];
   ca_mois: { mois: number; ca: number | null; ca_avant: number | null }[];
+  ventes_mois: { client: string; annee: number; mois: number; ca: number; marge: number }[];
+  ventes_produits: { client: string; produit: string; famille: string; ca12: number | null; ca12_avant: number | null; derniere: string }[];
+  carnet: { client: string; montant: number }[];
   chiffre_affaires: { titre: string; texte: string }; segments_resume: string; risques_resume: string;
 }
 
@@ -45,6 +48,10 @@ export function dansPerimetre(nom: string): boolean {
 }
 
 export const clientsVisibles = () => D.clients.filter((c) => dansPerimetre(c.nom));
+
+export const ventesMoisVisibles = () => D.ventes_mois.filter((v) => dansPerimetre(v.client));
+export const ventesProduitsVisibles = () => D.ventes_produits.filter((v) => dansPerimetre(v.client));
+export const carnetVisible = () => D.carnet.filter((v) => dansPerimetre(v.client)).reduce((s, v) => s + v.montant, 0);
 
 export const visitesVisibles = () =>
   D.visites.filter((v) => (perimetre.commercial ? (v.commercial ?? client(v.client)?.commercial) === perimetre.commercial : true));

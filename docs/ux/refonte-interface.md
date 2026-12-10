@@ -20,7 +20,7 @@ Un commercial terrain : 6 à 10 visites par jour, portable Windows (parfois une 
 | Sur le parking, avant d'entrer | Tout ce qu'il faut savoir sur ce client, en un coup d'œil | 2 min | **Fiche client > Préparer** |
 | Chez le client | Les questions et les produits sous les yeux, sans fouiller | — | **Mode visite** |
 | En sortant | Noter ce qui s'est dit et la suite promise | 1 min | **Noter la visite** |
-| Le vendredi | Où j'en suis de mes objectifs, qui voir la semaine prochaine | 15 min | **Résultats**, **Agenda** |
+| Le vendredi | Où j'en suis de mes objectifs, qui voir la semaine prochaine | 15 min | **Tableau de bord**, **Agenda** |
 | Une fois par mois | Charger les ventes, les comptes | 10 min | **Réglages > Importer** |
 | N'importe quand | Une question précise | 30 s | **Barre de question** |
 
@@ -44,8 +44,8 @@ Cinq entrées au lieu de quatorze, plus les réglages.
 | **Aujourd'hui** | Visites du jour dans l'ordre de passage ; à faire (comptes rendus à écrire, actions échues, prospects à relancer) ; à surveiller (impayés, incidents, ruptures, clients qui décrochent) ; objectifs en cours |
 | **Clients** | Une liste unique, avec recherche et pastilles de segment ; vue Liste ou Carte ; onglets Clients, Prospects (par étape), Groupements |
 | **Agenda** | Semaine ou mois ; tournée d'une journée ; couverture des gros clients |
-| **Produits** | Catalogue en cartes, fiche produit (argumentaire d'abord) ; opérations ; conditions commerciales |
-| **Résultats** | Objectifs ; mes chiffres (CA, carnet de commandes, marges, remises) ; équipe ; analyses avancées (fidélité, cohortes, tableau croisé, journal des questions) |
+| **Produits** | Catalogue en liste par famille, avec à côté le produit choisi : prix, plancher, marge, arguments, à qui le proposer, qui l'achète et qui a arrêté ; fiche produit complète ; opérations ; conditions commerciales |
+| **Tableau de bord** | Vue d'ensemble (indicateurs clés, CA mois par mois, objectifs, carte, segments, familles, clients qui bougent le plus) ; objectifs ; mes chiffres (CA, carnet de commandes, marges, remises) ; équipe ; analyses avancées (fidélité, cohortes, tableau croisé, journal des questions) |
 | Réglages | Importer, mon nom, point de départ des tournées, sauvegarde, données fictives |
 
 **La fiche client** (ouverte de partout) : en-tête avec le nom, le type, la ville, le téléphone, le segment et les alertes ; deux boutons, « Mode visite » et « Noter une visite » ; quatre onglets :
@@ -64,16 +64,16 @@ Rien n'est retiré, sauf la fiche PDF dont l'utilité est à confirmer.
 | Maquette | Nouvelle place |
 |---|---|
 | Tableau de bord : cartes, agenda, alertes | **Aujourd'hui** (alertes, objectifs) et **Agenda** |
-| Commandes : carnet, détail, remises, marges et plancher | **Résultats > Mes chiffres** ; pour un client, **Fiche > Comptes** |
-| Clients : tous, carte, segments, fidélité, prospects, risque, comptes, concurrence, potentiel, baisse, hausse, à relancer | **Clients** (liste, carte, pastilles de segment et de risque, prospects) ; fidélité et cohortes dans **Résultats > Analyses** ; comptes et concurrence dans la fiche, et en filtres de la liste |
+| Commandes : carnet, détail, remises, marges et plancher | **Tableau de bord > Mes chiffres** ; pour un client, **Fiche > Comptes** |
+| Clients : tous, carte (bascule Liste / Carte, couleur par segment, évolution ou risque), segments, fidélité, prospects, risque, comptes, concurrence, potentiel, baisse, hausse, à relancer | **Clients** (liste, carte, pastilles de segment et de risque, prospects) ; fidélité et cohortes dans **Tableau de bord > Analyses** ; comptes et concurrence dans la fiche, et en filtres de la liste |
 | Fiche client : 11 onglets | **4 onglets** (voir ci-dessus) |
 | Préparer une visite | **Fiche > Préparer**, et **Mode visite** plein écran |
 | Groupements | **Clients > Groupements** et filtre de périmètre |
-| Équipe | **Résultats > Équipe** |
+| Équipe | **Tableau de bord > Équipe** |
 | Visites : à faire, historique, sans visite récente, couverture, tournée | **Aujourd'hui** (à faire), **Agenda** (semaine, tournée, couverture), **Fiche > Historique** |
-| Objectifs | **Résultats > Objectifs**, résumé sur **Aujourd'hui** |
+| Objectifs | **Tableau de bord > Objectifs**, résumé sur **Aujourd'hui** |
 | Produits : catalogue, ventes, opérations, conditions ; fiche produit | **Produits** |
-| Tableaux et exports : tableau croisé, lignes, questions posées | **Résultats > Analyses** |
+| Tableaux et exports : tableau croisé, lignes, questions posées | **Tableau de bord > Analyses** |
 | Importer | **Réglages > Importer** |
 | Assistant (page) | **Barre de question** en haut de chaque écran |
 | Filtres de la barre latérale | **Périmètre** en haut (commercial, groupement) ; période et filtres propres à chaque écran, affichés en clair |
@@ -85,7 +85,7 @@ Rien n'est retiré, sauf la fiche PDF dont l'utilité est à confirmer.
 2. **En visite.** Fiche → Mode visite → cocher les questions posées → Terminer → Noter la visite (compte rendu, suite promise dans 7 jours).
 3. **Une question.** Ctrl+K → « Quel est mon CA cette année ? » → réponse avec la ligne Calcul. « Ça roule avec l'Hôtel du Port ? » → « J'ai compris : … C'est bien ça ? ».
 4. **Qui relancer.** Clients → pastille « À reconquérir » → appeler.
-5. **Objectifs du vendredi.** Résultats → objectifs en retard → ce qu'il reste à faire.
+5. **Objectifs du vendredi.** Tableau de bord → objectifs en retard → ce qu'il reste à faire.
 
 ## Charte
 
@@ -108,5 +108,5 @@ Rien n'est retiré, sauf la fiche PDF dont l'utilité est à confirmer.
 5. Imprimez-vous quoi que ce soit pour une visite ? (fiche PDF)
 6. Poseriez-vous vos questions à la barre du haut plutôt que de chercher dans les menus ?
 7. Le périmètre (commercial, groupement) : vous servez-vous d'un autre filtre au quotidien ?
-8. Dans **Résultats**, quels chiffres regardez-vous chaque semaine ? Lesquels jamais ?
+8. Dans **Tableau de bord**, quels chiffres regardez-vous chaque semaine ? Lesquels jamais ?
 9. Ordinateur, tablette ou téléphone ? Faut-il une version téléphone ?

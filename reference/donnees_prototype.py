@@ -118,6 +118,18 @@ donnees = {
                sum(montant) FILTER (year(date_vente) = 2026)::DOUBLE AS ca,
                sum(montant) FILTER (year(date_vente) = 2025)::DOUBLE AS ca_avant
         FROM ventes WHERE year(date_vente) IN (2025, 2026) GROUP BY 1 ORDER BY 1"""),
+    "ventes_mois": requete(con, """
+        SELECT client, year(date_vente) AS annee, month(date_vente) AS mois, sum(montant)::DOUBLE AS ca,
+               sum(montant - coalesce(cout_revient, 0))::DOUBLE AS marge
+        FROM ventes WHERE year(date_vente) IN (2025, 2026) GROUP BY ALL ORDER BY ALL"""),
+    "ventes_produits": requete(con, f"""
+        SELECT client, produit, famille,
+               sum(montant) FILTER (date_vente > DATE '{AUJOURDHUI}' - INTERVAL 365 DAY)::DOUBLE AS ca12,
+               sum(montant) FILTER (date_vente <= DATE '{AUJOURDHUI}' - INTERVAL 365 DAY
+                                    AND date_vente > DATE '{AUJOURDHUI}' - INTERVAL 730 DAY)::DOUBLE AS ca12_avant,
+               max(date_vente)::DATE AS derniere
+        FROM ventes GROUP BY ALL ORDER BY ALL"""),
+    "carnet": requete(con, "SELECT client, sum(montant)::DOUBLE AS montant FROM lignes WHERE date_facture IS NULL GROUP BY ALL"),
     "chiffre_affaires": {"titre": ca.titre, "texte": ca.texte},
     "segments_resume": competences.segments_clients(con, douze).texte,
     "risques_resume": competences.clients_a_risque(con, douze).texte,

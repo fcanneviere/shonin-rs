@@ -177,3 +177,7 @@ label.titre-champ { display: block; font-weight: 600; margin-bottom: 6px; }
 
 .vide { padding: 24px; text-align: center; color: var(--texte-3); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Lien d'action dans le texte : un nom de client, « Tous », « Détail ». */
+.lien { border: none; background: none; padding: 0; font: inherit; color: var(--action); font-weight: 600; cursor: pointer; text-align: left; }
+.lien:hover { text-decoration: underline; }

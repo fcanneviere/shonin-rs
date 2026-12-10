@@ -20,7 +20,7 @@
     { id: "clients", libelle: "Clients", icone: "clients" },
     { id: "agenda", libelle: "Agenda", icone: "agenda" },
     { id: "produits", libelle: "Produits", icone: "produits" },
-    { id: "resultats", libelle: "Résultats", icone: "resultats" },
+    { id: "resultats", libelle: "Tableau de bord", icone: "resultats" },
   ];
   // La fiche client se range sous Clients, la fiche produit sous Produits.
   const rubrique = $derived(({ client: "clients", produit: "produits" } as Record<string, string>)[nav.chemin[0]] ?? nav.chemin[0]);
@@ -89,7 +89,7 @@
       {:else if nav.chemin[0] === "agenda"}<Agenda onglet={nav.chemin[1] ?? "semaine"} />
       {:else if nav.chemin[0] === "produits"}<Produits onglet={nav.chemin[1] ?? "catalogue"} />
       {:else if nav.chemin[0] === "produit"}<FicheProduit nom={nav.chemin[1]} />
-      {:else if nav.chemin[0] === "resultats"}<Resultats onglet={nav.chemin[1] ?? "objectifs"} />
+      {:else if nav.chemin[0] === "resultats"}<Resultats onglet={nav.chemin[1] ?? "ensemble"} />
       {:else if nav.chemin[0] === "reglages"}<Reglages />
       {:else}
         <div class="vide">Page inconnue. <button class="bouton" onclick={() => aller("aujourdhui")}>Revenir à Aujourd'hui</button></div>

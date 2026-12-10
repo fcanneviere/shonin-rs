@@ -1,9 +1,11 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
   import Jauge from "../lib/Jauge.svelte";
-  import { D } from "../lib/donnees";
+  import BarresMois from "../lib/BarresMois.svelte";
+  import VueEnsemble from "./VueEnsemble.svelte";
+  import { D, ventesMoisVisibles } from "../lib/donnees";
   import { aller, perimetre, ui } from "../lib/etat.svelte";
-  import { euros, pourcent, variation, moisCourts } from "../lib/format";
+  import { euros, pourcent, variation } from "../lib/format";
   import { md } from "../lib/texte";
 
   let { onglet }: { onglet: string } = $props();
@@ -12,7 +14,14 @@
   const objectifs = $derived(
     D.objectifs.filter((o) => !perimetre.commercial || o["Périmètre"] === "Global" || String(o["Périmètre"]).includes(perimetre.commercial)),
   );
-  const maxMois = Math.max(...D.ca_mois.flatMap((m) => [m.ca ?? 0, m.ca_avant ?? 0]));
+  const mois = $derived.by(() => {
+    const v = ventesMoisVisibles();
+    return Array.from({ length: 12 }, (_, i) => ({
+      mois: i + 1,
+      ca: v.filter((x) => x.annee === 2026 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
+      ca_avant: v.filter((x) => x.annee === 2025 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
+    }));
+  });
   const equipe = $derived(
     D.commerciaux.map((nom) => {
       const siens = D.clients.filter((c) => c.commercial === nom && !c.prospect);
@@ -32,6 +41,7 @@
     { titre: "Questions posées", texte: "Le journal de l'assistant : ce qui a été compris, confirmé, refusé.", question: "" },
   ];
   const onglets = [
+    { id: "ensemble", libelle: "Vue d'ensemble" },
     { id: "objectifs", libelle: "Objectifs" },
     { id: "chiffres", libelle: "Mes chiffres" },
     { id: "equipe", libelle: "Équipe" },
@@ -45,7 +55,7 @@
 
 <div class="pile">
   <header class="ligne-large">
-    <h1 class="espace">Résultats</h1>
+    <h1 class="espace">Tableau de bord</h1>
     {#if onglet === "objectifs"}<button class="bouton"><Icone nom="plus" /> Nouvel objectif</button>{/if}
   </header>
 
@@ -53,7 +63,10 @@
     {#each onglets as o}<button role="tab" aria-selected={onglet === o.id} onclick={() => aller("resultats", o.id)}>{o.libelle}</button>{/each}
   </div>
 
-  {#if onglet === "objectifs"}
+  {#if onglet === "ensemble"}
+    <VueEnsemble />
+
+  {:else if onglet === "objectifs"}
     {#each statuts as s}
       {@const ici = objectifs.filter((o) => o["Statut"] === s)}
       {#if ici.length}
@@ -70,18 +83,7 @@
     <div class="grille-2">
       <section class="carte">
         <div class="carte-titre"><Icone nom="resultats" /><h2>Chiffre d'affaires mois par mois</h2></div>
-        <div class="graphe" role="img" aria-label="CA mensuel 2026 comparé à 2025">
-          {#each D.ca_mois as m}
-            <div class="mois">
-              <div class="barres">
-                <div class="barre avant" style:height={`${((m.ca_avant ?? 0) / maxMois) * 100}%`} title={`${moisCourts[m.mois - 1]} 2025 : ${euros(m.ca_avant)}`}></div>
-                <div class="barre" style:height={`${((m.ca ?? 0) / maxMois) * 100}%`} title={`${moisCourts[m.mois - 1]} 2026 : ${euros(m.ca)}`}></div>
-              </div>
-              <span class="petit-texte discret">{moisCourts[m.mois - 1]}</span>
-            </div>
-          {/each}
-        </div>
-        <div class="ligne petit-texte"><span class="rond"></span> 2026 <span class="rond avant"></span> 2025 <span class="discret">· décembre 2026 en cours</span></div>
+        <BarresMois {mois} />
       </section>
       <section class="carte">
         <div class="carte-titre"><Icone nom="euro" /><h2>{D.chiffre_affaires.titre}</h2></div>
@@ -129,12 +131,5 @@
 
 <style>
   .grille-objectifs { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; margin-bottom: 20px; }
-  .graphe { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; height: 220px; align-items: end; margin-bottom: 8px; }
-  .mois { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
-  .barres { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
-  .barre { width: 40%; background: var(--action); border-radius: 3px 3px 0 0; min-height: 1px; }
-  .barre.avant { background: var(--bord-fort); }
-  .rond { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--action); }
-  .rond.avant { background: var(--bord-fort); margin-left: 12px; }
   .calcul { font-size: 12px; color: var(--texte-3); border-top: 1px dashed var(--bord); padding-top: 8px; margin-top: 12px; }
 </style>

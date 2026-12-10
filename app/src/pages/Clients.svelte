@@ -40,7 +40,6 @@
 
   const onglets = [
     { id: "liste", libelle: "Clients" },
-    { id: "carte", libelle: "Carte" },
     { id: "prospects", libelle: "Prospects" },
     { id: "groupements", libelle: "Groupements" },
   ];
@@ -54,7 +53,7 @@
 
   <div class="onglets" role="tablist">
     {#each onglets as o}
-      <button role="tab" aria-selected={onglet === o.id} onclick={() => aller("clients", o.id)}>{o.libelle}</button>
+      <button role="tab" aria-selected={onglet === o.id || (o.id === "liste" && onglet === "carte")} onclick={() => aller("clients", o.id)}>{o.libelle}</button>
     {/each}
   </div>
 
@@ -65,6 +64,10 @@
         <span class="sr">Chercher un client</span>
         <input bind:value={recherche} placeholder="Nom, ville, contact, groupement…" />
       </label>
+      <div class="bascule" role="radiogroup" aria-label="Affichage">
+        <button role="radio" aria-checked={onglet === "liste"} onclick={() => aller("clients", "liste", filtre)}><Icone nom="liste" taille={18} /> Liste</button>
+        <button role="radio" aria-checked={onglet === "carte"} onclick={() => aller("clients", "carte", filtre)}><Icone nom="carte" taille={18} /> Carte</button>
+      </div>
       {#if onglet === "liste"}
         <label class="ligne second petit-texte">Trier par
           <select class="champ" style="width: auto; min-height: 40px" bind:value={tri}>
@@ -119,7 +122,7 @@
         {#if !liste.length}<p class="vide">Aucun client ne correspond.</p>{/if}
       </section>
     {:else}
-      <Carte clients={liste} />
+      <section class="carte"><Carte clients={liste} /></section>
     {/if}
 
   {:else if onglet === "prospects"}
@@ -163,6 +166,10 @@
 </div>
 
 <style>
+  .bascule { display: inline-flex; border: 1px solid var(--bord-fort); border-radius: 8px; overflow: hidden; }
+  .bascule button { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; background: var(--surface); color: var(--texte-2); font-weight: 600; border: none; cursor: pointer; }
+  .bascule button + button { border-left: 1px solid var(--bord-fort); }
+  .bascule button[aria-checked="true"] { background: var(--action-doux); color: var(--action); }
   .recherche { flex: 1; max-width: 460px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--bord-fort); border-radius: 8px; padding: 0 12px; background: var(--surface); color: var(--texte-3); }
   .recherche input { flex: 1; border: none; outline: none; background: none; min-height: 44px; color: var(--texte); }
   .conseil { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: var(--action-doux); font-size: 14px; }

@@ -6,6 +6,18 @@ export function euros(n: number | null | undefined): string {
   return `${entier.format(Math.round(n ?? 0)).replace(/\s/g, " ")} €`;
 }
 
+const decimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
+
+/** Prix unitaire, au centime : « 18,50 € » */
+export function prix(n: number | null | undefined): string {
+  return n == null ? "—" : `${decimal.format(n).replace(/\s/g, " ")} €`;
+}
+
+/** Montant court pour les tuiles : « 278 k€ » au-delà de 100 000 €. */
+export function eurosCourt(n: number): string {
+  return Math.abs(n) >= 100000 ? `${entier.format(Math.round(n / 1000)).replace(/\s/g, " ")} k€` : euros(n);
+}
+
 export function pourcent(n: number | null | undefined, signe = true): string {
   if (n == null || !isFinite(n)) return "—";
   const t = n.toFixed(1).replace(".", ",");
