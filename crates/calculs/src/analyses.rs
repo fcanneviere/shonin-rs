@@ -49,6 +49,7 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "bilan_operations" => crate::suivi::bilan_operations(base, f, o),
         "suivi_objectifs" => crate::suivi::suivi_objectifs(base, f, o),
         "fiche_produit" => crate::catalogue::fiche_produit(base, f, o),
+        "preparer_visite" => crate::competences::preparer_visite(base, f, o),
         "clients_en_baisse" => mouvements(base, f, true, o),
         "clients_en_hausse" => mouvements(base, f, false, o),
         "clients_inactifs" => clients_inactifs(base, f, o),
@@ -121,7 +122,7 @@ pub(crate) fn aucune_vente(base: &Base, f: &Filtre) -> R<String> {
     Ok(format!("Aucune vente facturée {}. La base couvre du {} au {}.", periode(f), jour(premiere), jour(derniere)))
 }
 
-fn livraisons_connues(base: &Base) -> R<bool> {
+pub(crate) fn livraisons_connues(base: &Base) -> R<bool> {
     Ok(base.ligne("SELECT count(date_livraison) FROM lignes", &[], |r| r.get::<_, i64>(0))? > 0)
 }
 
@@ -858,7 +859,7 @@ fn clients_inactifs(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
 }
 
 /// Produits achetés par les clients aux habitudes proches, mais pas par ce client, sur 12 mois.
-fn produits_a_proposer(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+pub(crate) fn produits_a_proposer(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
     if f.client.len() != 1 {
         return Ok(Resultat::texte("Produits à proposer", "Pour quel client ? Citez son nom dans la question, \
             par exemple « Que proposer à … ? »."));
@@ -1222,7 +1223,7 @@ pub fn liste_clients(base: &Base, f: &Filtre, position: bool) -> R<Tableau> {
 }
 
 /// Contenu de la fiche. La ville vient des commandes si la fiche ne la donne pas.
-fn infos_client(base: &Base, nom: &str) -> R<BTreeMap<String, Value>> {
+pub(crate) fn infos_client(base: &Base, nom: &str) -> R<BTreeMap<String, Value>> {
     let t = base.requete("SELECT * FROM clients WHERE nom = ?", &[Box::new(nom.to_string())])?;
     let mut infos: BTreeMap<String, Value> = t.colonnes.iter().enumerate()
         .map(|(i, c)| (c.clone(), t.lignes.first().map_or(Value::Null, |l| l[i].clone()))).collect();

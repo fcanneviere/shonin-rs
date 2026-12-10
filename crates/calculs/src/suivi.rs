@@ -1045,3 +1045,25 @@ pub fn suivi_objectifs(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
     }
     Ok(Resultat::avec(titre, blocs.join("\n\n"), tableau_objectifs(&lignes, false), &["barres", "Objectif", "Atteint %"]))
 }
+
+/// Dernier compte rendu et actions ouvertes, pour préparer la visite suivante.
+pub fn rappel_visite(base: &Base, client: &str, aujourdhui: NaiveDate) -> R<String> {
+    let df: Vec<Visite> = visites(base, None, false, aujourdhui)?.into_iter().filter(|v| v.client == client).collect();
+    let faite = df.iter().find(|v| v.etat == "Faite");
+    // Actions décidées en visite et pas encore faites, la plus urgente d'abord.
+    let mut ouvertes: Vec<&Visite> = df.iter().filter(|v| v.action.is_some() && !v.action_faite).collect();
+    ouvertes.sort_by_key(|v| (v.echeance.is_none(), v.echeance));
+    if faite.is_none() && ouvertes.is_empty() {
+        return Ok("**Dernière visite :** aucune visite enregistrée.".into());
+    }
+    let mut blocs = Vec::new();
+    if let Some(l) = faite {
+        blocs.push(format!("**Dernière visite, le {} :** {}", jour(l.date), sans_markdown(l.compte_rendu.as_deref().unwrap_or(""))));
+    }
+    if !ouvertes.is_empty() {
+        blocs.push(format!("**Actions promises, pas encore faites**\n\n{}", ouvertes.iter().map(|l| format!("- {}{}",
+            sans_markdown(l.action.as_deref().unwrap_or("")), l.echeance.map_or(String::new(), |e| format!(" (échéance le {})", jour(e)))))
+            .collect::<Vec<_>>().join("\n")));
+    }
+    Ok(blocs.join("\n\n"))
+}

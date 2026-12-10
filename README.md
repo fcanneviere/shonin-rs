@@ -53,12 +53,28 @@ target/release/essai fiches reference/modele/fiches.jsonl.gz --sortie fiches_rus
 python reference/evaluer_fiches.py C:/dev/Shonin fiches_rust.jsonl
 ```
 
+## Où en est l'étape 4 : les calculs (10/12/2026)
+
+Les 38 outils de l'assistant sont portés en Rust (`crates/calculs`). Chacun est comparé à la maquette sur les 1 980 cas enregistrés : 15 périmètres, plusieurs périodes et options, sur la base de référence.
+
+| Contrôle | Résultat |
+|---|---|
+| Titre, texte au caractère près, ligne « Calcul » | **1 980 cas sur 1 980 identiques** |
+| Tableau et graphique | Identiques, à 1 milliardième près sur les nombres décimaux |
+| Cas où la maquette s'arrête sur une erreur | Erreur aussi en Rust |
+
+Pour arriver au même arrondi que pandas, les sommes sont faites sans perte de précision (`somme_exacte`). Les tris, rangs et médianes suivent les règles de pandas.
+
+Un écart voulu : la date du jour. La maquette lisait l'horloge au milieu des calculs (visites, objectifs, ruptures, conditions). En Rust, elle est lue une fois et passée au calcul (`Options::aujourdhui`). Le test la fixe au 08/12/2026, la date d'enregistrement des cas.
+
+Pas encore portés : les calculs des pages qui ne sont pas des outils de l'assistant (tournée, agenda, tableau des conditions, liste du catalogue, équipe). Ils viendront avec les écrans, à l'étape 5.
+
 ## Compiler
 
 Visual Studio 2022 Build Tools (C++), Rust (rustup), CMake et LLVM. `LIBCLANG_PATH` doit désigner `C:\Program Files\LLVM\bin`. Première compilation : environ 15 minutes.
 
 ```bash
-cargo test -p base                      # parité avec la maquette
+cargo test --release -p calculs -- --nocapture   # les 38 outils comparés à la maquette (1 min)
 cargo build --release -p essai
 target/release/essai ca                 # chiffre d'affaires de la base de référence
 target/release/essai fiches reference/modele/fiches.jsonl.gz   # moteur comparé à la maquette (20 min)
@@ -101,7 +117,7 @@ Le cœur ne dépend pas de Tauri : il servira tel quel au serveur.
 | 1 | Interface : étude terrain, parcours, maquettes, prototype testé | Prototype validé par 5 commerciaux |
 | 2 | Socle : base, reprise d'une base 1.16, sauvegarde, compilation automatique, installeur signé | Installation sans droits d'administrateur sur une machine neuve |
 | 3 | Moteur : banc d'essai, cache de la consigne, choix rapide sous la grammaire (fait) | Évaluation à 0 « FAUX », temps par question mesuré |
-| 4 | Calculs portés module par module, comparés à la maquette | Mêmes chiffres, ou écart voulu et écrit |
+| 4 | Calculs portés module par module, comparés à la maquette (fait pour les 38 outils) | Mêmes chiffres, ou écart voulu et écrit |
 | 5 | Écrans, parcours par parcours | Chaque parcours testé par un commercial |
 | 6 | Pilote avec 3 à 5 commerciaux | Ils ne veulent plus revenir à la maquette |
 | 7 | Serveur : synchronisation, objectifs de la direction, mise à jour | — |

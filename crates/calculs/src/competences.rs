@@ -1,13 +1,13 @@
 //! Compétences du commercial (`competences.py` de la maquette) : segments, risque, préparation, ciblage, remises à revoir.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use base::tableau::{nombre, somme_exacte};
+use base::tableau::{nombre, reel, somme_exacte};
 use base::{Base, Filtre, Tableau, ToSql, euros, il_y_a_un_an, jour, nb, pourcent, taux};
 use chrono::{Duration, NaiveDate};
 use serde_json::Value;
 
-use crate::analyses::{aucune_vente, liste_clients, date_de, douze_mois, periode, sans_markdown, texte_de};
+use crate::analyses::{aucune_vente, encours, infos_client, liste_clients, livraisons_connues, produits_a_proposer, date_de, douze_mois, periode, sans_markdown, texte_de};
 use crate::{Options, R, Resultat};
 
 /// Jours depuis la dernière commande : récent, moyen, ancien au-delà.
@@ -642,4 +642,273 @@ pub fn cibler_clients(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
              x[ct].clone(), x[cv].clone(), x[cn].clone()]
     }).collect();
     Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &["barres", "Client", "CA annuel à gagner"]))
+}
+
+// --- Préparer une visite ------------------------------------------------------------------
+
+const QUESTIONS_PROSPECT: [&str; 3] = ["Quels produits achetez-vous aujourd'hui, et à qui ?", "Qu'est-ce qui vous manque chez vos fournisseurs actuels ?",
+                                       "Qui décide des achats, et quand revoyez-vous vos fournisseurs ?"];
+/// Selon l'étape du prospect ; sinon, les questions de découverte ci-dessus.
+fn questions_etape(etape: &str) -> Option<Vec<&'static str>> {
+    match etape {
+        "Offre faite" => Some(vec!["Où en est votre décision sur notre offre ?", "Qui doit encore la valider, et pour quand ?",
+                                   "Qu'est-ce qui vous fait encore hésiter ?"]),
+        "Perdu" => Some(vec!["Qu'est-ce qui a changé depuis notre dernière proposition ?", "Êtes-vous satisfait de votre fournisseur actuel ?"]),
+        _ => None,
+    }
+}
+const QUESTIONS_CLIENT: [&str; 2] = ["Qu'est-ce qui a changé chez vous depuis notre dernière visite ?", "Y a-t-il un produit que vous achetez encore ailleurs ?"];
+const QUESTION_DECIDEUR: &str = "Qui décide du choix des fournisseurs chez vous, et pouvons-nous nous rencontrer ?";
+
+/// Questions tirées des faits, à poser avant de proposer quoi que ce soit, et rappel de la prochaine étape.
+fn questions_a_poser(questions: &[String]) -> String {
+    format!("**Questions à poser**, avant de proposer\n\n{}\n\n**Avant de partir :** convenir de la prochaine étape et de sa date, puis la noter \
+             dans « Action à suivre ».", questions.iter().map(|q| format!("- « {q} »")).collect::<Vec<_>>().join("\n"))
+}
+
+fn champ(v: &Value) -> Option<String> {
+    v.as_str().filter(|s| !s.is_empty()).map(String::from)
+}
+
+/// Une question par concurrent noté dans la fiche, au plus deux.
+fn questions_concurrence(rivaux: &Tableau) -> Vec<String> {
+    rivaux.lignes.iter().take(2).map(|l| format!("Qu'est-ce qui vous ferait prendre {} chez nous plutôt que chez {} ?",
+        champ(&l[1]).map_or("ces produits".into(), |g| format!("vos {}", sans_markdown(&g).to_lowercase())), sans_markdown(&texte_de(&l[0]))))
+        .collect()
+}
+
+/// (type, remise du client, remise moyenne des autres clients du même type, CA moyen de ces autres clients), sur 12 mois.
+/// Rien à moins de 3 autres clients.
+fn remise_du_type(base: &Base, client: &str) -> R<Option<(String, f64, f64, f64)>> {
+    let an = douze_mois(base)?;
+    let Some(genre) = champ(&infos_client(base, client)?["type"]) else { return Ok(None) };
+    let autres: Vec<String> = base.requete("SELECT DISTINCT nom FROM clients JOIN ventes ON client = nom WHERE type = ? AND nom <> ? \
+                                            AND date_vente BETWEEN ? AND ?",
+                                           &[Box::new(genre.clone()), Box::new(client.to_string()), Box::new(an.debut), Box::new(an.fin)])?
+        .lignes.iter().map(|l| texte_de(&l[0])).collect();
+    if autres.len() < 3 {
+        return Ok(None);
+    }
+    let sienne = base.indicateurs(&Filtre { client: vec![client.to_string()], ..an.clone() })?.remise;
+    let n = autres.len() as f64;
+    let leurs = base.indicateurs(&Filtre { client: autres, ..an })?;
+    Ok(match (sienne, leurs.remise) {
+        (Some(s), Some(l)) => Some((genre, s, l, leurs.ca / n)),
+        _ => None,
+    })
+}
+
+pub fn preparer_visite(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    if f.client.len() != 1 {
+        return Ok(Resultat::texte("Préparer une visite", "Pour quel client ? Citez son nom, par exemple « Prépare ma visite chez … »."));
+    }
+    let aujourdhui = o.aujourdhui();
+    let client = f.client[0].clone();
+    let mut f = Filtre::periode(f.debut, f.fin);
+    f.client = vec![client.clone()];
+    let i = infos_client(base, &client)?;
+    let c = |k: &str| i.get(k).and_then(champ);
+    let titre = format!("Préparer la visite — {client}");
+    let joindre = |l: Vec<Option<String>>| l.into_iter().flatten().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(", ");
+    let qui = [joindre(["contact", "fonction", "telephone"].iter().map(|k| c(k).map(|x| sans_markdown(&x))).collect()),
+               joindre(vec![c("adresse").map(|x| sans_markdown(&x)),
+                            Some(sans_markdown(&[c("code_postal"), c("ville")].into_iter().flatten().collect::<Vec<_>>().join(" ")))])];
+    let qui = qui.into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join("  \n");
+    let mut blocs = vec![if qui.is_empty() { "Coordonnées non renseignées.".to_string() } else { qui }];
+    // Ce qui doit être réglé avant de vendre : impayés, plafond dépassé, incidents ouverts.
+    let alertes = crate::suivi::alertes_client(base, &client)?;
+    if !alertes.is_empty() {
+        let mut bloc = format!("**À régler d'abord**\n\n{}", alertes.iter().map(|x| format!("- {x}")).collect::<Vec<_>>().join("\n"));
+        if alertes.iter().any(|x| x.starts_with("**Impayés") || x.starts_with("**Encours")) {
+            bloc += &format!("\n\n{}", crate::suivi::phrase_situation(base, aujourdhui)?);
+        }
+        blocs.push(bloc);
+    }
+    let autres = base.requete("SELECT nom, fonction, role, telephone, email FROM contacts WHERE client = ? ORDER BY rang", &[Box::new(client.clone())])?;
+    if !autres.est_vide() {
+        blocs.push(format!("**Interlocuteurs** : {}", autres.lignes.iter().map(|l| {
+            let mut x = sans_markdown(&texte_de(&l[0]));
+            for v in [&l[1], &l[3]] {
+                if let Some(t) = champ(v) {
+                    x += &format!(", {}", sans_markdown(&t));
+                }
+            }
+            if let Some(r) = champ(&l[2]) {
+                x += &format!(" ({})", r.to_lowercase());
+            }
+            x
+        }).collect::<Vec<_>>().join(" ; ")));
+    }
+    // Plusieurs interlocuteurs sont notés, mais aucun décideur : on demande qui décide.
+    let sans_decideur = !autres.est_vide() && !autres.lignes.iter().any(|l| l[2].as_str() == Some("Décideur"));
+    if let Some(n) = c("notes") {
+        blocs.push(format!("**À savoir :** {}", sans_markdown(&n)));
+    }
+    let rivaux = base.requete("SELECT concurrent, gammes, atout, remarque FROM concurrence WHERE client = ? ORDER BY rang", &[Box::new(client.clone())])?;
+    if !rivaux.est_vide() {
+        blocs.push(format!("**Concurrence** : {}", rivaux.lignes.iter().map(|l| format!("{}{}{}", sans_markdown(&texte_de(&l[0])),
+            champ(&l[1]).map_or(String::new(), |g| format!(" pour {}", sans_markdown(&g))),
+            champ(&l[2]).map_or(String::new(), |a| format!(" (atout : {})", sans_markdown(&a))))).collect::<Vec<_>>().join(" ; ")));
+    }
+    blocs.push(crate::suivi::rappel_visite(base, &client, aujourdhui)?);
+    let potentiel = i.get("potentiel").and_then(Value::as_f64).filter(|p| *p != 0.0);
+
+    let r = rythmes(base, &f, false)?;
+    let Some(r) = r.into_iter().next() else {
+        let montant_offre = i.get("montant_offre").and_then(Value::as_f64).filter(|p| *p != 0.0);
+        blocs.push(format!("**Aucune commande de ce client.**{}{}{}",
+                           c("etape").map_or(String::new(), |e| format!(" Étape : **{}**.", sans_markdown(&e))),
+                           montant_offre.map_or(String::new(), |m| format!(" Offre : **{}**.", euros(m))),
+                           potentiel.map_or(String::new(), |p| format!(" Potentiel annuel estimé : **{}**.", euros(p)))));
+        if let (Some(offertes), _) = crate::conditions::pour_la_visite(base, &client, false, aujourdhui)? {
+            blocs.push(offertes);
+        }
+        let mut questions: Vec<String> = questions_etape(&c("etape").unwrap_or_default()).unwrap_or(QUESTIONS_PROSPECT.to_vec())
+            .into_iter().map(String::from).collect();
+        questions.extend(questions_concurrence(&rivaux));
+        if sans_decideur {
+            questions.push(QUESTION_DECIDEUR.into());
+        }
+        blocs.push(questions_a_poser(&questions));
+        return Ok(Resultat::texte(titre, blocs.join("\n\n")));
+    };
+    let mut an = douze_mois(base)?;
+    an.client = vec![client.clone()];
+    let avant = base.periode_precedente(&an)?;
+    let k_an = base.indicateurs(&an)?;
+    let ca = k_an.ca;
+    let evolution = match &avant {
+        Some(a) => crate::analyses::variation(ca, base.indicateurs(a)?.ca),
+        None => None,
+    };
+    let mut faits = vec![format!("- CA facturé sur 12 mois : **{}**{}", euros(ca), evolution.map_or(String::new(), |e| format!(" ({} sur un an)", pourcent(e))))];
+    let k_tous = base.indicateurs(&douze_mois(base)?)?;
+    if let Some(t) = k_an.taux_marge {
+        faits.push(format!("- Marge brute sur 12 mois : {} ({}){}", euros(k_an.marge.unwrap_or(0.0)), taux(t),
+                           k_tous.taux_marge.map_or(String::new(), |x| format!(", contre {} pour l'ensemble des clients", taux(x)))));
+    }
+    if let Some(p) = potentiel {
+        faits.push(format!("- Potentiel annuel : {}, atteint à {}", euros(p), taux(ca / p * 100.0)));
+    }
+    faits.push(format!("- Dernière commande : {}, il y a {}{}", jour(r.derniere), nb(r.silence, "jour"),
+                       if r.achats >= COMMANDES_MIN { format!(". Rythme habituel : {:.0} jours", r.rythme.unwrap_or(f64::NAN)) } else { String::new() }));
+    blocs.push(format!("**Où on en est**\n\n{}", faits.join("\n")));
+
+    let (mut points, mut questions): (Vec<String>, Vec<String>) = (vec![], vec![]);
+    let risque = signaux(base, &f)?;
+    let perdus = produits_abandonnes(base, &f)?;
+    if let Some(s) = risque.first() {
+        if s.rupture {
+            questions.push(format!("Vous commandiez tous les {:.0} jours environ, et rien depuis le {} : qu'est-ce qui a changé ?",
+                                   r.rythme.unwrap_or(f64::NAN), jour(r.derniere)));
+        }
+        if s.chute {
+            questions.push("Vos commandes ont baissé ces trois derniers mois : moins d'activité chez vous, ou des achats ailleurs ?".into());
+        }
+    }
+    for l in perdus.iter().take(2) {
+        questions.push(format!("Vous ne prenez plus {} depuis le {} : par quoi l'avez-vous remplacé, et pourquoi ?",
+                               sans_markdown(l.produit.as_deref().unwrap_or("")), jour(l.derniere)));
+    }
+    if let Some(s) = risque.first() {
+        points.push(format!("**Risque {}** : {}", s.niveau.to_lowercase(), sans_markdown(&s.signaux)));
+    } else if r.silence > 365 {
+        points.push("**Client arrêté** : aucune commande depuis plus d'un an".into());
+    }
+    let p = encours(base, &f, false, None)?.0;
+    if p.lignes > 0 {
+        let detail = if livraisons_connues(base)? { format!(", dont {} à livrer et {} livrés", euros(p.montant - p.livre), euros(p.livre)) } else { String::new() };
+        points.push(format!("**Au carnet de commandes** : {} commandés et non facturés{detail}. Plus ancienne commande : {}", euros(p.montant),
+                            p.ancienne.map_or(String::new(), jour)));
+    }
+    if let Some((genre, sienne, leur, leur_ca)) = remise_du_type(base, &client)?.filter(|x| (x.1 - x.2).abs() >= 2.0) {
+        let mut texte = format!("**Remise** : {} sur 12 mois, contre {} pour les autres clients de type {}", taux(sienne), taux(leur), sans_markdown(&genre));
+        if sienne > leur {
+            texte += &format!(". Ce client achète {} par an, contre {} en moyenne pour eux. Une remise plus forte se défend par une contrepartie : \
+                               plus de volume, une gamme en plus, un engagement", euros(ca), euros(leur_ca));
+        }
+        points.push(texte);
+    }
+    let (ou, v) = an.sql(true);
+    let bas = base.requete(&format!(r#"SELECT produit, sum(montant)::DOUBLE / sum(quantite) AS paye, any_value(c.plancher) AS plancher,
+                                           any_value(c.plancher) * sum(quantite) - sum(montant)::DOUBLE AS manque
+        FROM ventes JOIN (SELECT produit, plancher FROM catalogue) c USING (produit)
+        WHERE {ou} AND quantite > 0 AND montant > 0 AND c.plancher > 0 AND montant::DOUBLE / quantite < c.plancher - 0.005
+        GROUP BY client, produit ORDER BY 4 DESC, client, produit"#), &v)?;
+    if !bas.est_vide() {
+        points.push(format!("**Sous le prix plancher** sur 12 mois : {}. Ne pas reconduire ce prix sans contrepartie", bas.lignes.iter().take(3)
+            .map(|l| format!("{} ({} payés pour un plancher de {})", sans_markdown(&texte_de(&l[0])), crate::catalogue::prix(l[1].as_f64().unwrap_or(0.0)),
+                             crate::catalogue::prix(l[2].as_f64().unwrap_or(0.0)))).collect::<Vec<_>>().join(", ")));
+    }
+    let ruptures = crate::catalogue::ruptures(base, aujourdhui)?;
+    let options = Options { limite: Some(3 + ruptures.len()), ..Default::default() };
+    let idees: Vec<(String, i64)> = produits_a_proposer(base, &f, &options)?.tableau.map_or(vec![], |t| {
+        let (cp, cn) = (t.col("Produit"), t.col("Clients semblables acheteurs"));
+        t.lignes.iter().map(|l| (texte_de(&l[cp]), reel(&l[cn]).unwrap_or(0.0) as i64)).filter(|(p, _)| !ruptures.contains_key(p)).take(3).collect()
+    });
+    if !idees.is_empty() {
+        points.push(format!("**À proposer** : {}", idees.iter().map(|(p, n)| format!("{} (pris par {} aux habitudes semblables)", sans_markdown(p),
+                                                                                     nb(*n, "client"))).collect::<Vec<_>>().join(", ")));
+        questions.push(format!("Utilisez-vous {} ? Si oui, chez qui l'achetez-vous ?", sans_markdown(&idees[0].0)));
+        let mut arguments = Vec::new();
+        for (p, _) in &idees {
+            if let Some(x) = crate::catalogue::premier_argument(base, p)? {
+                arguments.push(format!("{} : {}", sans_markdown(p), sans_markdown(&x)));
+            }
+        }
+        if !arguments.is_empty() {
+            points.push(format!("**Arguments** (catalogue) : {}", arguments.join(" ; ")));
+        }
+    }
+    if let Some(p) = potentiel.filter(|p| *p > ca) {
+        points.push(format!("**Reste à prendre** : {} par an, d'après le potentiel de la fiche", euros(p - ca)));
+        questions.push("Quels produits achetez-vous encore ailleurs, et chez qui ?".into());
+    }
+    if sans_decideur {
+        points.push(format!("**Aucun décideur noté** parmi {} : si votre contact part, le client peut partir avec lui", nb(autres.len() as i64, "interlocuteur")));
+        questions.push(QUESTION_DECIDEUR.into());
+    }
+    questions.extend(questions_concurrence(&rivaux));
+    // Conditions commerciales : seuils comparés à ses commandes ; un palier à portée devient un point à aborder.
+    let (accords, paliers) = crate::conditions::pour_la_visite(base, &client, true, aujourdhui)?;
+    points.extend(paliers);
+    if !points.is_empty() {
+        blocs.push(format!("**Points à aborder**\n\n{}", points.iter().enumerate().map(|(n, x)| format!("{}. {x}", n + 1)).collect::<Vec<_>>().join("\n")));
+    }
+    if questions.is_empty() {
+        questions = QUESTIONS_CLIENT.iter().map(|x| x.to_string()).collect();
+    }
+    blocs.push(questions_a_poser(&questions));
+
+    // Produits habituels, pour préparer la commande.
+    let perdus: BTreeSet<String> = perdus.into_iter().filter_map(|p| p.produit).collect();
+    let mut df: Vec<Rythme> = rythmes(base, &f, true)?.into_iter().filter(|r| r.silence <= 365).collect();
+    df.sort_by(|a, b| b.annuel.total_cmp(&a.annuel).then(a.produit.cmp(&b.produit)));
+    let mut table = Tableau::new(&["Produit", "À voir", "Quantité habituelle", "Rythme (jours)", "Dernière commande", "CA commandé sur un an"]);
+    table.lignes = df.iter().map(|l| {
+        let produit = l.produit.clone().unwrap_or_default();
+        let etat = if perdus.contains(&produit) { "Abandonné ?" } else if l.achats < ACHATS_MIN { "Rythme inconnu" }
+                   else if l.rythme.is_some_and(|x| l.silence as f64 >= x) { "À recommander" } else { "À jour" };
+        vec![Value::String(produit), Value::String(etat.into()), l.quantite.map_or(Value::Null, nombre), l.rythme.map_or(Value::Null, nombre),
+             base::tableau::date(l.derniere), nombre(l.annuel)]
+    }).collect();
+    let produits: Vec<String> = df.iter().map(|l| l.produit.clone().unwrap_or_default()).collect();
+    let manquants: Vec<&String> = produits.iter().filter(|p| ruptures.contains_key(*p)).collect();
+    if !manquants.is_empty() {
+        table.inserer(2, "Disponibilité", produits.iter().map(|p| ruptures.get(p).map_or(Value::Null, |d| Value::String(format!("Rupture jusqu'au {}", jour(*d)))))
+            .collect());
+        blocs.push(format!("**En rupture** parmi ses produits habituels : {}. Prévenez-le, et proposez un produit de remplacement.",
+                           manquants.iter().map(|p| format!("{} (jusqu'au {})", sans_markdown(p), jour(ruptures[*p]))).collect::<Vec<_>>().join(", ")));
+    }
+    if let Some(a) = accords {
+        blocs.push(a);
+    }
+    if !table.est_vide() {
+        let vues = crate::conditions::par_produit(base, &crate::conditions::applicables(base, &client, aujourdhui)?, &produits, aujourdhui)?;
+        if !vues.is_empty() {
+            table.inserer(2, "Condition", produits.iter().map(|p| vues.get(p).map_or(Value::Null, |x| Value::String(x.clone()))).collect());
+        }
+        blocs.push("**Produits habituels** : le tableau donne la quantité et le rythme de chacun. « À recommander » : le délai habituel est passé.".into());
+    }
+    Ok(Resultat::avec(titre, blocs.join("\n\n"), table, &[]))
 }
