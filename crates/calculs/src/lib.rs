@@ -7,6 +7,7 @@ pub mod analyses;
 pub mod catalogue;
 pub mod competences;
 pub mod conditions;
+pub mod ecrans;
 pub mod outils;
 pub mod suivi;
 

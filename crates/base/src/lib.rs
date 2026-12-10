@@ -102,7 +102,93 @@ pub struct Base {
     con: Connection,
 }
 
+/// Schéma de la maquette 1.16, tel que `reference/exporter.py` l'a relevé.
+const SCHEMA: &str = include_str!("../../../reference/base/schema.sql");
+
+/// Données fictives de la maquette, une table par fichier Parquet. Les vues se recalculent seules.
+macro_rules! tables_demo {
+    ($($t:literal),*) => { &[$(($t, include_bytes!(concat!("../../../reference/base/", $t, ".parquet")))),*] };
+}
+const DEMO: &[(&str, &[u8])] = tables_demo!("arguments", "catalogue", "clients", "concurrence", "conditions", "contacts", "etapes",
+    "factures", "incidents", "journal", "lignes", "objectifs", "operations", "parametres", "visites");
+
 impl Base {
+    /// Base du poste, dans un fichier. Une base neuve reçoit le schéma ; `demo` y charge les données fictives
+    /// de la maquette (figées au 08/12/2026), pour essayer l'application avant tout import.
+    pub fn ouvrir(chemin: &Path, demo: bool) -> Resultat<Self> {
+        if let Some(dossier) = chemin.parent() {
+            std::fs::create_dir_all(dossier)?;
+        }
+        let base = Base { con: Connection::open(chemin)? };
+        if !base.a_table("lignes")? {
+            base.creer(demo)?;
+        }
+        Ok(base)
+    }
+
+    /// Base en mémoire, avec le schéma et éventuellement les données fictives : pour les essais.
+    pub fn en_memoire(demo: bool) -> Resultat<Self> {
+        let base = Base { con: Connection::open_in_memory()? };
+        base.creer(demo)?;
+        Ok(base)
+    }
+
+    fn a_table(&self, nom: &str) -> Resultat<bool> {
+        let n: i64 = self.con.query_row(
+            "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'main' AND table_name = ?", [nom], |r| r.get(0))?;
+        Ok(n > 0)
+    }
+
+    /// Schéma de la maquette 1.16, et les données fictives si demandé, en une seule transaction.
+    fn creer(&self, demo: bool) -> Resultat<()> {
+        // Le schéma exporté fait commencer les identifiants après ceux des données fictives.
+        let schema = if demo { SCHEMA.to_string() } else { SCHEMA.replace("START 352", "START 1") };
+        self.con.execute_batch("BEGIN TRANSACTION")?;
+        let fait = (|| -> Resultat<()> {
+            self.con.execute_batch(&schema)?;
+            if demo {
+                let dossier = std::env::temp_dir().join(format!("shonin-demo-{}", std::process::id()));
+                std::fs::create_dir_all(&dossier)?;
+                let copie = (|| -> Resultat<()> {
+                    for (table, octets) in DEMO {
+                        let fichier = dossier.join(format!("{table}.parquet"));
+                        std::fs::write(&fichier, octets)?;
+                        let nom = fichier.to_string_lossy().replace('\\', "/").replace('\'', "''");
+                        self.con.execute_batch(&format!("COPY {table} FROM '{nom}' (FORMAT parquet)"))?;
+                    }
+                    Ok(())
+                })();
+                let _ = std::fs::remove_dir_all(&dossier);
+                copie?;
+                // Les données fictives sont figées : l'application fait comme si on était ce jour-là.
+                self.con.execute("INSERT OR REPLACE INTO parametres VALUES ('jour_demo', '2026-12-08')", [])?;
+            }
+            Ok(())
+        })();
+        self.con.execute_batch(if fait.is_ok() { "COMMIT" } else { "ROLLBACK" })?;
+        fait
+    }
+
+    /// Valeur d'un réglage enregistré dans la base (table `parametres`).
+    pub fn parametre(&self, cle: &str) -> Resultat<Option<String>> {
+        let mut req = self.con.prepare("SELECT valeur FROM parametres WHERE cle = ?")?;
+        let mut l = req.query([cle])?;
+        Ok(match l.next()? {
+            Some(r) => r.get(0)?,
+            None => None,
+        })
+    }
+
+    pub fn regler(&self, cle: &str, valeur: Option<&str>) -> Resultat<()> {
+        self.con.execute("INSERT OR REPLACE INTO parametres VALUES (?, ?)", duckdb::params![cle, valeur])?;
+        Ok(())
+    }
+
+    /// Modifie la base ; rend le nombre de lignes touchées.
+    pub fn executer(&self, sql: &str, valeurs: &[Box<dyn ToSql>]) -> Resultat<usize> {
+        Ok(self.con.execute(sql, params_from_iter(valeurs.iter()))?)
+    }
+
     /// Base de référence exportée par la maquette (`reference/base`) : schéma, puis une table par fichier Parquet.
     pub fn ouvrir_reference(dossier: &Path) -> Resultat<Self> {
         let con = Connection::open_in_memory()?;
