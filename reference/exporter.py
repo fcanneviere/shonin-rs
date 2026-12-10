@@ -94,6 +94,8 @@ def valeur(x):
         return None if isinstance(x, float) and math.isnan(x) else x
     if hasattr(x, "isoformat"):  # pd.Timestamp
         return None if str(x) == "NaT" else (x.date().isoformat() if x == x.normalize() else x.isoformat())
+    if getattr(x, "ndim", 0) > 0:  # tableau numpy dans une cellule
+        return valeur(x.tolist())
     if hasattr(x, "item"):  # numpy
         return valeur(x.item())
     if isinstance(x, dict):
