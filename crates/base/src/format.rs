@@ -25,6 +25,11 @@ pub fn euros(montant: f64) -> String {
     texte.replace("-0\u{a0}", "0\u{a0}")
 }
 
+/// « 1 234 unités »
+pub fn unites(valeur: f64) -> String {
+    format!("{} unités", milliers(valeur))
+}
+
 /// « +4,0 % »
 pub fn pourcent(valeur: f64) -> String {
     format!("{valeur:+.1}\u{a0}%").replace('.', ",")
@@ -44,7 +49,7 @@ pub fn du_au(debut: NaiveDate, fin: NaiveDate) -> String {
 }
 
 /// client actif → clients actifs ; commercial → commerciaux
-fn pluriel(nom: &str) -> String {
+pub fn pluriel(nom: &str) -> String {
     nom.split(' ')
         .map(|m| m.strip_suffix("al").map_or(format!("{m}s"), |r| format!("{r}aux")))
         .collect::<Vec<_>>()

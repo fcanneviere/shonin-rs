@@ -10,7 +10,7 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use base::{Base, Filtre, analyses};
+use base::{Base, Filtre};
 use chrono::NaiveDate;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -69,8 +69,10 @@ fn ca() {
     let ouverture = depart.elapsed();
     let depart = Instant::now();
     let f = Filtre::periode(NaiveDate::from_ymd_opt(2026, 1, 1).unwrap(), NaiveDate::from_ymd_opt(2026, 12, 8).unwrap());
-    let r = analyses::chiffre_affaires(&base, &f).unwrap();
-    println!("{}\n{}\nCalcul : {}", r.titre, r.texte, r.calcul);
+    let r = calculs::lancer(&base, "chiffre_affaires", &f, &calculs::Options::default()).unwrap();
+    println!("{}
+{}
+Calcul : {}", r.resultat.titre, r.resultat.texte, r.calcul);
     println!("(base ouverte en {ouverture:.2?}, calcul en {:.2?})", depart.elapsed());
 }
 

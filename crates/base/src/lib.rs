@@ -4,13 +4,16 @@
 //! des analyses est la dernière date de commande ou de facture de la base (`bornes`).
 
 mod format;
+pub mod tableau;
 
 use std::path::Path;
 
 use chrono::{Datelike, Duration, NaiveDate};
-use duckdb::{Connection, ToSql, params_from_iter};
+use duckdb::{Connection, params_from_iter};
 
-pub use format::{du_au, euros, jour, nb, pourcent, taux};
+pub use duckdb::ToSql;
+pub use format::{du_au, euros, jour, nb, pluriel, pourcent, taux, unites};
+pub use tableau::Tableau;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Erreur {
@@ -49,7 +52,7 @@ impl Filtre {
     }
 
     /// Condition SQL et ses valeurs, sur les vues `ventes` ou `commandes`.
-    fn sql(&self, avec_dates: bool) -> (String, Vec<Box<dyn ToSql>>) {
+    pub fn sql(&self, avec_dates: bool) -> (String, Vec<Box<dyn ToSql>>) {
         let mut morceaux = vec!["true".to_string()];
         let mut valeurs: Vec<Box<dyn ToSql>> = vec![];
         if avec_dates {
@@ -115,6 +118,24 @@ impl Base {
         Ok(Base { con })
     }
 
+    /// Résultat d'une requête, en tableau.
+    pub fn requete(&self, sql: &str, valeurs: &[Box<dyn ToSql>]) -> Resultat<Tableau> {
+        let mut req = self.con.prepare(sql)?;
+        let mut lignes = Vec::new();
+        let mut curseur = req.query(params_from_iter(valeurs.iter()))?;
+        while let Some(r) = curseur.next()? {
+            let n = r.as_ref().column_count();
+            lignes.push((0..n).map(|i| tableau::valeur(r.get_ref_unwrap(i))).collect());
+        }
+        let colonnes = curseur.as_ref().map(|s| s.column_names()).unwrap_or_default();
+        Ok(Tableau { colonnes, lignes })
+    }
+
+    /// Une seule ligne de résultat.
+    pub fn ligne<T>(&self, sql: &str, valeurs: &[Box<dyn ToSql>], f: impl FnOnce(&duckdb::Row<'_>) -> duckdb::Result<T>) -> Resultat<T> {
+        Ok(self.con.query_row(sql, params_from_iter(valeurs.iter()), f)?)
+    }
+
     /// Première et dernière date de commande ou de facture. La dernière sert de « date du jour » aux analyses.
     pub fn bornes(&self) -> Resultat<(NaiveDate, NaiveDate)> {
         let (debut, fin): (Option<NaiveDate>, Option<NaiveDate>) = self.con.query_row(
@@ -169,74 +190,4 @@ impl Base {
 
 pub fn il_y_a_un_an(jour: NaiveDate) -> NaiveDate {
     jour.with_year(jour.year() - 1).unwrap_or_else(|| NaiveDate::from_ymd_opt(jour.year() - 1, 2, 28).unwrap())
-}
-
-/// Résultat d'une analyse : ce que l'écran et l'assistant affichent.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Reponse {
-    pub titre: String,
-    pub texte: String,
-    /// Ligne « Calcul » : outil, période et filtres réellement utilisés.
-    pub calcul: String,
-}
-
-pub mod analyses {
-    use super::*;
-
-    fn variation(actuel: f64, avant: f64) -> Option<f64> {
-        (avant > 0.0).then(|| (actuel - avant) / avant * 100.0)
-    }
-
-    fn phrase_marge(k: &Indicateurs) -> String {
-        let (Some(marge), Some(t)) = (k.marge, k.taux_marge) else { return String::new() };
-        let mut texte = format!(" Marge brute : {} ({})", euros(marge), taux(t));
-        if let Some(part) = k.part_marge.filter(|p| *p < 99.5) {
-            texte += &format!(", calculée sur {} du CA : le coût des autres produits n'est pas connu", taux(part));
-        }
-        texte + "."
-    }
-
-    fn en_portefeuille(base: &Base, f: &Filtre) -> Resultat<String> {
-        let (montant, lignes) = base.carnet(f)?;
-        if lignes == 0 || f.fin < base.bornes()?.1 {
-            return Ok(String::new());
-        }
-        Ok(format!(" Au carnet de commandes, non compris ci-dessus : {} commandés et non facturés.", euros(montant)))
-    }
-
-    pub fn chiffre_affaires(base: &Base, f: &Filtre) -> Resultat<Reponse> {
-        let k = base.indicateurs(f)?;
-        let titre = format!("Chiffre d'affaires facturé{}", f.perimetre());
-        let cites = f.perimetre();
-        let calcul = format!("Chiffre d'affaires · {} · {}", du_au(f.debut, f.fin),
-                             cites.strip_prefix(" — ").unwrap_or("toutes les ventes"));
-        let derniere = base.derniere_commande(f)?;
-        if k.lignes == 0 {
-            let (premiere, fin) = base.bornes()?;
-            let suite = derniere.map(|d| format!(" Dernière commande : {}.", jour(d))).unwrap_or_default();
-            let texte = format!("Aucune vente facturée {}. La base couvre du {} au {}.{suite}{}",
-                                du_au(f.debut, f.fin), jour(premiere), jour(fin), en_portefeuille(base, f)?);
-            return Ok(Reponse { titre, texte, calcul });
-        }
-        let mut texte = format!("**{}** facturés {}", euros(k.ca), du_au(f.debut, f.fin));
-        if let Some(avant) = base.periode_precedente(f)? {
-            let ancien = base.indicateurs(&avant)?.ca;
-            texte += &format!(", contre {} un an plus tôt, {}", euros(ancien), du_au(avant.debut, avant.fin));
-            if let Some(e) = variation(k.ca, ancien) {
-                texte += &format!(" (**{}**)", pourcent(e));
-            }
-        }
-        if f.client.len() == 1 {
-            texte += &format!(". {}", nb(k.produits, "produit acheté"));
-            texte += &derniere.map(|d| format!(", dernière commande le {}.", jour(d))).unwrap_or(".".into());
-        } else {
-            texte += &format!(". {}, {}.", nb(k.clients, "client actif"), nb(k.produits, "produit vendu"));
-        }
-        if let Some(r) = k.remise {
-            texte += &format!(" Remise moyenne : {}.", taux(r));
-        }
-        texte += &phrase_marge(&k);
-        texte += &en_portefeuille(base, f)?;
-        Ok(Reponse { titre, texte, calcul })
-    }
 }

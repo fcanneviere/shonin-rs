@@ -323,7 +323,6 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "duckdb",
- "flate2",
  "serde_json",
  "thiserror 2.0.21",
 ]
@@ -489,6 +488,17 @@ dependencies = [
  "glib-sys",
  "libc",
  "system-deps 9.0.1",
+]
+
+[[package]]
+name = "calculs"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "chrono",
+ "flate2",
+ "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1141,6 +1151,7 @@ name = "essai"
 version = "0.1.0"
 dependencies = [
  "base",
+ "calculs",
  "chrono",
  "flate2",
  "ia",
