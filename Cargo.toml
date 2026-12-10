@@ -1,0 +1,7 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+# Les calculs et le modèle sont lents sans optimisation, même pendant le développement.
+[profile.dev.package."*"]
+opt-level = 3

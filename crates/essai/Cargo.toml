@@ -1,0 +1,12 @@
+[package]
+name = "essai"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+base = { path = "../base" }
+chrono = "0.4.46"
+flate2 = "1.1.11"
+ia = { path = "../ia" }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha2 = "0.10"

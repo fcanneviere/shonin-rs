@@ -248,6 +248,9 @@ if __name__ == "__main__":
     dossier = ICI / "base"
     shutil.rmtree(dossier, ignore_errors=True)
     brute.execute(f"EXPORT DATABASE '{dossier.as_posix()}' (FORMAT parquet)")
+    # Chemins relatifs dans load.sql : l'export ne dépend pas du dossier où il a été fait.
+    load = dossier / "load.sql"
+    load.write_text(load.read_text(encoding="utf-8").replace(f"{dossier.as_posix()}/", ""), encoding="utf-8", newline="\n")
 
     attendus = ICI / "attendus"
     attendus.mkdir(exist_ok=True)

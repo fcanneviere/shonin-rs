@@ -8,6 +8,8 @@ La version Rust doit redonner ces résultats. Ils viennent de la maquette Python
 | `attendus/outils.jsonl.gz` | 1 980 cas : les 38 analyses, sur 8 contextes (tout, un client, deux clients, un produit, une famille, une ville, un groupement, un commercial), 2 périodes et les options que chacune accepte |
 | `attendus/questions.jsonl.gz` | 388 questions de l'évaluation, passées par les règles seules : chemin suivi, analyse lancée, filtre, options, ligne « Calcul » et résultat. Celles qui demandent le modèle sont notées « modèle requis » |
 
+| `modele/fiches.jsonl.gz` | 176 questions qui passent par le modèle : texte exact envoyé (consigne et mise en forme), empreinte de ses jetons, fiche rendue par le vrai modèle (llama-server de la maquette, température 0) et durée. La première ligne donne la consigne et le format imposé |
+
 Chaque cas donne le titre, le texte, le tableau (colonnes, types, lignes) et le graphique, ou l'erreur levée.
 
 ## Refaire l'export
@@ -17,6 +19,15 @@ python reference/exporter.py C:/dev/Shonin
 ```
 
 Il faut le Python de la maquette, avec ses dépendances (`requirements.txt`). Environ 2 minutes. Deux exports donnent les mêmes fichiers, octet pour octet.
+
+Les fiches du modèle se relèvent dans le conteneur de la maquette, qui doit tourner. Ne rien compiler en même temps : une question qui dépasse 120 s est perdue.
+
+```bash
+MSYS_NO_PATHCONV=1 docker cp reference/fiches_modele.py shonin-shonin-1:/tmp/
+MSYS_NO_PATHCONV=1 docker exec -i shonin-shonin-1 python3 /tmp/fiches_modele.py < questions.json > fiches.jsonl
+```
+
+`questions.json` : la liste des questions dont le chemin est « modèle requis » ou « indisponible » dans `questions.jsonl.gz`.
 
 ## Ce qu'il faut savoir pour comparer
 

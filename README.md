@@ -18,6 +18,33 @@ Ce projet remplace la maquette Python (dépôt `C:\dev\Shonin`, étiquette `maqu
 | Installation | Installeur léger ; le modèle est téléchargé au premier lancement et vérifié par son empreinte | L'installeur NSIS tient mal au-delà de 2 Go |
 | Fonctions | Toutes celles de la maquette | Sauf la fiche PDF, à confirmer par l'étude terrain |
 
+## Où en est l'étape 0 (10/12/2026)
+
+| Contrôle | Résultat |
+|---|---|
+| Chiffre d'affaires en Rust, comparé à la maquette (`cargo test -p base`) | Identique sur tous les cas : titre, texte au caractère près, ligne « Calcul » |
+| Texte envoyé au modèle et ses jetons, 176 questions | Identiques à la maquette |
+| Fiches rendues par le moteur Rust | 137 sur 176 identiques. Les autres viennent d'écarts de calcul entre versions et compilations de llama.cpp : on ne peut pas exiger l'identité |
+| Évaluation complète avec les fiches du moteur Rust (`reference/evaluer_fiches.py`) | **0 « FAUX »**. 371 justes ou confirmées (maquette : 370), 12 contresens à confirmer (maquette : 12) |
+| Temps par question interprétée | 6,3 s en moyenne, comme la maquette. Première lecture de la consigne : 57 s |
+| Taille de l'exécutable d'essai (DuckDB et llama.cpp compris) | 45 Mo |
+
+Critère retenu pour le moteur : l'évaluation, pas l'identité des fiches. Prochain levier de vitesse : garder sur disque la consigne déjà lue (57 s au premier lancement aujourd'hui).
+
+## Compiler
+
+Visual Studio 2022 Build Tools (C++), Rust (rustup), CMake et LLVM. `LIBCLANG_PATH` doit désigner `C:\Program Files\LLVM\bin`. Première compilation : environ 15 minutes.
+
+```bash
+cargo test -p base                      # parité avec la maquette
+cargo build --release -p essai
+target/release/essai ca                 # chiffre d'affaires de la base de référence
+target/release/essai fiches reference/modele/fiches.jsonl.gz   # moteur comparé à la maquette (20 min)
+target/release/essai question "Où en est mon chiffre ?"
+```
+
+Le modèle est cherché dans `%LOCALAPPDATA%\Shonin\modeles` (ou `SHONIN_MODELE`).
+
 ## Organisation du code
 
 ```
