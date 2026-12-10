@@ -59,7 +59,7 @@ Cinq entrées au lieu de quatorze, plus les réglages.
 
 ## Ce que devient chaque fonction de la maquette
 
-Rien n'est retiré, sauf la fiche PDF dont l'utilité est à confirmer.
+Rien n'est retiré, sauf la fiche PDF : l'interview l'a jugée inutile.
 
 | Maquette | Nouvelle place |
 |---|---|
@@ -70,14 +70,14 @@ Rien n'est retiré, sauf la fiche PDF dont l'utilité est à confirmer.
 | Préparer une visite | **Fiche > Préparer**, et **Mode visite** plein écran |
 | Groupements | **Clients > Groupements** et filtre de périmètre |
 | Équipe | **Tableau de bord > Équipe** |
-| Visites : à faire, historique, sans visite récente, couverture, tournée | **Aujourd'hui** (à faire), **Agenda** (semaine, tournée, couverture), **Fiche > Historique** |
+| Visites : à faire, historique, sans visite récente, couverture, tournée | **Aujourd'hui** (à faire), **Agenda** (semaine, tournée, couverture), **Fiche > Visites** ; commandes passées dans **Fiche > Commandes** |
 | Objectifs | **Tableau de bord > Objectifs**, résumé sur **Aujourd'hui** |
 | Produits : catalogue, ventes, opérations, conditions ; fiche produit | **Produits** |
 | Tableaux et exports : tableau croisé, lignes, questions posées | **Tableau de bord > Analyses** |
 | Importer | **Réglages > Importer** |
 | Assistant (page) | **Barre de question** en haut de chaque écran |
 | Filtres de la barre latérale | **Périmètre** en haut (commercial, groupement) ; période et filtres propres à chaque écran, affichés en clair |
-| Fiche de visite à imprimer | En attente : à confirmer par l'interview |
+| Fiche de visite à imprimer | Supprimée : personne n'imprime pour une visite |
 
 ## Parcours testés par le prototype
 
@@ -110,3 +110,19 @@ Rien n'est retiré, sauf la fiche PDF dont l'utilité est à confirmer.
 7. Le périmètre (commercial, groupement) : vous servez-vous d'un autre filtre au quotidien ?
 8. Dans **Tableau de bord**, quels chiffres regardez-vous chaque semaine ? Lesquels jamais ?
 9. Ordinateur, tablette ou téléphone ? Faut-il une version téléphone ?
+
+## Résultats de l'interview (10/12/2026)
+
+Interface validée : on passe à la fenêtre Tauri, puis au portage des calculs. Les retours suivants se feront au fil de l'eau.
+
+| Question | Réponse | Ce que ça change |
+|---|---|---|
+| 1. Le matin | **Aujourd'hui** donne tout ce qu'il faut | Rien |
+| 2. Préparer | On lit d'abord **ce qu'il y a à proposer** | À revoir : remonter « À proposer » au niveau de « À régler d'abord » |
+| 3. En visite | L'ordinateur sort chez le client | Le **Mode visite** est gardé |
+| 4. Noter | Une minute en tapant, c'est réaliste | Rien : texte libre, la dictée reste possible |
+| 5. Imprimer | Rien n'est imprimé | Fiche PDF supprimée |
+| 6. Barre de question | Servira parfois | Garder les menus complets, la barre en plus |
+| 7. Périmètre | Commercial et groupement suffisent | Rien |
+| 8. Tableau de bord | **Vue d'ensemble** chaque semaine ; **Équipe** jamais | Vue d'ensemble par défaut (déjà fait). Équipe : à réserver au responsable |
+| 9. Appareil | PC pour préparer, **téléphone** pour consulter une fiche ou noter | Prévoir une version téléphone réduite : fiche client, noter une visite |
