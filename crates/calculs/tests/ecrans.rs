@@ -65,7 +65,7 @@ fn donnees_comme_le_prototype() {
         base.executer("INSERT INTO visites (client, date_visite, type, commercial) VALUES (?, DATE '2026-12-08', 'Visite', ?)", &v)
             .unwrap();
     }
-    let rust = donnees(&base, NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(), MOI).unwrap();
+    let rust = donnees(&base, NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(), MOI, true).unwrap();
     let mut attendu: Value = serde_json::from_str(&std::fs::read_to_string(racine.join("app/src/lib/donnees.json")).unwrap()).unwrap();
     for v in attendu["visites"].as_array_mut().unwrap() {
         v.as_object_mut().unwrap().remove("heure");

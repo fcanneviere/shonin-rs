@@ -1,8 +1,8 @@
 <script lang="ts">
   // Carte des clients sur les contours des départements (IGN Admin Express, embarqués : rien n'est demandé à internet).
   import departements from "./departements.json";
-  import type { Client } from "./donnees";
-  import { couleurSegment, couleurRisque, SEGMENTS } from "./donnees";
+  import type { Client } from "./donnees.svelte";
+  import { couleurSegment, couleurRisque, SEGMENTS } from "./donnees.svelte";
   import { ouvrirClient } from "./etat.svelte";
   import { euros, pourcent, variation } from "./format";
 

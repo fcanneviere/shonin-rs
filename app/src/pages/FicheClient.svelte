@@ -2,8 +2,8 @@
   import Icone from "../lib/Icone.svelte";
   import CommandesClient from "../lib/CommandesClient.svelte";
   import {
-    D, AUJOURDHUI, client as trouver, visitesDuClient, couleurSegment, couleurRisque,
-  } from "../lib/donnees";
+    D, AUJOURDHUI, client as trouver, visitesDuClient, couleurSegment, couleurRisque, prepa,
+  } from "../lib/donnees.svelte";
   import { aller, ouvrirClient, ouvrirProduit, ui } from "../lib/etat.svelte";
   import { euros, pourcent, variation, jourCourt, relatif, initiales } from "../lib/format";
   import { preparation, derniereVisite } from "../lib/preparation";
@@ -86,7 +86,9 @@
       {/each}
     </div>
 
-    {#if onglet === "preparer" && p}
+    {#if onglet === "preparer" && !p}
+      <p class="vide">Préparation de la visite…</p>
+    {:else if onglet === "preparer" && p}
       <div class="grille-2">
         <div class="pile">
           {#if s("À régler d'abord")}
@@ -208,7 +210,7 @@
           {#if s("En rupture")}
             <section class="carte ambre">
               <div class="carte-titre"><Icone nom="paquet" /><h3>En rupture</h3></div>
-              <p>{@html enLigne(D.preparations[nom].texte.match(/\*\*En rupture\*\*[^\n]*/)?.[0] ?? "")}</p>
+              <p>{@html enLigne(prepa(nom)!.texte.match(/\*\*En rupture\*\*[^\n]*/)?.[0] ?? "")}</p>
             </section>
           {/if}
 

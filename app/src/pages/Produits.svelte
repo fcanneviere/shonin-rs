@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
-  import { D, AUJOURDHUI, client, clientsVisibles, ventesProduitsVisibles, couleurSegment } from "../lib/donnees";
+  import { D, AUJOURDHUI, client, clientsVisibles, ventesProduitsVisibles, couleurSegment } from "../lib/donnees.svelte";
   import { aller, ouvrirClient, ouvrirProduit } from "../lib/etat.svelte";
   import { euros, prix, pourcent, variation, jourCourt, relatif, ecart, pluriel } from "../lib/format";
 

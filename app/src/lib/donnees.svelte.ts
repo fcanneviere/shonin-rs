@@ -1,9 +1,14 @@
-// Données du prototype : exportées de la maquette par reference/donnees_prototype.py.
-// Le prototype ne fait aucun calcul métier : il trie, filtre et affiche.
+// Données des écrans. Dans la fenêtre Shonin, elles sont calculées par Rust sur la base du poste
+// (crates/calculs/src/ecrans.rs). Ouverte dans un simple navigateur (npm run dev), l'interface prend
+// celles du prototype, exportées de la maquette : rien n'y est enregistré.
+// L'interface ne fait aucun calcul métier : elle trie, filtre et affiche.
 
-import brut from "./donnees.json";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { perimetre } from "./etat.svelte";
 import { ecart } from "./format";
+
+/** Vrai dans la fenêtre Shonin ; faux dans un navigateur, où rien n'est enregistré. */
+export const DANS_LA_FENETRE = isTauri();
 
 export interface Client {
   nom: string; code: string | null; type: string | null; groupement: string | null; adresse: string | null;
@@ -26,7 +31,7 @@ export type Ligne = Record<string, any>;
 
 interface Donnees {
   aujourdhui: string; moi: string; commerciaux: string[]; clients: Client[];
-  preparations: Record<string, { titre: string; texte: string; produits: Ligne[] }>;
+  preparations: Record<string, { titre: string; texte: string; produits: Ligne[] }>; // vides au départ dans la fenêtre : voir `prepa`
   visites: Visite[]; contacts: Ligne[]; concurrence: Ligne[]; incidents: Ligne[]; factures: Ligne[];
   produits: Ligne[]; arguments: Ligne[]; operations: Ligne[]; conditions: Ligne[]; objectifs: Ligne[]; prospects: Ligne[];
   ca_mois: { mois: number; ca: number | null; ca_avant: number | null }[];
@@ -41,11 +46,82 @@ interface Donnees {
   chiffre_affaires: { titre: string; texte: string }; segments_resume: string; risques_resume: string;
 }
 
-export const D = brut as unknown as Donnees;
-export const AUJOURDHUI = D.aujourdhui;
+export const D: Donnees = $state({} as Donnees);
+export let AUJOURDHUI = "";
 
-const parNom = new Map(D.clients.map((c) => [c.nom, c]));
+let parNom = new Map<string, Client>();
 export const client = (nom: string) => parNom.get(nom);
+
+/** Lit les données une fois, avant d'afficher quoi que ce soit. */
+export async function charger() {
+  const brut = DANS_LA_FENETRE
+    ? await invoke<Donnees>("donnees")
+    : ((await import("./donnees.json")).default as unknown as Donnees);
+  Object.assign(D, brut);
+  AUJOURDHUI = D.aujourdhui;
+  parNom = new Map(D.clients.map((c) => [c.nom, c]));
+  // Le périmètre de départ : moi si je suis l'un des commerciaux, sinon toute l'équipe.
+  perimetre.commercial = D.commerciaux.includes(D.moi) ? D.moi : null;
+}
+
+export type Prepa = { titre: string; texte: string; produits: Ligne[] };
+const prepaEnCours = new Set<string>();
+
+/** La préparation de visite d'un client. Dans la fenêtre, Rust la calcule à la première demande (un tiers de seconde) :
+ *  elle est vide jusque-là, et l'écran s'affiche de nouveau quand elle arrive. */
+export function prepa(nom: string): Prepa | undefined {
+  const p = D.preparations[nom];
+  if (!p && DANS_LA_FENETRE && !prepaEnCours.has(nom) && parNom.has(nom)) {
+    prepaEnCours.add(nom);
+    invoke<Prepa>("preparation", { client: nom })
+      .then((r) => (D.preparations[nom] = r))
+      .catch((e) => console.error(`préparation de ${nom} :`, e))
+      .finally(() => prepaEnCours.delete(nom));
+  }
+  return p;
+}
+
+/** Note une visite faite aujourd'hui. Rust complète la visite prévue ce jour, ou en ajoute une. */
+export async function noterVisite(note: { client: string; genre: string; compte_rendu: string; action: string | null; echeance: string | null }) {
+  if (DANS_LA_FENETRE) {
+    D.visites = await invoke<Visite[]>("noter_visite", { note });
+    delete D.preparations[note.client]; // la dernière visite et les actions promises ont changé : elle sera recalculée
+    return;
+  }
+  const prevue = D.visites.find((v) => v.client === note.client && v.date_visite === AUJOURDHUI && !v.compte_rendu);
+  const champs = { type: note.genre, compte_rendu: note.compte_rendu, action: note.action, echeance: note.action ? note.echeance : null, action_faite: false };
+  if (prevue) Object.assign(prevue, champs);
+  else D.visites.push({ id: Math.max(0, ...D.visites.map((v) => v.id)) + 1, client: note.client, date_visite: AUJOURDHUI,
+                        contact: client(note.client)?.contact ?? null, commercial: D.moi || null, ...champs });
+}
+
+/** Marque faite l'action promise lors d'une visite. */
+export async function marquerFaite(id: number, faite = true) {
+  if (DANS_LA_FENETRE) {
+    D.visites = await invoke<Visite[]>("action_faite", { id, faite });
+    const client = D.visites.find((x) => x.id === id)?.client;
+    if (client) delete D.preparations[client]; // ses actions promises ont changé
+    return;
+  }
+  const v = D.visites.find((x) => x.id === id);
+  if (v) v.action_faite = faite;
+}
+
+/** Enregistre un réglage du poste (mon nom, point de départ des tournées). */
+export async function regler(cle: "commercial" | "depart", valeur: string | null) {
+  if (DANS_LA_FENETRE) await invoke("regler", { cle, valeur });
+  if (cle === "commercial") D.moi = valeur ?? "";
+}
+
+/** Une analyse calculée par Rust, avec sa ligne « Calcul ». Seulement dans la fenêtre. */
+export interface Analyse {
+  titre: string; texte: string; calcul: string; graphique: string[] | null;
+  tableau: { colonnes: string[]; lignes: any[][] } | null;
+}
+export function analyse(demande: { outil: string; debut: string; fin: string; client?: string[]; groupement?: string[];
+                                   commercial?: string[]; options?: Record<string, unknown> }) {
+  return invoke<Analyse>("analyse", { demande });
+}
 
 export function dansPerimetre(nom: string): boolean {
   const c = parNom.get(nom);

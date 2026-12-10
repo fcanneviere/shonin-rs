@@ -1,7 +1,7 @@
 <script lang="ts">
   // Plein écran, gros caractères : ce qu'il faut avoir sous les yeux chez le client, sans fouiller.
   import Icone from "./Icone.svelte";
-  import { client as trouver } from "./donnees";
+  import { client as trouver } from "./donnees.svelte";
   import { ui } from "./etat.svelte";
   import { preparation } from "./preparation";
   import { enLigne, puces, titreEtTexte } from "./texte";

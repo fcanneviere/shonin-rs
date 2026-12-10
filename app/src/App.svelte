@@ -12,7 +12,7 @@
   import Resultats from "./pages/Resultats.svelte";
   import Reglages from "./pages/Reglages.svelte";
   import { nav, aller, perimetre, ui, theme } from "./lib/etat.svelte";
-  import { D, AUJOURDHUI } from "./lib/donnees";
+  import { D, AUJOURDHUI } from "./lib/donnees.svelte";
   import { jourLong } from "./lib/format";
 
   const entrees = [

@@ -30,10 +30,26 @@ fn par(lignes: Vec<Value>, cle: &str) -> Map<String, Value> {
     lignes.into_iter().filter_map(|l| Some((l.get(cle)?.as_str()?.to_string(), l))).collect()
 }
 
-/// Tout ce que l'interface affiche. `moi` : le commercial qui utilise le poste.
-pub fn donnees(base: &Base, aujourdhui: NaiveDate, moi: &str) -> R<Value> {
+/// Préparation de la visite d'un client : titre, texte et produits habituels.
+/// Un tiers de seconde par client : l'interface la demande quand elle l'affiche.
+pub fn preparation(base: &Base, aujourdhui: NaiveDate, client: &str) -> R<Value> {
     let o = Options { aujourdhui: Some(aujourdhui), ..Options::default() };
-    let annee = Filtre::periode(NaiveDate::from_ymd_opt(aujourdhui.year(), 1, 1).unwrap(), aujourdhui);
+    let f = Filtre { client: vec![client.to_string()], ..annee(aujourdhui) };
+    let r = competences::preparer_visite(base, &f, &o)?;
+    Ok(json!({ "titre": r.titre, "texte": r.texte, "produits": tableau(&r) }))
+}
+
+/// Du 1er janvier à aujourd'hui.
+fn annee(aujourdhui: NaiveDate) -> Filtre {
+    Filtre::periode(NaiveDate::from_ymd_opt(aujourdhui.year(), 1, 1).unwrap(), aujourdhui)
+}
+
+/// Tout ce que l'interface affiche. `moi` : le commercial qui utilise le poste.
+/// `preparations` : calculer aussi la préparation de visite de chaque client (une dizaine de secondes) ;
+/// sinon elles sont vides, et l'interface les demande une à une (`preparation`).
+pub fn donnees(base: &Base, aujourdhui: NaiveDate, moi: &str, preparations: bool) -> R<Value> {
+    let o = Options { aujourdhui: Some(aujourdhui), ..Options::default() };
+    let annee = annee(aujourdhui);
     let douze = Filtre::periode(aujourdhui - Duration::days(364), aujourdhui);
     let jour = format!("DATE '{}'", aujourdhui.format("%Y-%m-%d"));
     let (an, an_avant) = (aujourdhui.year(), aujourdhui.year() - 1);
@@ -82,12 +98,12 @@ pub fn donnees(base: &Base, aujourdhui: NaiveDate, moi: &str) -> R<Value> {
         clients.push(Value::Object(c));
     }
 
-    let mut preparations = Map::new();
-    for c in &clients {
-        let nom = c["nom"].as_str().unwrap_or_default().to_string();
-        let f = Filtre { client: vec![nom.clone()], ..annee.clone() };
-        let r = competences::preparer_visite(base, &f, &o)?;
-        preparations.insert(nom, json!({ "titre": r.titre, "texte": r.texte, "produits": tableau(&r) }));
+    let mut liste = Map::new();
+    if preparations {
+        for c in &clients {
+            let nom = c["nom"].as_str().unwrap_or_default().to_string();
+            liste.insert(nom.clone(), preparation(base, aujourdhui, &nom)?);
+        }
     }
 
     // Commandes des deux dernières années, avec leurs lignes : produit, quantité, tarif, remise, montant.
@@ -127,7 +143,7 @@ pub fn donnees(base: &Base, aujourdhui: NaiveDate, moi: &str) -> R<Value> {
         "moi": moi,
         "commerciaux": commerciaux,
         "clients": clients,
-        "preparations": preparations,
+        "preparations": liste,
         "visites": requete(base, "SELECT * FROM visites ORDER BY date_visite, id")?,
         "contacts": requete(base, "SELECT * FROM contacts ORDER BY client, rang")?,
         "concurrence": requete(base, "SELECT * FROM concurrence ORDER BY client, rang")?,

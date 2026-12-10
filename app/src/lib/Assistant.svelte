@@ -2,7 +2,7 @@
   // Barre de question. Dans le prototype, les réponses sont simulées à partir des calculs de la maquette.
   // Dans le produit : lecture par les règles, sinon le modèle remplit une fiche, Rust contrôle et calcule.
   import Icone from "./Icone.svelte";
-  import { D, AUJOURDHUI, prospectsARelancer } from "./donnees";
+  import { D, AUJOURDHUI, prospectsARelancer } from "./donnees.svelte";
   import { ui, ouvrirClient, aller } from "./etat.svelte";
   import { euros, pourcent, variation, jourCourt } from "./format";
   import { md } from "./texte";

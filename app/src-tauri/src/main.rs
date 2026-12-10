@@ -1,8 +1,186 @@
 // En version finale, pas de console noire derrière la fenêtre.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+//! La fenêtre Shonin : l'interface demande, Rust calcule sur la base du poste.
+//! Aucun port n'est ouvert : l'interface appelle ces commandes de l'intérieur du programme.
+
+use std::path::PathBuf;
+use std::sync::Mutex;
+
+use base::{Base, ToSql};
+use calculs::{Options, ecrans};
+use chrono::NaiveDate;
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+/// La base du poste. Une seule connexion, prise à tour de rôle.
+struct Etat {
+    base: Mutex<Base>,
+}
+
+type Reponse<T> = Result<T, String>;
+
+fn texte(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+
+/// `%LOCALAPPDATA%\Shonin\shonin.duckdb`, ou `SHONIN_BASE`.
+fn chemin_base() -> PathBuf {
+    std::env::var_os("SHONIN_BASE").map(PathBuf::from).unwrap_or_else(|| {
+        let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+        local.join("Shonin").join("shonin.duckdb")
+    })
+}
+
+/// La date du jour, lue une fois par demande. Une base de démonstration reste à la date de ses données.
+fn aujourdhui(base: &Base) -> Reponse<NaiveDate> {
+    let demo = base.parametre("jour_demo").map_err(texte)?;
+    Ok(demo
+        .and_then(|j| NaiveDate::parse_from_str(&j, "%Y-%m-%d").ok())
+        .unwrap_or_else(|| chrono::Local::now().date_naive()))
+}
+
+/// Le commercial qui utilise le poste (réglage « commercial », comme la maquette).
+fn moi(base: &Base) -> Reponse<String> {
+    let nom = base.parametre("commercial").map_err(texte)?;
+    let demo = base.parametre("jour_demo").map_err(texte)?.is_some();
+    Ok(nom.unwrap_or_else(|| if demo { "Claire Morel".into() } else { String::new() }))
+}
+
+/// Tout ce que l'interface affiche.
+#[tauri::command]
+async fn donnees(etat: tauri::State<'_, Etat>) -> Reponse<Value> {
+    let base = etat.base.lock().map_err(texte)?;
+    let jour = aujourdhui(&base)?;
+    ecrans::donnees(&base, jour, &moi(&base)?, false).map_err(texte)
+}
+
+/// La préparation de la visite d'un client, calculée quand l'interface l'affiche.
+#[tauri::command]
+async fn preparation(etat: tauri::State<'_, Etat>, client: String) -> Reponse<Value> {
+    let base = etat.base.lock().map_err(texte)?;
+    let jour = aujourdhui(&base)?;
+    ecrans::preparation(&base, jour, &client).map_err(texte)
+}
+
+fn visites(base: &Base) -> Reponse<Value> {
+    let t = base.requete("SELECT * FROM visites ORDER BY date_visite, id", &[]).map_err(texte)?;
+    Ok(Value::Array(ecrans::objets(&t)))
+}
+
+#[derive(Deserialize)]
+struct Note {
+    client: String,
+    genre: String,
+    compte_rendu: String,
+    action: Option<String>,
+    echeance: Option<NaiveDate>,
+}
+
+/// Note une visite faite aujourd'hui. Une visite prévue ce jour chez ce client, sans compte rendu, est complétée ;
+/// sinon une visite est ajoutée. Rend toutes les visites.
+#[tauri::command]
+async fn noter_visite(etat: tauri::State<'_, Etat>, note: Note) -> Reponse<Value> {
+    let base = etat.base.lock().map_err(texte)?;
+    let jour = aujourdhui(&base)?;
+    let compte_rendu = note.compte_rendu.trim().to_string();
+    if compte_rendu.is_empty() {
+        return Err("Le compte rendu est vide.".into());
+    }
+    let action = note.action.map(|a| a.trim().to_string()).filter(|a| !a.is_empty());
+    let echeance = if action.is_some() { note.echeance } else { None };
+    let moi = Some(moi(&base)?).filter(|m| !m.is_empty());
+    let prevue = base
+        .requete("SELECT id FROM visites WHERE client = ? AND date_visite = ? AND compte_rendu IS NULL ORDER BY id LIMIT 1",
+                 &[Box::new(note.client.clone()), Box::new(jour)])
+        .map_err(texte)?
+        .lignes
+        .first()
+        .and_then(|l| l[0].as_i64());
+    let communs: Vec<Box<dyn ToSql>> =
+        vec![Box::new(note.genre), Box::new(compte_rendu), Box::new(action), Box::new(echeance), Box::new(moi)];
+    match prevue {
+        Some(id) => {
+            let mut v = communs;
+            v.push(Box::new(id));
+            base.executer("UPDATE visites SET type = ?, compte_rendu = ?, action = ?, echeance = ?, action_faite = false,
+                           commercial = coalesce(?, commercial) WHERE id = ?", &v)
+        }
+        None => {
+            let mut v: Vec<Box<dyn ToSql>> = vec![Box::new(note.client.clone()), Box::new(jour)];
+            v.extend(communs);
+            v.push(Box::new(note.client));
+            base.executer("INSERT INTO visites (client, date_visite, type, compte_rendu, action, echeance, commercial, contact)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT contact FROM clients WHERE nom = ?))", &v)
+        }
+    }
+    .map_err(texte)?;
+    visites(&base)
+}
+
+/// Marque faite (ou à faire) l'action promise lors d'une visite. Rend toutes les visites.
+#[tauri::command]
+async fn action_faite(etat: tauri::State<'_, Etat>, id: i64, faite: bool) -> Reponse<Value> {
+    let base = etat.base.lock().map_err(texte)?;
+    base.executer("UPDATE visites SET action_faite = ? WHERE id = ?", &[Box::new(faite), Box::new(id)]).map_err(texte)?;
+    visites(&base)
+}
+
+#[derive(Deserialize)]
+struct Demande {
+    outil: String,
+    debut: NaiveDate,
+    fin: NaiveDate,
+    #[serde(default)]
+    client: Vec<String>,
+    #[serde(default)]
+    groupement: Vec<String>,
+    #[serde(default)]
+    commercial: Vec<String>,
+    #[serde(default)]
+    options: Value,
+}
+
+/// Lance une analyse, comme l'assistant : résultat et ligne « Calcul ».
+#[tauri::command]
+async fn analyse(etat: tauri::State<'_, Etat>, demande: Demande) -> Reponse<Value> {
+    let base = etat.base.lock().map_err(texte)?;
+    let mut f = base::Filtre::periode(demande.debut, demande.fin);
+    f.client = demande.client;
+    f.groupement = demande.groupement;
+    f.commercial = demande.commercial;
+    let mut o = if demande.options.is_object() { Options::depuis_json(&demande.options).map_err(texte)? } else { Options::default() };
+    o.aujourdhui = Some(aujourdhui(&base)?);
+    let r = calculs::lancer(&base, &demande.outil, &f, &o).map_err(texte)?;
+    let tableau = r.resultat.tableau.map(|t| json!({ "colonnes": t.colonnes, "lignes": t.lignes }));
+    Ok(json!({
+        "titre": r.resultat.titre, "texte": r.resultat.texte, "tableau": tableau,
+        "graphique": r.resultat.graphique, "calcul": r.calcul,
+    }))
+}
+
+/// Réglages enregistrés dans la base.
+#[tauri::command]
+async fn regler(etat: tauri::State<'_, Etat>, cle: String, valeur: Option<String>) -> Reponse<()> {
+    if !["commercial", "depart"].contains(&cle.as_str()) {
+        return Err(format!("réglage inconnu : {cle}"));
+    }
+    let base = etat.base.lock().map_err(texte)?;
+    base.regler(&cle, valeur.as_deref().map(str::trim).filter(|v| !v.is_empty())).map_err(texte)
+}
+
 fn main() {
+    let chemin = chemin_base();
+    let base = match Base::ouvrir(&chemin, true) {
+        Ok(b) => b,
+        Err(e) => {
+            eprintln!("La base {} n'a pas pu s'ouvrir : {e}", chemin.display());
+            std::process::exit(1);
+        }
+    };
     tauri::Builder::default()
+        .manage(Etat { base: Mutex::new(base) })
+        .invoke_handler(tauri::generate_handler![donnees, preparation, noter_visite, action_faite, analyse, regler])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");
 }

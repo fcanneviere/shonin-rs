@@ -3,7 +3,7 @@
   import { SvelteSet } from "svelte/reactivity";
   import Icone from "./Icone.svelte";
   import BarresMois from "./BarresMois.svelte";
-  import { D, AUJOURDHUI } from "./donnees";
+  import { D, AUJOURDHUI } from "./donnees.svelte";
   import { ouvrirProduit } from "./etat.svelte";
   import { euros, prix, pourcent, variation, jourCourt, relatif, ecart, pluriel } from "./format";
 

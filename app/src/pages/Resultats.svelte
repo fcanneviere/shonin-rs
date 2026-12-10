@@ -3,7 +3,7 @@
   import Jauge from "../lib/Jauge.svelte";
   import BarresMois from "../lib/BarresMois.svelte";
   import VueEnsemble from "./VueEnsemble.svelte";
-  import { D, ventesMoisVisibles } from "../lib/donnees";
+  import { D, ventesMoisVisibles } from "../lib/donnees.svelte";
   import { aller, perimetre, ui } from "../lib/etat.svelte";
   import { euros, pourcent, variation } from "../lib/format";
   import { md } from "../lib/texte";

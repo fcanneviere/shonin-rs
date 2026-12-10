@@ -4,9 +4,9 @@
   import Jauge from "../lib/Jauge.svelte";
   import Carte from "../lib/Carte.svelte";
   import {
-    D, AUJOURDHUI, client, clientsVisibles, visitesDuJour, comptesRendusAEcrire, actionsEchues, prospectsARelancer,
-    incidentsOuverts, ruptures, couleurSegment, couleurRisque, dansPerimetre,
-  } from "../lib/donnees";
+    D, AUJOURDHUI, client, clientsVisibles, visitesDuJour, comptesRendusAEcrire, prospectsARelancer,
+    incidentsOuverts, ruptures, couleurSegment, couleurRisque, dansPerimetre, marquerFaite, visitesVisibles, DANS_LA_FENETRE,
+  } from "../lib/donnees.svelte";
   import { ouvrirClient, ouvrirProduit, aller, ui, perimetre, annoncer } from "../lib/etat.svelte";
   import { euros, pourcent, variation, jourLong, jourCourt, relatif, pluriel } from "../lib/format";
   import { pointCle } from "../lib/preparation";
@@ -16,7 +16,10 @@
   const journee = $derived(visitesDuJour());
   const villes = $derived([...new Set(journee.map((v) => client(v.client)?.ville).filter(Boolean))]);
   const comptesRendus = $derived(comptesRendusAEcrire());
-  const echues = $derived(actionsEchues());
+  // Une action faite reste affichée, barrée, jusqu'au prochain passage sur la page.
+  const faits = new SvelteSet<number>();
+  const echues = $derived(visitesVisibles().filter((v) => v.action && v.echeance && v.echeance <= AUJOURDHUI
+    && (!v.action_faite || faits.has(v.id))));
   const relances = $derived(prospectsARelancer());
   const clients = $derived(clientsVisibles());
   const impayes = $derived(clients.filter((c) => (c.echu ?? 0) > 0).sort((a, b) => (b.echu ?? 0) - (a.echu ?? 0)));
@@ -32,7 +35,15 @@
       .sort((a, b) => Number(a["Atteint %"]) - Number(b["Atteint %"]))
       .slice(0, 3),
   );
-  const faits = new SvelteSet<number>();
+  async function faire(id: number) {
+    try {
+      await marquerFaite(id);
+      faits.add(id);
+      annoncer(DANS_LA_FENETRE ? "Action marquée faite" : "Action marquée faite (navigateur : rien n'est enregistré)");
+    } catch (e) {
+      annoncer(`L'action n'a pas été enregistrée : ${e}`);
+    }
+  }
 </script>
 
 <div class="pile">
@@ -114,7 +125,7 @@
                       <button class="lien" onclick={() => ouvrirClient(v.client)}>{v.client}</button> · promis pour le {jourCourt(v.echeance)} ({relatif(v.echeance, AUJOURDHUI)})
                     </span>
                   </div>
-                  <button class="bouton petit" onclick={() => { faits.add(v.id); annoncer("Action marquée faite (prototype : rien n'est enregistré)"); }}
+                  <button class="bouton petit" onclick={() => faire(v.id)}
                     disabled={faits.has(v.id)}><Icone nom="coche" taille={18} /> {faits.has(v.id) ? "Faite" : "C'est fait"}</button>
                 </div>
               {/each}

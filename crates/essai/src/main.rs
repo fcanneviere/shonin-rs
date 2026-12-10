@@ -5,6 +5,7 @@
 //!                                       rejoue les fiches du modèle enregistrées dans la maquette ;
 //!                                       `--sortie` écrit les fiches pour `reference/evaluer_fiches.py`
 //!   essai question "<texte>"            le modèle remplit la fiche ; si c'est le CA, Rust le calcule
+//!   essai ecrans                        temps de calcul des données des écrans
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -138,6 +139,36 @@ fn question(texte: &str) {
     }
 }
 
+/// Temps de calcul des données des écrans, en tout et par morceau.
+fn ecrans() {
+    let base = Base::en_memoire(true).unwrap();
+    let jour = NaiveDate::from_ymd_opt(2026, 12, 8).unwrap();
+    for _ in 0..2 {
+        let depart = Instant::now();
+        let d = calculs::ecrans::donnees(&base, jour, "Claire Morel", false).unwrap();
+        println!("données des écrans : {:.2?} ({} Ko)", depart.elapsed(), d.to_string().len() / 1024);
+    }
+    let o = calculs::Options { aujourdhui: Some(jour), ..Default::default() };
+    let annee = Filtre::periode(NaiveDate::from_ymd_opt(2026, 1, 1).unwrap(), jour);
+    let douze = Filtre::periode(jour - chrono::Duration::days(364), jour);
+    let mesure = |nom: &str, f: &dyn Fn()| {
+        let depart = Instant::now();
+        f();
+        println!("  {nom} : {:.2?}", depart.elapsed());
+    };
+    mesure("préparations des 35 clients", &|| {
+        for l in base.requete("SELECT nom FROM clients", &[]).unwrap().lignes {
+            let f = Filtre { client: vec![l[0].as_str().unwrap().to_string()], ..annee.clone() };
+            calculs::competences::preparer_visite(&base, &f, &o).unwrap();
+        }
+    });
+    mesure("segments", &|| { calculs::competences::segments_clients(&base, &douze, &o).unwrap(); });
+    mesure("risques", &|| { calculs::competences::clients_a_risque(&base, &douze, &o).unwrap(); });
+    mesure("impayés", &|| { calculs::suivi::impayes(&base, &douze, &o).unwrap(); });
+    mesure("objectifs", &|| { calculs::suivi::suivi_objectifs(&base, &annee, &o).unwrap(); });
+    mesure("prospects", &|| { calculs::suivi::prospects(&base, &annee, &o).unwrap(); });
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
@@ -148,6 +179,7 @@ fn main() {
             fiches(Path::new(&args[1]), combien, sortie)
         }
         Some("question") => question(&args[1..].join(" ")),
+        Some("ecrans") => ecrans(),
         _ => eprintln!("essai ca | essai fiches <fichier> [n] [--sortie f.jsonl] | essai question \"<texte>\""),
     }
 }

@@ -69,6 +69,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
+.attente { display: grid; place-items: center; height: 100vh; margin: 0; color: var(--texte-2); font-size: 17px; }
 h1, h2, h3, h4 { font-family: var(--police-titre); margin: 0; line-height: 1.25; }
 h1 { font-size: 26px; font-weight: 650; }
 h2 { font-size: 18px; font-weight: 650; }

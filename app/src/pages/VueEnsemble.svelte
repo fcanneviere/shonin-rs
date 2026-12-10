@@ -5,7 +5,7 @@
   import Jauge from "../lib/Jauge.svelte";
   import Carte from "../lib/Carte.svelte";
   import BarresMois from "../lib/BarresMois.svelte";
-  import { D, AUJOURDHUI, SEGMENTS, couleurSegment, clientsVisibles, ventesMoisVisibles, ventesProduitsVisibles, carnetVisible } from "../lib/donnees";
+  import { D, AUJOURDHUI, SEGMENTS, couleurSegment, clientsVisibles, ventesMoisVisibles, ventesProduitsVisibles, carnetVisible } from "../lib/donnees.svelte";
   import { aller, ouvrirClient, perimetre } from "../lib/etat.svelte";
   import { euros, eurosCourt, pourcent, variation, jourCourt, ajouterJours, pluriel } from "../lib/format";
 

@@ -1,7 +1,16 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
-  import { D } from "../lib/donnees";
+  import { D, regler, DANS_LA_FENETRE } from "../lib/donnees.svelte";
   import { annoncer } from "../lib/etat.svelte";
+
+  async function enregistrerNom(nom: string) {
+    try {
+      await regler("commercial", nom.trim() || null);
+      annoncer(DANS_LA_FENETRE ? "Nom enregistré" : "Nom changé (navigateur : rien n'est enregistré)");
+    } catch (e) {
+      annoncer(`Le nom n'a pas été enregistré : ${e}`);
+    }
+  }
 
   const imports = [
     { titre: "Commandes", texte: "Une ligne par article commandé. CSV ou Excel. Le plus fréquent : chaque mois.", principal: true },
@@ -38,7 +47,7 @@
   <div class="grille-2">
     <section class="carte pile">
       <h2>Ce poste</h2>
-      <div><label class="titre-champ" for="nom">Votre nom</label><input id="nom" class="champ" value={D.moi} /><p class="discret petit-texte">Proposé par défaut pour les nouvelles visites.</p></div>
+      <div><label class="titre-champ" for="nom">Votre nom</label><input id="nom" class="champ" value={D.moi} onchange={(e) => enregistrerNom(e.currentTarget.value)} /><p class="discret petit-texte">Proposé par défaut pour les nouvelles visites.</p></div>
       <div><label class="titre-champ" for="depart">Point de départ des tournées</label><input id="depart" class="champ" placeholder="47.21840, -1.55360 (coordonnées copiées d'une carte)" /></div>
     </section>
     <section class="carte pile">

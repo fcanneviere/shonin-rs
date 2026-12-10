@@ -8,4 +8,9 @@ edition = "2024"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+base = { path = "../../crates/base" }
+calculs = { path = "../../crates/calculs" }
+chrono = { version = "0.4.46", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
 tauri = { version = "2", features = [] }

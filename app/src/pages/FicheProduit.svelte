@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
-  import { D, AUJOURDHUI } from "../lib/donnees";
+  import { D, AUJOURDHUI } from "../lib/donnees.svelte";
   import { aller } from "../lib/etat.svelte";
   import { euros, jourCourt } from "../lib/format";
 

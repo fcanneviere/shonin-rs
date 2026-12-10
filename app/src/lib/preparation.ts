@@ -1,6 +1,6 @@
-// Lecture de la préparation de visite calculée par la maquette, pour l'afficher en cartes.
+// Lecture de la préparation de visite calculée par Rust, pour l'afficher en cartes.
 
-import { D } from "./donnees";
+import { prepa } from "./donnees.svelte";
 import { sections, puces, titreEtTexte, type Section } from "./texte";
 
 export interface Preparation {
@@ -9,21 +9,23 @@ export interface Preparation {
   produits: Record<string, any>[];
 }
 
-const cache = new Map<string, Preparation>();
+// Gardée tant que le texte calculé ne change pas.
+const cache = new Map<string, { texte: string; lue: Preparation }>();
 
+/** Rien tant que Rust ne l'a pas calculée : l'écran s'affiche de nouveau quand elle arrive. */
 export function preparation(nom: string): Preparation | null {
-  const p = D.preparations[nom];
+  const p = prepa(nom);
   if (!p) return null;
-  if (!cache.has(nom)) {
+  if (cache.get(nom)?.texte !== p.texte) {
     const { entete, sections: liste } = sections(p.texte);
     const parTitre = new Map<string, Section>();
     for (const s of liste) {
       const cle = s.titre.startsWith("Dernière visite") ? "Dernière visite" : s.titre.startsWith("En rupture") ? "En rupture" : s.titre;
       parTitre.set(cle, s);
     }
-    cache.set(nom, { entete, parTitre, produits: p.produits });
+    cache.set(nom, { texte: p.texte, lue: { entete, parTitre, produits: p.produits } });
   }
-  return cache.get(nom)!;
+  return cache.get(nom)!.lue;
 }
 
 /** Le point le plus important avant d'entrer : ce qui est à régler, sinon le premier point à aborder. */
@@ -44,6 +46,6 @@ export function pointCle(nom: string): { titre: string; texte: string; grave: bo
 export function derniereVisite(nom: string): { quand: string; texte: string } | null {
   const s = preparation(nom)?.parTitre.get("Dernière visite");
   if (!s) return null;
-  const titre = D.preparations[nom].texte.match(/\*\*Dernière visite, le ([\d/]+)/);
+  const titre = prepa(nom)!.texte.match(/\*\*Dernière visite, le ([\d/]+)/);
   return { quand: titre?.[1] ?? "", texte: s.enTete };
 }

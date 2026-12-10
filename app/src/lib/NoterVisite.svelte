@@ -1,7 +1,7 @@
 <script lang="ts">
   // Noter une visite en une minute : le compte rendu, puis la suite promise avec une date proposée.
   import Icone from "./Icone.svelte";
-  import { AUJOURDHUI } from "./donnees";
+  import { AUJOURDHUI, DANS_LA_FENETRE, noterVisite } from "./donnees.svelte";
   import { ui, annoncer } from "./etat.svelte";
   import { ajouterJours, jourBref } from "./format";
 
@@ -29,9 +29,22 @@
     }
   });
 
-  function enregistrer() {
-    annoncer(`Visite chez ${ui.noter!.client} notée (prototype : rien n'est enregistré)`);
-    ui.noter = null;
+  let envoi = $state(false);
+  let erreur = $state<string | null>(null);
+
+  async function enregistrer() {
+    const nom = ui.noter!.client;
+    envoi = true;
+    erreur = null;
+    try {
+      await noterVisite({ client: nom, genre, compte_rendu: compteRendu.trim(), action: action.trim() || null, echeance });
+      annoncer(DANS_LA_FENETRE ? `Visite chez ${nom} notée` : `Visite chez ${nom} notée (navigateur : rien n'est enregistré)`);
+      ui.noter = null;
+    } catch (e) {
+      erreur = `La visite n'a pas été enregistrée : ${e}`;
+    } finally {
+      envoi = false;
+    }
   }
 </script>
 
@@ -75,10 +88,11 @@
       </div>
     </div>
 
+    {#if erreur}<p class="carte rouge" role="alert">{erreur}</p>{/if}
     <footer class="ligne">
       <span class="espace"></span>
       <button class="bouton" onclick={() => (ui.noter = null)}>Annuler</button>
-      <button class="bouton principal" onclick={enregistrer} disabled={!compteRendu.trim()}><Icone nom="coche" /> Enregistrer</button>
+      <button class="bouton principal" onclick={enregistrer} disabled={!compteRendu.trim() || envoi}><Icone nom="coche" /> Enregistrer</button>
     </footer>
   </div>
 {/if}

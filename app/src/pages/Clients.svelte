@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
   import Carte from "../lib/Carte.svelte";
-  import { D, AUJOURDHUI, clientsVisibles, SEGMENTS, ETAPES, couleurSegment, couleurRisque, dansPerimetre } from "../lib/donnees";
+  import { D, AUJOURDHUI, clientsVisibles, SEGMENTS, ETAPES, couleurSegment, couleurRisque, dansPerimetre } from "../lib/donnees.svelte";
   import { nav, aller, ouvrirClient } from "../lib/etat.svelte";
   import { euros, pourcent, variation, relatif, jourCourt } from "../lib/format";
 
