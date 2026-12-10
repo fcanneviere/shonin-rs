@@ -7,7 +7,7 @@ use base::{Base, Filtre, Tableau, ToSql, euros, il_y_a_un_an, jour, nb, pourcent
 use chrono::{Duration, NaiveDate};
 use serde_json::Value;
 
-use crate::analyses::{aucune_vente, date_de, douze_mois, periode, sans_markdown, texte_de};
+use crate::analyses::{aucune_vente, liste_clients, date_de, douze_mois, periode, sans_markdown, texte_de};
 use crate::{Options, R, Resultat};
 
 /// Jours depuis la dernière commande : récent, moyen, ancien au-delà.
@@ -191,6 +191,8 @@ pub struct Rythme {
     pub recent: f64,
     pub ancien: f64,
     pub achats_anciens: i64,
+    /// Quantité médiane par commande.
+    pub quantite: Option<f64>,
 }
 
 /// Compte les commandes passées, facturées ou non. Les dates de `f` ne jouent pas.
@@ -214,7 +216,8 @@ pub fn rythmes(base: &Base, f: &Filtre, par_produit: bool) -> R<Vec<Rythme>> {
                sum(m) FILTER (j > derniere - INTERVAL 1 YEAR) AS annuel,
                coalesce(sum(m) FILTER (j > ?::DATE), 0) AS recent,
                coalesce(sum(m) FILTER (j > ?::DATE AND j <= ?::DATE), 0) AS ancien,
-               count(*) FILTER (j > ?::DATE AND j <= ?::DATE) AS achats_anciens
+               count(*) FILTER (j > ?::DATE AND j <= ?::DATE) AS achats_anciens,
+               median(q) FILTER (j > derniere - INTERVAL 1 YEAR)::DOUBLE AS quantite
         FROM suite GROUP BY {cles} ORDER BY {cles}"#), &v)?;
     let d = if par_produit { 1 } else { 0 };
     Ok(t.lignes.iter().map(|l| Rythme {
@@ -229,6 +232,7 @@ pub fn rythmes(base: &Base, f: &Filtre, par_produit: bool) -> R<Vec<Rythme>> {
         recent: l[7 + d].as_f64().unwrap_or(0.0),
         ancien: l[8 + d].as_f64().unwrap_or(0.0),
         achats_anciens: l[9 + d].as_i64().unwrap_or(0),
+        quantite: l[10 + d].as_f64(),
     }).collect())
 }
 
@@ -483,4 +487,159 @@ pub fn remises_a_revoir(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
         t.retirer("Marge restante %");
     }
     Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &[]))
+}
+
+// --- Clients à cibler ---------------------------------------------------------------------
+
+/// Clients aux habitudes les plus proches, pour estimer ce qu'un client pourrait acheter.
+pub const VOISINS: usize = 10;
+/// Jours sans l'article, au moins, pour parler de reconquête.
+pub const ARRET_PRODUIT: f64 = 90.0;
+
+/// Repères d'un client actif sur 12 mois.
+struct Repere {
+    actuel: f64,
+    repere: f64,
+    voisins: usize,
+    acheteurs: usize,
+}
+
+/// Par client actif sur 12 mois : ses achats des articles visés, et ceux que ses voisins laissent attendre.
+///
+/// Voisins : les clients dont les autres achats se ressemblent le plus (produits communs / produits achetés par l'un ou l'autre).
+/// Repère : la part que ces articles prennent dans les achats des voisins, appliquée aux achats du client.
+fn reperes(base: &Base, f: &Filtre) -> R<Vec<(String, Repere)>> {
+    let an = douze_mois(base)?;
+    let mut g = Filtre::periode(an.debut, an.fin);
+    g.famille = f.famille.clone();
+    g.produit = f.produit.clone();
+    let (ou, mut v) = g.sql(false);
+    v.push(Box::new(an.debut));
+    v.push(Box::new(an.fin));
+    let t = base.requete(&format!("SELECT client, produit, sum(montant)::DOUBLE AS ca, bool_or({ou}) AS vise FROM commandes
+                                   WHERE date_vente BETWEEN ? AND ? AND montant > 0 GROUP BY 1, 2"), &v)?;
+    // Par client, dans l'ordre des noms : CA total, CA des articles visés, autres produits achetés.
+    let mut clients: BTreeMap<String, (Vec<f64>, Vec<f64>, std::collections::BTreeSet<String>)> = BTreeMap::new();
+    for l in &t.lignes {
+        let c = clients.entry(texte_de(&l[0])).or_default();
+        let ca = l[2].as_f64().unwrap_or(0.0);
+        c.0.push(ca);
+        if l[3].as_bool().unwrap_or(false) {
+            c.1.push(ca);
+        } else {
+            c.2.insert(texte_de(&l[1]));
+        }
+    }
+    let liste: Vec<(String, f64, f64, std::collections::BTreeSet<String>)> = clients.into_iter()
+        .map(|(c, (tout, vise, autres))| (c, somme_exacte(tout.into_iter()), somme_exacte(vise.into_iter()), autres)).collect();
+    let part: Vec<f64> = liste.iter().map(|(_, total, actuel, _)| actuel / total).collect();
+    let n = liste.len();
+    let mut sortie = Vec::with_capacity(n);
+    for i in 0..n {
+        let proximite: Vec<f64> = (0..n).map(|j| {
+            if i == j {
+                return 0.0;
+            }
+            let communs = liste[i].3.intersection(&liste[j].3).count() as f64;
+            let union = (liste[i].3.len() + liste[j].3.len()) as f64 - communs;
+            if union > 0.0 { communs / union } else { 0.0 }
+        }).collect();
+        let mut ordre: Vec<usize> = (0..n).collect();
+        ordre.sort_by(|a, b| proximite[*b].total_cmp(&proximite[*a]));
+        let proches: Vec<usize> = ordre.into_iter().take(VOISINS).filter(|j| proximite[*j] > 0.0).collect();
+        let poids: f64 = proches.iter().map(|j| proximite[*j]).sum();
+        let repere = if proches.is_empty() { 0.0 } else {
+            proches.iter().map(|j| proximite[*j] * part[*j]).sum::<f64>() / poids * liste[i].1
+        };
+        sortie.push((liste[i].0.clone(), Repere {
+            actuel: liste[i].2, repere, voisins: proches.len(), acheteurs: proches.iter().filter(|j| part[**j] > 0.0).count(),
+        }));
+    }
+    Ok(sortie)
+}
+
+/// À qui proposer un article ou une gamme : les clients chez qui il y a le plus de CA à gagner.
+pub fn cibler_clients(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    if f.produit.is_empty() && f.famille.is_empty() {
+        return Ok(Resultat::texte("Clients à cibler", "Sur quel produit ou quelle famille ? Citez-le, par exemple « À qui proposer l'huile d'olive ? »."));
+    }
+    let vises = if f.produit.is_empty() { &f.famille } else { &f.produit };
+    let articles = format!("{}{}", vises.iter().take(3).cloned().collect::<Vec<_>>().join(", "), if vises.len() > 3 { "…" } else { "" });
+    let titre = format!("Clients à cibler — {articles}");
+    let demande = o.limite.filter(|n| *n > 0);
+    let limite = demande.unwrap_or(20);
+    let df = reperes(base, f)?;
+    let mut g = Filtre::periode(f.debut, f.fin);
+    g.famille = f.famille.clone();
+    g.produit = f.produit.clone();
+    let passe: BTreeMap<String, Rythme> = rythmes(base, &g, false)?.into_iter().map(|r| (r.client.clone(), r)).collect();
+    if passe.is_empty() {
+        return Ok(Resultat::texte(titre, "Aucun client n'a encore acheté ces produits : rien ne permet d'estimer qui ils intéresseraient."));
+    }
+    // Applique les filtres de client et de ville.
+    let fiches = liste_clients(base, f, false)?;
+    let colonne = |nom: &str| fiches.col(nom);
+    let (cc, ct, cv, cn) = (colonne("Client"), colonne("Contact"), colonne("Téléphone"), colonne("Ville"));
+    let fiche: BTreeMap<String, &Vec<Value>> = fiches.lignes.iter().map(|l| (texte_de(&l[cc]), l)).collect();
+    let risques: BTreeMap<String, &str> = signaux(base, &Filtre::periode(f.debut, f.fin))?.into_iter().map(|s| (s.r.client, s.niveau)).collect();
+
+    struct Ligne { client: String, profil: &'static str, gain: f64, pourquoi: String, silencieux: bool }
+    let mut lignes = Vec::new();
+    for (client, l) in &df {
+        if !fiche.contains_key(client) {
+            continue;
+        }
+        let voisins = format!("{} de ses {} clients voisins en achètent", l.acheteurs, l.voisins);
+        let (profil, gain, pourquoi) = match passe.get(client) {
+            None => ("Nouveau", l.repere, format!("N'en a jamais pris ; {voisins}")),
+            Some(p) => {
+                let seuil = p.rythme.map_or(ARRET_PRODUIT, |r| ARRET_PRODUIT.max(RUPTURE_FORTE * r));
+                if p.silence as f64 >= seuil {
+                    ("À reconquérir", l.repere.max(p.annuel), format!("En prenait pour {} par an, plus rien depuis {} jours", euros(p.annuel), p.silence))
+                } else {
+                    ("À développer", l.repere - l.actuel,
+                     format!("En prend pour {} par an ; ses achats en laissent attendre {}", euros(l.actuel), euros(l.repere)))
+                }
+            }
+        };
+        if gain >= 1.0 {
+            let silencieux = risques.get(client) == Some(&NIVEAUX[0]);
+            let pourquoi = pourquoi + if silencieux { ". Attention : ne commande plus rien en ce moment" } else { "" };
+            lignes.push(Ligne { client: client.clone(), profil, gain, pourquoi, silencieux });
+        }
+    }
+    if lignes.is_empty() {
+        return Ok(Resultat::texte(titre, "Aucun client à cibler : ceux de ce périmètre en achètent déjà autant que les clients aux habitudes voisines."));
+    }
+    lignes.sort_by(|a, b| a.silencieux.cmp(&b.silencieux).then(b.gain.total_cmp(&a.gain)).then(a.client.cmp(&b.client)));
+    let trouves = lignes.len();
+    lignes.truncate(limite);
+    let muets = lignes.iter().filter(|l| l.silencieux).count() as i64;
+    let mut blocs = vec![format!("**{}** à qui proposer {}, pour **{}** par an à gagner au mieux.", nb(lignes.len() as i64, "client"),
+                                 sans_markdown(&articles), euros(somme_exacte(lignes.iter().map(|l| l.gain))))];
+    if demande.is_some_and(|d| trouves < d) {
+        blocs[0] += &format!(" Vous en demandez {limite} : les autres n'ont rien commandé depuis un an, ou en achètent déjà autant que leurs voisins.");
+    }
+    let explications = [("Nouveau", "n'en ont jamais acheté, mais des clients aux habitudes voisines en prennent"),
+                        ("À reconquérir", "en achetaient et ont arrêté"), ("À développer", "en achètent moins que les clients aux habitudes voisines")];
+    blocs.push(explications.iter().filter_map(|(profil, texte)| {
+        let n = lignes.iter().filter(|l| l.profil == *profil).count();
+        (n > 0).then(|| format!("- **{profil}** ({n}) : {texte}"))
+    }).collect::<Vec<_>>().join("\n"));
+    blocs.push(format!("**Les premiers à appeler**\n\n{}", lignes.iter().take(5).enumerate().map(|(n, l)|
+        format!("{}. **{}** ({}) : {}", n + 1, sans_markdown(&l.client), euros(l.gain), sans_markdown(&l.pourquoi))).collect::<Vec<_>>().join("\n")));
+    if muets > 0 {
+        blocs.push(format!("{} en fin de liste ne {} plus rien en ce moment : l'offre peut servir à reprendre contact, mais le gain est moins sûr.",
+                           nb(muets, "client"), if muets > 1 { "commandent" } else { "commande" }));
+    }
+    blocs.push(format!("Les clients qui en prennent déjà autant que leurs voisins sont écartés : une promotion y baisserait le prix de ventes déjà \
+        acquises. Le CA à gagner est un repère tiré des {VOISINS} clients les plus proches et des achats passés, au prix actuel. \
+        Il ne prévoit pas l'effet de la promotion."));
+    let mut t = Tableau::new(&["Client", "Profil", "CA annuel à gagner", "Pourquoi", "Contact", "Téléphone", "Ville"]);
+    t.lignes = lignes.iter().map(|l| {
+        let x = fiche[&l.client];
+        vec![Value::String(l.client.clone()), Value::String(l.profil.into()), nombre(l.gain), Value::String(l.pourquoi.clone()),
+             x[ct].clone(), x[cv].clone(), x[cn].clone()]
+    }).collect();
+    Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &["barres", "Client", "CA annuel à gagner"]))
 }
