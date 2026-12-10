@@ -32,6 +32,11 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "ventes_sous_plancher" => ventes_sous_plancher(base, f, o),
         "quantites" => quantites(base, f, o),
         "nombre" => nombre_de(base, f, o),
+        "comparer" => comparer(base, f, o),
+        "clients_en_baisse" => mouvements(base, f, true, o),
+        "clients_en_hausse" => mouvements(base, f, false, o),
+        "clients_inactifs" => clients_inactifs(base, f, o),
+        "produits_a_proposer" => produits_a_proposer(base, f, o),
         _ => Err(Erreur::NonPorte(nom.into())),
     }
 }
@@ -667,4 +672,213 @@ pub fn a_periode_egale(base: &Base, periodes: &[(NaiveDate, NaiveDate)]) -> R<(V
         }
     }
     Ok((vec![(d1, e1), (d2, e2)], None))
+}
+
+/// Le même filtre, avec d'autres noms sur un axe.
+pub fn avec_axe(f: &Filtre, axe: &str, noms: Vec<String>) -> Filtre {
+    let mut g = f.clone();
+    match axe {
+        "client" => g.client = noms,
+        "ville" => g.ville = noms,
+        "famille" => g.famille = noms,
+        "produit" => g.produit = noms,
+        "groupement" => g.groupement = noms,
+        "commercial" => g.commercial = noms,
+        _ => {}
+    }
+    g
+}
+
+fn noms_axe<'a>(f: &'a Filtre, axe: &str) -> &'a Vec<String> {
+    f.axes().into_iter().find(|(a, _)| *a == axe).map(|(_, n)| n).unwrap()
+}
+
+fn periode_courte(debut: NaiveDate, fin: NaiveDate) -> String {
+    if debut == fin {
+        jour(debut)
+    } else if debut.year() == fin.year() {
+        format!("{}–{}", debut.format("%d/%m"), jour(fin))
+    } else {
+        format!("{}–{}", debut.format("%d/%m/%y"), fin.format("%d/%m/%y"))
+    }
+}
+
+/// Compare deux périodes, ou plusieurs clients, villes, familles ou produits cités.
+fn comparer(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    let ca = |g: &Filtre| -> R<f64> { Ok(base.indicateurs(g)?.ca) };
+    let (mut intro, mut notes) = (String::new(), Vec::new());
+    let (nom, lignes): (&str, Vec<(String, f64)>) = if !o.periodes.is_empty() {
+        let mut periodes = o.periodes.clone();
+        periodes.sort();
+        let mut lignes = Vec::new();
+        for (d, e) in &periodes {
+            lignes.push((periode_courte(*d, *e), ca(&Filtre { debut: *d, fin: *e, ..f.clone() })?));
+        }
+        if let Some((d, e)) = o.entiere {
+            intro = "À période égale :".into();
+            notes.push(format!("Pour mémoire, la période entière {} fait {}.", du_au(d, e), euros(ca(&Filtre { debut: d, fin: e, ..f.clone() })?)));
+        }
+        let durees: Vec<i64> = periodes.iter().map(|(d, e)| (*e - *d).num_days()).collect();
+        if durees.iter().max().unwrap() - durees.iter().min().unwrap() > 3 {
+            notes.push("**Attention :** les deux périodes n'ont pas la même durée.".into());
+        }
+        ("Période", lignes)
+    } else {
+        let Some((dimension, nom)) = AXES.iter().find(|(a, _)| noms_axe(f, a).len() > 1).copied() else {
+            return Ok(Resultat::texte("Comparaison", "Citez les éléments à comparer, par exemple « Compare mars et avril »."));
+        };
+        intro = format!("Ventes {} :", periode(f));
+        let mut lignes = Vec::new();
+        for x in noms_axe(f, dimension) {
+            lignes.push((x.clone(), ca(&avec_axe(f, dimension, vec![x.clone()]))?));
+        }
+        (nom, lignes)
+    };
+    let mut blocs: Vec<String> = if intro.is_empty() { vec![] } else { vec![intro] };
+    blocs.push(lignes.iter().map(|(n, m)| format!("- {n} : **{}**", euros(*m))).collect::<Vec<_>>().join("\n"));
+    if let [(_, premier), (_, second)] = lignes.as_slice() {
+        let e = variation(*second, *premier).map(|e| format!(" ({})", pourcent(e))).unwrap_or_default();
+        blocs.push(format!("Écart du second sur le premier : **{}**{e}.", euros(second - premier)));
+    }
+    blocs.extend(notes);
+    let mut t = Tableau::new(&[nom, "CA"]);
+    t.lignes = lignes.into_iter().map(|(n, m)| vec![Value::String(n), nombre(m)]).collect();
+    Ok(Resultat::avec(format!("Comparaison{}", f.perimetre()), blocs.join("\n\n"), t, &["barres", nom, "CA"]))
+}
+
+fn douze_mois(base: &Base) -> R<Filtre> {
+    let fin = base.bornes()?.1;
+    Ok(Filtre::periode(crate::il_y_a_un_an(fin) + Duration::days(1), fin))
+}
+
+fn mouvements(base: &Base, f: &Filtre, baisse: bool, o: &Options) -> R<Resultat> {
+    let dimension = o.dimension.clone().filter(|d| !d.is_empty()).unwrap_or_else(|| "client".into());
+    let (_, nom) = axe(&dimension)?;
+    let sens = if baisse { "baisse" } else { "hausse" };
+    let titre = format!("{} en {sens}{}", pluriel(nom), f.perimetre());
+    let mut note = "";
+    let mut f = f.clone();
+    let mut avant = base.periode_precedente(&f)?;
+    if avant.is_none() && o.explicite {
+        return Ok(Resultat::texte(titre, format!("Comparaison impossible {} : la période dépasse un an, \
+            ou la base ne couvre pas la même période un an plus tôt.", periode(&f))));
+    }
+    if avant.is_none() {
+        // Période du filtre sans équivalent un an plus tôt : on prend les 12 derniers mois.
+        let an = douze_mois(base)?;
+        f = Filtre { debut: an.debut, fin: an.fin, ..f };
+        avant = base.periode_precedente(&f)?;
+        note = " La période du filtre n'a pas d'équivalent un an plus tôt : calcul sur les 12 derniers mois.";
+    }
+    let Some(avant) = avant else {
+        return Ok(Resultat::texte(titre, "Il faut deux ans de ventes dans la base pour comparer avec l'an dernier."));
+    };
+    let ((ou1, mut v1), (ou2, v2)) = (f.sql(true), avant.sql(true));
+    v1.extend(v2);
+    let mut t = base.requete(
+        &format!(r#"WITH a AS (SELECT {dimension} AS x, sum(montant)::DOUBLE ca FROM ventes WHERE {ou1} GROUP BY 1),
+                         b AS (SELECT {dimension} AS x, sum(montant)::DOUBLE ca FROM ventes WHERE {ou2} GROUP BY 1)
+                    SELECT x AS "{nom}", coalesce(a.ca, 0) AS "CA", coalesce(b.ca, 0) AS "CA N-1",
+                           coalesce(a.ca, 0) - coalesce(b.ca, 0) AS "Écart",
+                           CASE WHEN b.ca > 0 THEN (coalesce(a.ca, 0) - b.ca) / b.ca * 100 END AS "Évolution %"
+                    FROM a FULL JOIN b USING (x)
+                    WHERE coalesce(a.ca, 0) - coalesce(b.ca, 0) {} 0
+                    ORDER BY "Écart" {}, 1"#, if baisse { "<" } else { ">" }, if baisse { "ASC" } else { "DESC" }),
+        &v1,
+    )?;
+    if t.est_vide() {
+        return Ok(Resultat::texte(titre, format!("Rien en {sens} {}.{note}", periode(&f))));
+    }
+    let texte = format!(
+        "**{}** en {sens} {} par rapport à un an plus tôt ({}), pour un écart total de {}. Le plus fort : **{}** ({}).{note}",
+        nb(t.len() as i64, &nom.to_lowercase()), periode(&f), periode(&avant), euros(t.somme("Écart")),
+        texte_de(t.premiere(nom)), euros(reel(t.premiere("Écart")).unwrap_or(0.0)));
+    t.garder(o.limite.or(Some(10)).filter(|n| *n > 0));
+    Ok(Resultat::avec(titre, texte, t, &["barres", nom, "Écart"]))
+}
+
+/// Clients (ou produits…) sans commande depuis `jours`, ou sans commande sur la période quand la question en cite une.
+fn clients_inactifs(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    let dimension = o.dimension.clone().filter(|d| !d.is_empty()).unwrap_or_else(|| "client".into());
+    let (_, nom) = axe(&dimension)?;
+    let jours = o.jours.filter(|j| *j != 0).unwrap_or(60);
+    let fin = base.bornes()?.1;
+    let (ou, v) = f.sql(false);
+    let quand = if o.explicite { periode(f) } else { format!("depuis {jours} jours") };
+    let titre = format!("{} sans commande {quand}{}", pluriel(nom), f.perimetre());
+    let mut valeurs: Vec<Box<dyn ToSql>> = vec![Box::new(fin), Box::new(f.debut), Box::new(f.fin)];
+    valeurs.extend(v);
+    let garder = if o.explicite {
+        valeurs.push(Box::new(f.debut));
+        "en_periode = 0 AND premiere < ?"
+    } else {
+        valeurs.push(Box::new(jours));
+        r#""Jours" >= ?"#
+    };
+    // Les avoirs (montants négatifs) ne comptent pas comme une commande. Une commande pas encore facturée compte.
+    let mut t = base.requete(
+        &format!(r#"SELECT * EXCLUDE (premiere, en_periode) FROM (
+                        SELECT x AS "{nom}", max(date_vente) AS "Dernière commande",
+                               date_diff('day', max(date_vente), ?::DATE) AS "Jours",
+                               sum(montant) FILTER (date_vente > derniere - INTERVAL 1 YEAR)::DOUBLE AS "CA 12 mois avant arrêt",
+                               min(date_vente) AS premiere, count(*) FILTER (date_vente BETWEEN ? AND ?) AS en_periode
+                        FROM (SELECT {dimension} AS x, date_vente, montant, max(date_vente) OVER (PARTITION BY {dimension}) AS derniere
+                              FROM commandes WHERE {ou} AND montant > 0)
+                        GROUP BY x)
+                    WHERE {garder} ORDER BY 4 DESC, 1"#),
+        &valeurs,
+    )?;
+    if t.est_vide() {
+        return Ok(Resultat::texte(titre, format!("Aucun {} sans commande {quand}. Base arrêtée au {}.", nom.to_lowercase(), jour(fin))));
+    }
+    let derniere = t.premiere("Dernière commande").as_str().and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok());
+    let texte = format!(
+        "**{}** sans commande {quand}{}Le plus important : **{}**, dernière commande le {}, {} sur ses 12 derniers mois d'activité.",
+        nb(t.len() as i64, &nom.to_lowercase()),
+        if o.explicite { ", mais avec des commandes avant. ".to_string() } else { format!(" ou plus, au {}. ", jour(fin)) },
+        texte_de(t.premiere(nom)), derniere.map(jour).unwrap_or_default(), euros(reel(t.premiere("CA 12 mois avant arrêt")).unwrap_or(0.0)));
+    t.garder(o.limite.filter(|n| *n > 0));
+    Ok(Resultat::avec(titre, texte, t, &["barres", nom, "CA 12 mois avant arrêt"]))
+}
+
+/// Produits achetés par les clients aux habitudes proches, mais pas par ce client, sur 12 mois.
+fn produits_a_proposer(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    if f.client.len() != 1 {
+        return Ok(Resultat::texte("Produits à proposer", "Pour quel client ? Citez son nom dans la question, \
+            par exemple « Que proposer à … ? »."));
+    }
+    let client = f.client[0].clone();
+    let an = douze_mois(base)?;
+    let (ou, v) = Filtre { debut: an.debut, fin: an.fin, client: vec![], ..f.clone() }.sql(true);
+    let mut valeurs: Vec<Box<dyn ToSql>> = vec![Box::new(an.debut), Box::new(an.fin), Box::new(client.clone()), Box::new(client.clone())];
+    valeurs.extend(v);
+    let mut t = base.requete(
+        &format!(r#"WITH achats AS (SELECT client, produit, any_value(famille) famille, sum(montant)::DOUBLE ca
+                                    FROM commandes WHERE date_vente BETWEEN ? AND ? GROUP BY 1, 2 HAVING sum(montant) > 0),
+                         siens AS (SELECT produit FROM achats WHERE client = ?),
+                         proches AS (
+                            SELECT client, count(s.produit) / (count(*) + (SELECT count(*) FROM siens) - count(s.produit)) AS proximite
+                            FROM achats LEFT JOIN siens s USING (produit) WHERE client <> ?
+                            GROUP BY 1 HAVING count(s.produit) > 0),
+                         visibles AS (SELECT DISTINCT produit FROM commandes WHERE {ou})
+                    SELECT a.produit AS "Produit", any_value(a.famille) AS "Famille",
+                           count(*) AS "Clients semblables acheteurs",
+                           sum(p.proximite) / (SELECT sum(proximite) FROM proches) * 100 AS "Pertinence %",
+                           median(a.ca) AS "CA annuel habituel"
+                    FROM achats a JOIN proches p USING (client) JOIN visibles USING (produit)
+                    WHERE a.produit NOT IN (SELECT produit FROM siens)
+                    GROUP BY 1 ORDER BY 4 DESC, 1"#),
+        &valeurs,
+    )?;
+    let titre = format!("Produits à proposer — {client}");
+    if t.est_vide() {
+        return Ok(Resultat::texte(titre, "Aucune piste : pas d'achat de ce client sur 12 mois, ou il achète déjà tout ce que \
+            prennent les clients semblables."));
+    }
+    let texte = format!(
+        "{client} n'achète pas **{}**, pourtant pris par {} aux habitudes semblables, pour {} par an chez un client type. Calcul sur 12 mois au {}.",
+        texte_de(t.premiere("Produit")), nb(t.premiere("Clients semblables acheteurs").as_i64().unwrap_or(0), "client"),
+        euros(reel(t.premiere("CA annuel habituel")).unwrap_or(0.0)), jour(an.fin));
+    t.garder(o.limite.or(Some(10)).filter(|n| *n > 0));
+    Ok(Resultat::avec(titre, texte, t, &["barres", "Produit", "Pertinence %"]))
 }
