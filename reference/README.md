@@ -7,7 +7,6 @@ La version Rust doit redonner ces résultats. Ils viennent de la maquette Python
 | `base/` | Base de démonstration figée au 08/12/2026 : `schema.sql`, `load.sql` et une table par fichier Parquet |
 | `attendus/outils.jsonl.gz` | 1 980 cas : les 38 analyses, sur 8 contextes (tout, un client, deux clients, un produit, une famille, une ville, un groupement, un commercial), 2 périodes et les options que chacune accepte |
 | `attendus/questions.jsonl.gz` | 388 questions de l'évaluation, passées par les règles seules : chemin suivi, analyse lancée, filtre, options, ligne « Calcul » et résultat. Celles qui demandent le modèle sont notées « modèle requis » |
-
 | `attendus/questions_modele.jsonl.gz` | Les 176 questions qui passent par le modèle, avec la fiche qu'il a rendue et la réponse de la maquette à cette fiche : contrôle de la fiche, analyse proposée, ligne « Calcul ». Refaire : `python reference/exporter_modele.py C:/dev/Shonin` (10 s) |
 | `modele/fiches.jsonl.gz` | 176 questions qui passent par le modèle : texte exact envoyé (consigne et mise en forme), empreinte de ses jetons, fiche rendue par le vrai modèle (llama-server de la maquette, température 0) et durée. La première ligne donne la consigne et le format imposé |
 

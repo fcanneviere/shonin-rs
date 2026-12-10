@@ -8,6 +8,7 @@
 
 pub mod comprehension;
 pub mod texte;
+pub mod traduction;
 pub mod reponse;
 
 pub use reponse::{Contexte, Erreur, Reponse, repondre};

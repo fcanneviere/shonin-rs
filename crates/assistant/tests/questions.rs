@@ -192,3 +192,20 @@ fn fiches_du_modele_comme_la_maquette() {
     }
     assert!(echecs.is_empty(), "{} questions diffèrent de la maquette", echecs.len());
 }
+
+/// La consigne et le format envoyés au modèle sont ceux de son évaluation, au caractère près.
+#[test]
+fn consigne_comme_la_maquette() {
+    let brut = std::fs::File::open(reference().join("modele/fiches.jsonl.gz")).unwrap();
+    let entete: Value = BufReader::new(flate2::read::GzDecoder::new(brut)).lines()
+        .map(|l| serde_json::from_str::<Value>(&l.unwrap()).unwrap()).find(|l| l["entete"] == true).unwrap();
+    let consigne = entete["consigne"].as_str().unwrap();
+    let rust = assistant::traduction::CONSIGNE.as_str();
+    if rust != consigne {
+        let i = rust.chars().zip(consigne.chars()).take_while(|(a, b)| a == b).count();
+        panic!("consigne différente au caractère {i} :\n  rust     : {:?}\n  maquette : {:?}",
+               rust.chars().skip(i).take(80).collect::<String>(), consigne.chars().skip(i).take(80).collect::<String>());
+    }
+    assert_eq!(serde_json::to_string(&*assistant::traduction::FORMAT).unwrap(), serde_json::to_string(&entete["format"]).unwrap());
+    assert!(entete["debut_commun"].as_str().is_none_or(|d| d.trim_end() == assistant::traduction::debut_prompt()), "début commun du prompt");
+}
