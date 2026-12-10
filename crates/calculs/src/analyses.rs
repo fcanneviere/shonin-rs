@@ -34,6 +34,9 @@ pub fn calculer(base: &Base, nom: &str, f: &Filtre, o: &Options) -> R<Resultat> 
         "nombre" => nombre_de(base, f, o),
         "comparer" => comparer(base, f, o),
         "analyse_ventes" => analyse_ventes(base, f, o),
+        "fiche_client" => fiche_client(base, f),
+        "potentiel_clients" => potentiel_clients(base, f, o),
+        "cohortes" => cohortes(base, f),
         "clients_en_baisse" => mouvements(base, f, true, o),
         "clients_en_hausse" => mouvements(base, f, false, o),
         "clients_inactifs" => clients_inactifs(base, f, o),
@@ -1129,4 +1132,297 @@ fn analyse_ventes(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
     }
     trier(&mut t, &[("Écart", ecart < 0.0), (nom, true)]);
     Ok(Resultat::avec(titre, blocs.join("\n\n"), t, &["barres", nom, "Écart"]))
+}
+
+// --- Fiches clients ---------------------------------------------------------------------
+
+pub const INDEPENDANTS: &str = "Indépendants";
+pub const NON_ATTRIBUE: &str = "Non attribué";
+
+/// Vrai pour une valeur renseignée : ni vide, ni texte vide, ni zéro.
+fn renseigne(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::String(s) => !s.is_empty(),
+        Value::Number(n) => n.as_f64() != Some(0.0),
+        Value::Bool(b) => *b,
+        _ => true,
+    }
+}
+
+pub fn statut(derniere: Option<NaiveDate>, fin: NaiveDate) -> &'static str {
+    match derniere.map(|d| (fin - d).num_days()) {
+        None => "Prospect",
+        Some(j) if j < 60 => "Actif",
+        Some(j) if j < 180 => "À relancer",
+        _ => "Inactif",
+    }
+}
+
+fn date_de(v: &Value) -> Option<NaiveDate> {
+    v.as_str().and_then(|d| NaiveDate::parse_from_str(&d[..d.len().min(10)], "%Y-%m-%d").ok())
+}
+
+/// Tous les clients et prospects, sur 12 mois. Le potentiel vaut pour tout le client :
+/// seuls les filtres de client, de ville et de groupement s'appliquent. `position` : garder latitude et longitude.
+pub fn liste_clients(base: &Base, f: &Filtre, position: bool) -> R<Tableau> {
+    let an = douze_mois(base)?;
+    let avant = base.periode_precedente(&an)?;
+    let (ou, v) = Filtre { famille: vec![], produit: vec![], ..f.clone() }.sql(false);
+    let mut valeurs: Vec<Box<dyn ToSql>> = vec![Box::new(an.debut), Box::new(an.fin), Box::new(avant.as_ref().map(|a| a.debut)),
+                                               Box::new(avant.as_ref().map(|a| a.fin))];
+    let (_, v2) = Filtre { famille: vec![], produit: vec![], ..f.clone() }.sql(false);
+    valeurs.extend(v);
+    valeurs.extend(v2);
+    valeurs.push(Box::new(INDEPENDANTS));
+    valeurs.push(Box::new(NON_ATTRIBUE));
+    let mut t = base.requete(&format!(r#"
+        WITH activite AS (
+            SELECT client, arg_max(ville, date_vente) AS ville,
+                   coalesce(sum(montant) FILTER (date_facture BETWEEN ? AND ?), 0)::DOUBLE AS ca,
+                   coalesce(sum(montant) FILTER (date_facture BETWEEN ? AND ?), 0)::DOUBLE AS ancien,
+                   coalesce(sum(montant) FILTER (date_facture IS NULL), 0)::DOUBLE AS attente,
+                   max(date_vente) FILTER (montant > 0) AS derniere
+            FROM commandes GROUP BY 1),
+        retenus AS (
+            SELECT client AS nom FROM commandes WHERE {ou}
+            UNION SELECT client FROM (SELECT nom AS client, ville, coalesce(nullif(groupement, ''), '{INDEPENDANTS}') AS groupement,
+                                             coalesce(nullif(commercial, ''), '{NON_ATTRIBUE}') AS commercial FROM clients) WHERE {ou})
+        SELECT r.nom AS "Client", c.type AS "Type", coalesce(nullif(c.groupement, ''), ?) AS "Groupement",
+               coalesce(nullif(c.commercial, ''), ?) AS "Commercial",
+               coalesce(c.ville, a.ville) AS "Ville", c.contact AS "Contact",
+               c.telephone AS "Téléphone", coalesce(a.ca, 0) AS "CA 12 mois", coalesce(a.ancien, 0) AS "CA 12 mois précédents",
+               c.potentiel AS "Potentiel", coalesce(a.ca, 0) / nullif(c.potentiel, 0) * 100 AS "Potentiel atteint %",
+               coalesce(a.attente, 0) AS "Carnet de commandes", a.derniere AS "Dernière commande",
+               c.latitude AS "Latitude", c.longitude AS "Longitude"
+        FROM retenus r LEFT JOIN activite a ON a.client = r.nom LEFT JOIN clients c ON c.nom = r.nom
+        ORDER BY "CA 12 mois" DESC, 1"#), &valeurs)?;
+    if avant.is_none() {
+        t.retirer("CA 12 mois précédents");
+    }
+    let statuts = t.valeurs("Dernière commande").map(|d| Value::String(statut(date_de(d), an.fin).into())).collect();
+    t.inserer(1, "Statut", statuts);
+    if !position {
+        t.retirer("Latitude");
+        t.retirer("Longitude");
+    }
+    Ok(t)
+}
+
+/// Contenu de la fiche. La ville vient des commandes si la fiche ne la donne pas.
+fn infos_client(base: &Base, nom: &str) -> R<BTreeMap<String, Value>> {
+    let t = base.requete("SELECT * FROM clients WHERE nom = ?", &[Box::new(nom.to_string())])?;
+    let mut infos: BTreeMap<String, Value> = t.colonnes.iter().enumerate()
+        .map(|(i, c)| (c.clone(), t.lignes.first().map_or(Value::Null, |l| l[i].clone()))).collect();
+    if !renseigne(&infos["groupement"]) {
+        infos.insert("groupement".into(), Value::Null);
+    }
+    if !renseigne(&infos["ville"]) {
+        let trouvee = base.requete("SELECT arg_max(ville, date_vente) FROM commandes WHERE client = ?", &[Box::new(nom.to_string())])?;
+        let v = trouvee.lignes.first().map_or(Value::Null, |l| l[0].clone());
+        infos.insert("ville".into(), if v.as_str() == Some("Non renseigné") { Value::Null } else { v });
+    }
+    infos.insert("nom".into(), Value::String(nom.into()));
+    Ok(infos)
+}
+
+/// Coordonnées et potentiel d'un client, pour l'assistant.
+fn fiche_client(base: &Base, f: &Filtre) -> R<Resultat> {
+    if f.client.len() != 1 {
+        return Ok(Resultat::texte("Fiche client", "Pour quel client ? Citez son nom dans la question."));
+    }
+    let i = infos_client(base, &f.client[0])?;
+    let reunir = |champs: &[&str]| {
+        let l: Vec<String> = champs.iter().filter(|c| renseigne(&i[**c])).map(|c| sans_markdown(&texte_de(&i[*c]))).collect();
+        if l.is_empty() { "non renseigné".to_string() } else { l.join(", ") }
+    };
+    let ville = ["code_postal", "ville"].iter().filter(|c| renseigne(&i[**c])).map(|c| texte_de(&i[*c])).collect::<Vec<_>>().join(" ");
+    let adresse: Vec<String> = [if renseigne(&i["adresse"]) { texte_de(&i["adresse"]) } else { String::new() }, ville]
+        .into_iter().filter(|x| !x.is_empty()).map(|x| sans_markdown(&x)).collect();
+    let adresse = if adresse.is_empty() { "non renseignée".to_string() } else { adresse.join(", ") };
+    let potentiel = reel(&i["potentiel"]).filter(|p| *p != 0.0);
+    let mut texte = [
+        format!("- Type : {}", reunir(&["type"])),
+        format!("- Groupement : {}", if renseigne(&i["groupement"]) { sans_markdown(&texte_de(&i["groupement"])) } else { "aucun, indépendant".into() }),
+        format!("- Adresse : {adresse}"),
+        format!("- Contact : {}", reunir(&["contact", "fonction"])),
+        format!("- Téléphone : {}", reunir(&["telephone"])),
+        format!("- E-mail : {}", reunir(&["email"])),
+        format!("- Potentiel annuel : {}", potentiel.map_or("non renseigné".to_string(), euros)),
+    ].join("\n");
+    if let Some(p) = potentiel {
+        let mut an = douze_mois(base)?;
+        an.client = f.client.clone();
+        let ca = base.indicateurs(&an)?.ca;
+        texte += &format!(", atteint à {} ({} facturés sur 12 mois)", taux(ca / p * 100.0), euros(ca));
+    }
+    if renseigne(&i["commercial"]) {
+        texte += &format!("\n- Commercial : {}", sans_markdown(&texte_de(&i["commercial"])));
+    }
+    if let Some(plafond) = reel(&i["plafond"]).filter(|p| *p != 0.0) {
+        texte += &format!("\n- Encours autorisé : {}", euros(plafond));
+    }
+    let rivaux = base.requete("SELECT concurrent, gammes FROM concurrence WHERE client = ? ORDER BY client, rang",
+                              &[Box::new(f.client[0].clone())])?;
+    if !rivaux.est_vide() {
+        let l: Vec<String> = rivaux.lignes.iter().map(|r| {
+            sans_markdown(&texte_de(&r[0])) + &if renseigne(&r[1]) { format!(" ({})", sans_markdown(&texte_de(&r[1]))) } else { String::new() }
+        }).collect();
+        texte += &format!("\n- Concurrents : {}", l.join(" ; "));
+    }
+    Ok(Resultat::texte(format!("Fiche — {}", f.client[0]), texte))
+}
+
+/// Écart entre le potentiel annuel de la fiche et le CA des 12 derniers mois.
+fn potentiel_clients(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
+    let titre = format!("Potentiel des clients{}", f.perimetre());
+    let mut t = liste_clients(base, f, false)?;
+    let p = t.col("Potentiel");
+    t.lignes.retain(|l| reel(&l[p]).is_some_and(|x| x > 0.0));
+    if t.est_vide() {
+        return Ok(Resultat::texte(titre, "Aucun potentiel renseigné dans les fiches de ces clients."));
+    }
+    t.choisir(&["Client", "Statut", "Potentiel", "CA 12 mois", "Potentiel atteint %"]);
+    let reste = t.lignes.iter().map(|l| nombre((reel(&l[2]).unwrap_or(0.0) - reel(&l[3]).unwrap_or(0.0)).max(0.0))).collect();
+    t.inserer(2, "Reste à prendre", reste);
+    trier(&mut t, &[("Reste à prendre", false), ("Client", true)]);
+    let texte = format!(
+        "**{}** à prendre chez {} dont le potentiel est renseigné. Le plus gros écart : **{}**, {} facturés sur 12 mois pour un potentiel de {}.",
+        euros(t.somme("Reste à prendre")), nb(t.len() as i64, "client"), texte_de(t.premiere("Client")),
+        euros(reel(t.premiere("CA 12 mois")).unwrap_or(0.0)), euros(reel(t.premiere("Potentiel")).unwrap_or(0.0)));
+    t.garder(o.limite.or(Some(10)).filter(|n| *n > 0));
+    Ok(Resultat::avec(titre, texte, t, &["barres", "Client", "Reste à prendre"]))
+}
+
+// --- Fidélité de la clientèle ------------------------------------------------------------
+
+struct Retention {
+    avant: Filtre,
+    anciens: usize,
+    ca0: f64,
+    ca_anciens: f64,
+    taux: Option<f64>,
+    gardes: usize,
+    perdus: Vec<String>,
+    ca_perdu: f64,
+    nouveaux: Vec<String>,
+    ca_nouveaux: f64,
+}
+
+/// Clients facturés sur les 12 mois d'avant, et ce qu'ils sont devenus sur les 12 derniers mois.
+/// `None` si la base ne couvre pas les 24 mois. Les filtres de `f` s'appliquent, pas ses dates.
+fn retention(base: &Base, f: &Filtre) -> R<Option<Retention>> {
+    let an = douze_mois(base)?;
+    let Some(avant) = base.periode_precedente(&an)? else { return Ok(None) };
+    let (ou, v) = Filtre { debut: avant.debut, fin: an.fin, ..f.clone() }.sql(true);
+    let mut valeurs: Vec<Box<dyn ToSql>> = vec![Box::new(an.debut), Box::new(avant.fin)];
+    valeurs.extend(v);
+    let t = base.requete(&format!(
+        "SELECT client, coalesce(sum(montant) FILTER (date_vente >= ?), 0)::DOUBLE AS ca,
+                coalesce(sum(montant) FILTER (date_vente <= ?), 0)::DOUBLE AS ca0
+         FROM ventes WHERE {ou} GROUP BY 1"), &valeurs)?;
+    let d: Vec<(String, f64, f64)> = t.lignes.iter().map(|l| (texte_de(&l[0]), reel(&l[1]).unwrap_or(0.0), reel(&l[2]).unwrap_or(0.0))).collect();
+    let anciens: Vec<&(String, f64, f64)> = d.iter().filter(|x| x.2 > 0.0).collect();
+    let mut perdus: Vec<&(String, f64, f64)> = anciens.iter().copied().filter(|x| x.1 <= 0.0).collect();
+    let mut nouveaux: Vec<&(String, f64, f64)> = d.iter().filter(|x| x.1 > 0.0 && x.2 <= 0.0).collect();
+    perdus.sort_by(|a, b| b.2.total_cmp(&a.2));
+    nouveaux.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let ca0 = somme_exacte(anciens.iter().map(|x| x.2));
+    let ca_anciens = somme_exacte(anciens.iter().map(|x| x.1));
+    Ok(Some(Retention {
+        avant,
+        anciens: anciens.len(),
+        ca0,
+        ca_anciens,
+        taux: (ca0 > 0.0).then(|| ca_anciens / ca0 * 100.0),
+        gardes: anciens.iter().filter(|x| x.1 > 0.0).count(),
+        ca_perdu: somme_exacte(perdus.iter().map(|x| x.2)),
+        perdus: perdus.iter().map(|x| x.0.clone()).collect(),
+        ca_nouveaux: somme_exacte(nouveaux.iter().map(|x| x.1)),
+        nouveaux: nouveaux.iter().map(|x| x.0.clone()).collect(),
+    }))
+}
+
+/// Clients groupés par année de première commande, et leur CA facturé chaque année. Puis la rétention sur 12 mois.
+/// Les filtres s'appliquent (la première commande est alors la première dans ce périmètre), pas les dates.
+fn cohortes(base: &Base, f: &Filtre) -> R<Resultat> {
+    let titre = format!("Fidélité de la clientèle{}", f.perimetre());
+    let (premiere, fin) = base.bornes()?;
+    let (ou, _) = f.sql(false);
+    let v = || f.sql(false).1;
+    let debut = format!("SELECT client, year(min(date_vente)) AS cohorte FROM commandes WHERE {ou} AND montant > 0 GROUP BY 1");
+    let mut deux = v();
+    deux.extend(v());
+    let df = base.requete(&format!(
+        "WITH debut AS ({debut})
+         SELECT d.cohorte, year(date_vente) AS annee, sum(montant)::DOUBLE AS ca FROM ventes JOIN debut d USING (client)
+         WHERE {ou} GROUP BY 1, 2"), &deux)?;
+    let taille = base.requete(&format!("SELECT cohorte, count(*) FROM ({debut}) GROUP BY 1"), &v())?;
+    if df.est_vide() {
+        return Ok(Resultat::texte(titre, aucune_vente(base, &Filtre { debut: premiere, fin, ..f.clone() })?));
+    }
+    let an = douze_mois(base)?;
+    let (ou12, v12) = Filtre { debut: an.debut, fin: an.fin, ..f.clone() }.sql(true);
+    let mut valeurs = v();
+    valeurs.extend(v12);
+    let actifs = base.requete(&format!(
+        "SELECT d.cohorte, count(DISTINCT client) FROM ventes JOIN ({debut}) d USING (client)
+         WHERE {ou12} AND montant > 0 GROUP BY 1"), &valeurs)?;
+    let compte = |t: &Tableau| -> BTreeMap<i64, i64> {
+        t.lignes.iter().map(|l| (l[0].as_i64().unwrap_or(0), l[1].as_i64().unwrap_or(0))).collect()
+    };
+    let (taille, actifs) = (compte(&taille), compte(&actifs));
+    let mut ca: BTreeMap<i64, BTreeMap<i64, f64>> = BTreeMap::new();
+    let mut annees: Vec<i64> = Vec::new();
+    for l in &df.lignes {
+        let (c, a) = (l[0].as_i64().unwrap_or(0), l[1].as_i64().unwrap_or(0));
+        ca.entry(c).or_default().insert(a, reel(&l[2]).unwrap_or(0.0));
+        annees.push(a);
+    }
+    annees.sort();
+    annees.dedup();
+    let colonne = |a: i64| {
+        let partielle = a == fin.year() as i64 && fin < NaiveDate::from_ymd_opt(a as i32, 12, 31).unwrap();
+        format!("CA {a}{}", if partielle { format!(" (au {})", fin.format("%d/%m")) } else { String::new() })
+    };
+    let mut colonnes = vec!["Première commande".to_string(), "Clients".into(), "Encore clients sur 12 mois".into()];
+    colonnes.extend(annees.iter().map(|a| colonne(*a)));
+    let mut table = Tableau { colonnes, lignes: Vec::new() };
+    for (c, par_annee) in &ca {
+        let libelle = if *c == premiere.year() as i64 { format!("{c} ou avant (début de la base)") } else { c.to_string() };
+        let mut ligne = vec![Value::String(libelle), taille.get(c).copied().unwrap_or(0).into(), actifs.get(c).copied().unwrap_or(0).into()];
+        ligne.extend(annees.iter().map(|a| nombre(par_annee.get(a).copied().unwrap_or(0.0))));
+        table.lignes.push(ligne);
+    }
+    let mut blocs = Vec::new();
+    match retention(base, f)? {
+        Some(r) if r.anciens > 0 => {
+            let mut texte = format!(
+                "**Part du CA conservée : {}.** Les {} facturés {} ont acheté {} sur les 12 mois suivants, pour {} avant. ",
+                r.taux.map(taux).unwrap_or_default(), nb(r.anciens as i64, "client"), periode(&r.avant), euros(r.ca_anciens), euros(r.ca0));
+            if !r.perdus.is_empty() {
+                texte += &format!("{} {} racheté, {} plus rien ({} de CA d'avant, surtout {}).",
+                                  nb(r.gardes as i64, "client"), if r.gardes > 1 { "ont" } else { "a" }, nb(r.perdus.len() as i64, "client"),
+                                  euros(r.ca_perdu), r.perdus.iter().take(3).map(|n| sans_markdown(n)).collect::<Vec<_>>().join(", "));
+            } else {
+                texte += "Tous ont racheté.";
+            }
+            if !r.nouveaux.is_empty() {
+                texte += &format!(" En face, {} nouveaux ou revenus ont fait {} ({}{}).", nb(r.nouveaux.len() as i64, "client"),
+                                  euros(r.ca_nouveaux), r.nouveaux.iter().take(3).map(|n| sans_markdown(n)).collect::<Vec<_>>().join(", "),
+                                  if r.nouveaux.len() > 3 { "…" } else { "" });
+            }
+            blocs.push(texte);
+            blocs.push("Au-dessus de 100 %, les clients gardés ont acheté davantage, assez pour compenser les clients perdus.".to_string());
+        }
+        _ => blocs.push("Il faut 24 mois de ventes dans la base pour mesurer la part du CA conservée d'une année sur l'autre.".into()),
+    }
+    if table.len() > 1 {
+        let dernier = table.lignes.last().unwrap();
+        blocs.push(format!("Le tableau suit chaque groupe de clients selon l'année de sa première commande. Clients arrivés en {} : {}, \
+                            dont {} facturés sur les 12 derniers mois.", texte_de(&dernier[0]), nb(dernier[1].as_i64().unwrap_or(0), "client"),
+                           dernier[2].as_i64().unwrap_or(0)));
+    }
+    blocs.push(format!("Les clients du début de la base ({}) peuvent être plus anciens : la base ne dit pas quand ils sont arrivés.", premiere.year()));
+    Ok(Resultat::avec(titre, blocs.join("\n\n"), table, &[]))
 }

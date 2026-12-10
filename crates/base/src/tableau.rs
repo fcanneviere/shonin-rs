@@ -77,6 +77,22 @@ impl Tableau {
         }
     }
 
+    pub fn inserer(&mut self, rang: usize, nom: &str, valeurs: Vec<Value>) {
+        self.colonnes.insert(rang, nom.to_string());
+        for (l, v) in self.lignes.iter_mut().zip(valeurs) {
+            l.insert(rang, v);
+        }
+    }
+
+    /// Ne garde que ces colonnes, dans cet ordre.
+    pub fn choisir(&mut self, noms: &[&str]) {
+        let rangs: Vec<usize> = noms.iter().map(|n| self.col(n)).collect();
+        self.colonnes = noms.iter().map(|n| n.to_string()).collect();
+        for l in &mut self.lignes {
+            *l = rangs.iter().map(|&i| l[i].clone()).collect();
+        }
+    }
+
     pub fn garder(&mut self, n: Option<usize>) {
         if let Some(n) = n {
             self.lignes.truncate(n);
