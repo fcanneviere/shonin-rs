@@ -7,6 +7,7 @@
 //!    et l'utilisateur la confirme avant tout calcul.
 
 pub mod comprehension;
+pub mod journal;
 pub mod texte;
 pub mod traduction;
 pub mod reponse;

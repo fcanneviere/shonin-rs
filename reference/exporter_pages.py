@@ -4,7 +4,7 @@
 
 Écrit `attendus/pages.jsonl.gz` : synthèse de l'équipe, incidents ouverts, concurrence et conditions d'un client,
 pour plusieurs filtres ; liste du catalogue et page de chaque produit (fiche, arguments, ventes) ; bilan des opérations ;
-page des objectifs, avec le chiffre d'un an plus tôt et les périodes proposées à la saisie. « Aujourd'hui » vaut le 08/12/2026.
+tableau croisé et détail des lignes ; page des objectifs, avec le chiffre d'un an plus tôt et les périodes proposées à la saisie. « Aujourd'hui » vaut le 08/12/2026.
 """
 
 import gzip
@@ -83,6 +83,20 @@ cas.append({"genre": "catalogue_modifie", "modifications": MODIFICATIONS, "table
 for produit in catalogue.noms_produits(con)[:3] + catalogue.noms_produits(con)[-2:]:
     cas.append({"genre": "produit_modifie", "produit": produit, "page": page_produit(produit)})
 
+
+# Tableaux et exports : tableau croisé et détail des lignes, pour plusieurs filtres et réglages.
+CROISES = [("client", "mois", "montant"), ("famille", "trimestre", "quantite"), ("ville", "annee", "montant"), ("produit", "famille", "montant"),
+           ("groupement", "commercial", "quantite"), ("commercial", "client", "montant")]
+for nom in ("tous", "Claire Morel", "trimestre", "2024", "vide"):
+    for lignes_, colonnes_, mesure in CROISES:
+        table = analyses.croise(con, FILTRES[nom], lignes_, colonnes_, mesure).reset_index()
+        cas.append({"genre": "croise", "filtre": nom, "lignes": lignes_, "colonnes": colonnes_, "mesure": mesure, "tableau": tableau(table)})
+LIGNES = [("ventes", False, None, ""), ("commandes", False, None, ""), ("commandes", True, None, ""), ("commandes", True, "À livrer", ""),
+          ("commandes", True, "Livrée, à facturer", ""), ("commandes", False, "Facturée", ""), ("commandes", True, None, "1")]
+for nom in ("tous", "Nantes", "trimestre", "vide"):
+    for vue, toutes, etat_, numero in LIGNES:
+        df = analyses.lignes(con, FILTRES[nom], vue, toutes_dates=toutes, etat=etat_, numero=numero)
+        cas.append({"genre": "lignes", "filtre": nom, "vue": vue, "toutes_dates": toutes, "etat": etat_, "numero": numero, "tableau": tableau(df)})
 
 # Objectifs : la page comme la maquette (groupes, sections, cartes), puis avec des objectifs de chaque mesure, portée et statut.
 SECTIONS = (("Globaux", ()), ("Par commercial", ("commerciaux",)), ("Par famille", ("familles",)), ("Par produit", ("produits",)),

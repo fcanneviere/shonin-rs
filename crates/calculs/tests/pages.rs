@@ -131,6 +131,19 @@ fn pages_comme_la_maquette() {
                 let a = &c["resultat"];
                 (format!("bilan {}", op.libelle), rust, json!({ "titre": a["titre"], "texte": a["texte"], "tableau": sans_types(&a["tableau"]) }))
             }
+            "croise" => {
+                let nom = c["filtre"].as_str().unwrap();
+                let (l, k, m) = (c["lignes"].as_str().unwrap(), c["colonnes"].as_str().unwrap(), c["mesure"].as_str().unwrap());
+                let t = pages::croise(&base, &filtre(nom), l, k, m).unwrap();
+                (format!("croisé {nom} {l} × {k} {m}"), en_json(&t), sans_types(&c["tableau"]))
+            }
+            "lignes" => {
+                let nom = c["filtre"].as_str().unwrap();
+                let (vue, toutes, etat, numero) = (c["vue"].as_str().unwrap(), c["toutes_dates"].as_bool().unwrap(), c["etat"].as_str(),
+                                                   c["numero"].as_str().unwrap());
+                let t = pages::lignes(&base, &filtre(nom), vue, toutes, etat, numero).unwrap();
+                (format!("lignes {nom} {vue} {toutes} {etat:?} {numero:?}"), en_json(&t), sans_types(&c["tableau"]))
+            }
             "objectifs" | "objectifs_ajoutes" => {
                 if genre == "objectifs_ajoutes" && !ajoutes {
                     for sql in c["ajouts"].as_array().unwrap() {

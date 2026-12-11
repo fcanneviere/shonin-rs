@@ -31,6 +31,28 @@ impl Tableau {
         Tableau { colonnes: colonnes.iter().map(|c| c.to_string()).collect(), lignes: Vec::new() }
     }
 
+    /// Le tableau en CSV, comme `en_csv` de la maquette : « ; » entre les colonnes, virgule décimale, UTF-8 avec BOM
+    /// pour qu'Excel lise les accents. Un texte qui contient « ; », un guillemet ou un retour à la ligne est mis entre guillemets.
+    pub fn en_csv(&self) -> String {
+        fn cellule(v: &Value) -> String {
+            let t = match v {
+                Value::Null => String::new(),
+                Value::Bool(b) => if *b { "True" } else { "False" }.into(),
+                Value::Number(n) => n.to_string().replace('.', ","),
+                Value::String(s) => s.clone(),
+                autre => autre.to_string(),
+            };
+            if t.contains([';', '"', '\n', '\r']) { format!("\"{}\"", t.replace('"', "\"\"")) } else { t }
+        }
+        let entete: Vec<Value> = self.colonnes.iter().map(|c| Value::String(c.clone())).collect();
+        let mut sortie = String::from("\u{feff}");
+        for ligne in std::iter::once(&entete).chain(self.lignes.iter()) {
+            sortie += &ligne.iter().map(cellule).collect::<Vec<_>>().join(";");
+            sortie += "\n";
+        }
+        sortie
+    }
+
     pub fn est_vide(&self) -> bool {
         self.lignes.is_empty()
     }
@@ -167,5 +189,22 @@ fn liste(v: duckdb::types::Value) -> Value {
         V::BigInt(i) => i.into(),
         V::Int(i) => i.into(),
         autre => Value::String(format!("{autre:?}")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn csv_comme_la_maquette() {
+        let mut t = Tableau::new(&["Client", "Montant", "Nb", "Actif"]);
+        t.lignes.push(vec![json!("Café; bar"), json!(1234.5), json!(3), json!(true)]);
+        t.lignes.push(vec![json!("Dit \"Le\""), json!(10.0), Value::Null, json!(false)]);
+        assert_eq!(
+            t.en_csv(),
+            "\u{feff}Client;Montant;Nb;Actif\n\"Café; bar\";1234,5;3;True\n\"Dit \"\"Le\"\"\";10,0;;False\n"
+        );
     }
 }
