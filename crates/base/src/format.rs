@@ -77,3 +77,20 @@ mod tests {
         assert_eq!(nb(3, "commercial"), "3 commerciaux");
     }
 }
+
+/// Minuscules, sans accent ni ponctuation : sert à toutes les comparaisons de texte. Comme `base.normaliser` de la maquette.
+pub fn normaliser(texte: &str) -> String {
+    use unicode_normalization::UnicodeNormalization;
+    use unicode_normalization::char::canonical_combining_class;
+    let bas = texte.to_lowercase().replace('œ', "oe").replace('æ', "ae");
+    let sans_accents: String = bas.nfkd().filter(|c| canonical_combining_class(*c) == 0).collect();
+    let mut sortie = String::new();
+    for c in sans_accents.chars() {
+        if c.is_ascii_lowercase() || c.is_ascii_digit() {
+            sortie.push(c);
+        } else if !sortie.ends_with(' ') {
+            sortie.push(' ');
+        }
+    }
+    sortie.trim().to_string()
+}

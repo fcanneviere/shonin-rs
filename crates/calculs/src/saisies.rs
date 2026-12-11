@@ -1,9 +1,11 @@
-//! Saisies faites dans la fenêtre : opérations commerciales, objectifs, conditions commerciales, et suppression d'un élément saisi.
+//! Saisies faites dans la fenêtre : opérations commerciales, objectifs, conditions commerciales, fiches produits et argumentaire,
+//! et suppression d'un élément saisi.
 //!
 //! Chaque saisie a deux temps, comme dans la maquette (`app.py`) : `controler_…` rend le message à montrer
 //! si la saisie est incomplète, puis `enregistrer_…` ajoute ou remplace l'élément.
 
-use base::Base;
+use base::{Base, normaliser};
+use chrono::NaiveDate;
 
 use crate::conditions::Condition;
 use crate::suivi::{MESURES, Objectif, Operation, PORTEES};
@@ -148,6 +150,104 @@ pub fn enregistrer_condition(base: &Base, c: &Condition, pour: Pour, limitee: bo
     Ok(c.id)
 }
 
+/// Fiche d'un produit du catalogue, comme la saisie de la maquette. Un texte vide est enregistré vide.
+#[derive(Debug, Clone, Default)]
+pub struct FicheProduit {
+    pub produit: String,
+    pub reference: Option<String>,
+    pub famille: Option<String>,
+    pub conditionnement: Option<String>,
+    pub prix: Option<f64>,
+    pub plancher: Option<f64>,
+    pub cout: Option<f64>,
+    pub rupture: Option<NaiveDate>,
+    pub origine: Option<String>,
+    pub conservation: Option<String>,
+    pub allergenes: Option<String>,
+    pub labels: Option<String>,
+    pub presentation: Option<String>,
+    pub caracteristiques: Option<String>,
+}
+
+/// Un argument de vente : le levier qui motive l'acheteur, un fait sur le produit, ce que le client y gagne, ce qui le prouve.
+#[derive(Debug, Clone, Default)]
+pub struct Argument {
+    pub levier: Option<String>,
+    pub caracteristique: Option<String>,
+    pub avantage: Option<String>,
+    pub preuve: Option<String>,
+}
+
+/// Ce qui motive l'acheteur (méthode SONCASE). Chaque argument en vise un.
+pub const LEVIERS: [&str; 7] = ["Sécurité", "Orgueil", "Nouveauté", "Confort", "Argent", "Sympathie", "Écologie"];
+
+fn propre(t: &Option<String>) -> Option<String> {
+    t.as_deref().map(str::trim).filter(|x| !x.is_empty()).map(String::from)
+}
+
+/// Le nom saisi, écrit comme un produit déjà vendu ou au catalogue s'il en est un : « COMTE 12 MOIS » rejoint « Comté 12 mois ».
+pub fn nom_produit(base: &Base, saisi: &str) -> R<String> {
+    let cle = normaliser(saisi);
+    let connus = base.requete("SELECT produit FROM lignes UNION SELECT produit FROM catalogue ORDER BY 1", &[])?;
+    Ok(connus.lignes.iter().filter_map(|l| l[0].as_str()).find(|p| normaliser(p) == cle).map_or_else(|| saisi.trim().to_string(), String::from))
+}
+
+/// Ce qui empêche d'enregistrer la fiche, avec les mots de la maquette ; `None` si elle peut l'être.
+/// `nouveau` : c'est un nouveau produit, qui ne doit pas déjà être au catalogue. Le nom doit être déjà passé par `nom_produit`.
+pub fn controler_produit(base: &Base, fiche: &FicheProduit, nouveau: bool) -> R<Option<String>> {
+    if fiche.produit.trim().is_empty() {
+        return Ok(Some("Indiquez le nom du produit.".into()));
+    }
+    if [fiche.prix, fiche.plancher, fiche.cout].iter().flatten().any(|x| x.is_nan() || *x < 0.0) {
+        return Ok(Some("Les prix et le coût ne peuvent pas être négatifs.".into()));
+    }
+    if nouveau {
+        let deja: i64 = base.ligne("SELECT count(*) FROM catalogue WHERE produit = ?", &[Box::new(fiche.produit.clone())], |r| r.get(0))?;
+        if deja > 0 {
+            return Ok(Some(format!("« {} » est déjà au catalogue : ouvrez sa fiche pour la modifier.", fiche.produit)));
+        }
+    }
+    Ok(None)
+}
+
+/// Crée ou remplace la fiche du produit, et remplace son argumentaire, en une seule fois. Une ligne d'argument sans avantage est ignorée.
+/// Rend le nombre d'arguments gardés.
+pub fn enregistrer_produit(base: &Base, fiche: &FicheProduit, arguments: &[Argument]) -> R<usize> {
+    base.executer("BEGIN TRANSACTION", &[])?;
+    let fait = (|| -> R<usize> {
+        let champs = ["reference", "famille", "conditionnement", "prix", "plancher", "cout", "rupture", "origine", "conservation", "allergenes",
+                      "labels", "presentation", "caracteristiques"];
+        let f = fiche;
+        let valeurs: Vec<Box<dyn base::ToSql>> = vec![
+            Box::new(f.produit.trim().to_string()), Box::new(propre(&f.reference)), Box::new(propre(&f.famille)), Box::new(propre(&f.conditionnement)),
+            Box::new(f.prix), Box::new(f.plancher), Box::new(f.cout), Box::new(f.rupture), Box::new(propre(&f.origine)),
+            Box::new(propre(&f.conservation)), Box::new(propre(&f.allergenes)), Box::new(propre(&f.labels)), Box::new(propre(&f.presentation)),
+            Box::new(propre(&f.caracteristiques)),
+        ];
+        base.executer(&format!("INSERT INTO catalogue (produit, {}) VALUES (?{}) ON CONFLICT (produit) DO UPDATE SET {}", champs.join(", "),
+                               ", ?".repeat(champs.len()), champs.iter().map(|c| format!("{c} = excluded.{c}")).collect::<Vec<_>>().join(", ")),
+                      &valeurs)?;
+        base.executer("DELETE FROM arguments WHERE produit = ?", &[Box::new(f.produit.trim().to_string())])?;
+        let gardes: Vec<&Argument> = arguments.iter().filter(|a| propre(&a.avantage).is_some()).collect();
+        for (rang, a) in gardes.iter().enumerate() {
+            base.executer("INSERT INTO arguments (produit, rang, levier, caracteristique, avantage, preuve) VALUES (?, ?, ?, ?, ?, ?)",
+                          &[Box::new(f.produit.trim().to_string()), Box::new(rang as i64 + 1), Box::new(propre(&a.levier)),
+                            Box::new(propre(&a.caracteristique)), Box::new(propre(&a.avantage)), Box::new(propre(&a.preuve))])?;
+        }
+        Ok(gardes.len())
+    })();
+    base.executer(if fait.is_ok() { "COMMIT" } else { "ROLLBACK" }, &[])?;
+    fait
+}
+
+/// Efface la fiche et les arguments du produit. Ses ventes restent.
+pub fn retirer_du_catalogue(base: &Base, produit: &str) -> R<()> {
+    for table in ["catalogue", "arguments"] {
+        base.executer(&format!("DELETE FROM {table} WHERE produit = ?"), &[Box::new(produit.to_string())])?;
+    }
+    Ok(())
+}
+
 /// Supprime un élément saisi. Une table hors de `SAISIES` est refusée.
 pub fn supprimer(base: &Base, table: &str, id: i64) -> R<()> {
     if !SAISIES.contains(&table) {
@@ -272,6 +372,44 @@ mod tests {
         assert_eq!(controler_condition(&Condition { debut: Some(jour("2027-02-01")), fin: Some(jour("2027-01-01")), ..c.clone() }, Pour::Tous, true),
                    Some("La fin est avant le début."));
         assert_eq!(controler_condition(&Condition { remise: 100.0, ..c }, Pour::Tous, false), Some("La remise doit rester sous 100 %."));
+    }
+
+    #[test]
+    fn produit_cree_modifie_puis_retire() {
+        use crate::catalogue::page_produit;
+        let base = Base::en_memoire(true).unwrap();
+        // Un produit vendu, écrit autrement : il rejoint son nom ; sa fiche existe déjà dans les données fictives.
+        let vendu: String = base.ligne("SELECT min(produit) FROM lignes", &[], |r| r.get(0)).unwrap();
+        let nom = nom_produit(&base, &format!("  {}  ", vendu.to_uppercase())).unwrap();
+        assert_eq!(nom, vendu);
+        let fiche = FicheProduit { produit: nom.clone(), famille: Some(" Épicerie ".into()), prix: Some(12.5), presentation: Some("   ".into()),
+                                   ..Default::default() };
+        assert_eq!(controler_produit(&base, &fiche, true).unwrap(), Some(format!("« {vendu} » est déjà au catalogue : ouvrez sa fiche pour la modifier.")));
+        assert_eq!(controler_produit(&base, &fiche, false).unwrap(), None);
+        let arguments = [Argument { avantage: Some(" Moins de pertes ".into()), levier: Some("Argent".into()), ..Default::default() },
+                         Argument { caracteristique: Some("sans avantage : ignoré".into()), ..Default::default() }];
+        assert_eq!(enregistrer_produit(&base, &fiche, &arguments).unwrap(), 1);
+        let p = page_produit(&base, &nom).unwrap();
+        assert_eq!((p["fiche"]["famille"].as_str(), p["fiche"]["prix"].as_f64(), p["fiche"]["presentation"].is_null(), p["fiche"]["reference"].is_null()),
+                   (Some("Épicerie"), Some(12.5), true, true));
+        assert_eq!(p["arguments"].as_array().unwrap().len(), 1);
+        assert_eq!(p["arguments"][0]["avantage"].as_str(), Some("Moins de pertes"));
+
+        // Un nouveau produit, jamais vendu.
+        let neuf = FicheProduit { produit: nom_produit(&base, "Huile de noix 50 cl").unwrap(), ..Default::default() };
+        assert_eq!(controler_produit(&base, &neuf, true).unwrap(), None);
+        enregistrer_produit(&base, &neuf, &[]).unwrap();
+        assert_eq!(page_produit(&base, "Huile de noix 50 cl").unwrap()["au_catalogue"], serde_json::json!(true));
+
+        retirer_du_catalogue(&base, &nom).unwrap();
+        let p = page_produit(&base, &nom).unwrap();
+        assert_eq!((p["au_catalogue"].as_bool(), p["arguments"].as_array().map(Vec::len)), (Some(false), Some(0)));
+        let ventes: i64 = base.ligne("SELECT count(*) FROM lignes WHERE produit = ?", &[Box::new(nom.clone())], |r| r.get(0)).unwrap();
+        assert!(ventes > 0, "les ventes restent");
+        assert_eq!(controler_produit(&base, &FicheProduit { produit: " ".into(), ..Default::default() }, true).unwrap(),
+                   Some("Indiquez le nom du produit.".into()));
+        assert_eq!(controler_produit(&base, &FicheProduit { produit: "X".into(), cout: Some(-1.0), ..Default::default() }, true).unwrap(),
+                   Some("Les prix et le coût ne peuvent pas être négatifs.".into()));
     }
 
     #[test]

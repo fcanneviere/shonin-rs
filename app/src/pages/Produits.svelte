@@ -5,6 +5,7 @@
   import AnalyseRust from "../lib/AnalyseRust.svelte";
   import SaisieOperation from "../lib/SaisieOperation.svelte";
   import GererConditions from "../lib/GererConditions.svelte";
+  import SaisieProduit from "../lib/SaisieProduit.svelte";
   import { D, AUJOURDHUI, DANS_LA_FENETRE, lireCatalogue, lirePageProduit, type Catalogue, type PageProduit, type OperationSaisie } from "../lib/donnees.svelte";
   import { aller, ouvrirProduit } from "../lib/etat.svelte";
   import { euros, prix, pourcent, jourCourt } from "../lib/format";
@@ -22,17 +23,20 @@
   // Saisie d'une opération : `undefined` fermée, `null` nouvelle, sinon celle qu'on modifie.
   let saisieOp = $state<OperationSaisie | null | undefined>(undefined);
   let nouvelleCondition = $state(0);
+  let nouveauProduit = $state(false);
   const opOuverte = $derived(D.operations.find((o) => o.id === operation));
   const enSaisie = (o: Record<string, any>): OperationSaisie =>
     ({ id: o.id, libelle: o.libelle, debut: o.debut, fin: o.fin, familles: o.familles ?? [], produits: o.produits ?? [] });
 
   $effect(() => {
     if (!DANS_LA_FENETRE || onglet !== "catalogue") return;
+    void D.produits; // relu après une saisie
     lireCatalogue().then((c) => { cat = c; choisi ??= String(c.lignes[0]?.[0] ?? ""); }).catch((e) => (erreur = String(e)));
   });
   $effect(() => {
     if (!DANS_LA_FENETRE || !choisi) return;
     const nom = choisi;
+    void D.produits;
     lirePageProduit(nom).then((p) => { if (choisi === nom) page = p; }).catch((e) => (erreur = String(e)));
   });
 
@@ -65,7 +69,7 @@
 <div class="pile">
   <header class="ligne-large">
     <h1 class="espace">Produits</h1>
-    <button class="bouton" onclick={() => { if (onglet === "operations") saisieOp = null; else if (onglet === "conditions") nouvelleCondition++; }}><Icone nom="plus" /> {onglet === "operations" ? "Nouvelle opération" : onglet === "conditions" ? "Nouvelle condition" : "Nouveau produit"}</button>
+    <button class="bouton" onclick={() => { if (onglet === "operations") saisieOp = null; else if (onglet === "conditions") nouvelleCondition++; else nouveauProduit = true; }}><Icone nom="plus" /> {onglet === "operations" ? "Nouvelle opération" : onglet === "conditions" ? "Nouvelle condition" : "Nouveau produit"}</button>
   </header>
 
   <div class="onglets" role="tablist">
@@ -222,6 +226,9 @@
   {/if}
 </div>
 
+{#if nouveauProduit}
+  <SaisieProduit fermer={() => (nouveauProduit = false)} enregistre={(nom) => ouvrirProduit(nom)} />
+{/if}
 {#if saisieOp !== undefined}
   <SaisieOperation operation={saisieOp} fermer={() => (saisieOp = undefined)} />
 {/if}

@@ -13,7 +13,7 @@ use chrono::{Datelike, Duration, NaiveDate};
 use duckdb::{Connection, params_from_iter};
 
 pub use duckdb::ToSql;
-pub use format::{du_au, euros, jour, nb, pluriel, pourcent, taux, unites};
+pub use format::{du_au, euros, jour, nb, normaliser, pluriel, pourcent, taux, unites};
 pub use tableau::Tableau;
 
 #[derive(Debug, thiserror::Error)]

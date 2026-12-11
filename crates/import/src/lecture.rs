@@ -6,8 +6,6 @@ use std::sync::LazyLock;
 use calamine::{Data, Reader, open_workbook_auto_from_rs};
 use chrono::{NaiveDate, NaiveDateTime};
 use regex::Regex;
-use unicode_normalization::UnicodeNormalization;
-use unicode_normalization::char::canonical_combining_class;
 
 use crate::{Erreur, R};
 
@@ -128,20 +126,8 @@ fn lire_excel(contenu: &[u8]) -> R<Brut> {
     Ok(sans_lignes_vides(tete, lignes.map(|l| l.iter().map(cellule).collect()).collect()))
 }
 
-/// Minuscules, sans accent ni ponctuation : sert à toutes les comparaisons de texte.
-pub fn normaliser(texte: &str) -> String {
-    let bas = texte.to_lowercase().replace('œ', "oe").replace('æ', "ae");
-    let sans_accents: String = bas.nfkd().filter(|c| canonical_combining_class(*c) == 0).collect();
-    let mut sortie = String::new();
-    for c in sans_accents.chars() {
-        if c.is_ascii_lowercase() || c.is_ascii_digit() {
-            sortie.push(c);
-        } else if !sortie.ends_with(' ') {
-            sortie.push(' ');
-        }
-    }
-    sortie.trim().to_string()
-}
+/// Minuscules, sans accent ni ponctuation : la fonction de `base`, partagée avec les saisies.
+pub use base::normaliser;
 
 /// Formats de date essayés, dans l'ordre de la maquette, avec les règles de `strptime` de Python
 /// (jour et mois sur un ou deux chiffres, année sur quatre ou deux).

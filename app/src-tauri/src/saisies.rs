@@ -242,3 +242,93 @@ pub async fn enregistrer_condition(etat: tauri::State<'_, Etat>, condition: Cond
     let base = etat.base.lock().map_err(texte)?;
     calculs::saisies::enregistrer_condition(&base, &c, pour, s.limitee).map_err(texte)
 }
+
+// --- Fiches produits et argumentaire ---------------------------------------------------------
+
+const CHAMPS_PRODUIT: [&str; 13] = ["reference", "famille", "conditionnement", "prix", "plancher", "cout", "rupture", "origine", "conservation",
+                                    "allergenes", "labels", "presentation", "caracteristiques"];
+
+/// Ce qu'il faut pour saisir la fiche d'un produit (`nom` absent : nouveau produit) : la fiche et l'argumentaire actuels,
+/// s'il est au catalogue, et les listes de la saisie (familles connues, leviers).
+#[tauri::command]
+pub async fn fiche_produit_saisie(etat: tauri::State<'_, Etat>, nom: Option<String>) -> Reponse<Value> {
+    let base = etat.base.lock().map_err(texte)?;
+    let mut fiche = json!({ "produit": nom.clone().unwrap_or_default() });
+    for c in CHAMPS_PRODUIT {
+        fiche[c] = Value::Null;
+    }
+    let mut arguments = Vec::new();
+    let mut au_catalogue = false;
+    if let Some(n) = &nom {
+        let t = base.requete(&format!("SELECT {} FROM catalogue WHERE produit = ?", CHAMPS_PRODUIT.join(", ")), &[Box::new(n.clone())]).map_err(texte)?;
+        if let Some(l) = t.lignes.first() {
+            au_catalogue = true;
+            for (i, c) in CHAMPS_PRODUIT.iter().enumerate() {
+                fiche[*c] = l[i].clone();
+            }
+        }
+        let a = base.requete("SELECT levier, caracteristique, avantage, preuve FROM arguments WHERE produit = ? ORDER BY rang", &[Box::new(n.clone())])
+            .map_err(texte)?;
+        arguments = a.lignes.iter().map(|l| json!({ "levier": l[0], "caracteristique": l[1], "avantage": l[2], "preuve": l[3] })).collect();
+    }
+    let noms = assistant::reponse::noms_connus(&base).map_err(texte)?;
+    Ok(json!({
+        "fiche": fiche, "arguments": arguments, "au_catalogue": au_catalogue,
+        "familles": noms.get("famille").cloned().unwrap_or_default(), "leviers": calculs::saisies::LEVIERS,
+    }))
+}
+
+#[derive(Deserialize)]
+pub struct FicheSaisie {
+    produit: String,
+    reference: Option<String>,
+    famille: Option<String>,
+    conditionnement: Option<String>,
+    prix: Option<f64>,
+    plancher: Option<f64>,
+    cout: Option<f64>,
+    rupture: Option<NaiveDate>,
+    origine: Option<String>,
+    conservation: Option<String>,
+    allergenes: Option<String>,
+    labels: Option<String>,
+    presentation: Option<String>,
+    caracteristiques: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct ArgumentSaisi {
+    levier: Option<String>,
+    caracteristique: Option<String>,
+    avantage: Option<String>,
+    preuve: Option<String>,
+}
+
+/// Enregistre la fiche et l'argumentaire d'un produit. `nouveau` : il ne doit pas déjà être au catalogue.
+/// Rend le nom enregistré, rapproché d'un produit déjà connu s'il est écrit autrement.
+#[tauri::command]
+pub async fn enregistrer_produit(etat: tauri::State<'_, Etat>, fiche: FicheSaisie, arguments: Vec<ArgumentSaisi>, nouveau: bool) -> Reponse<String> {
+    use calculs::saisies::{Argument, FicheProduit, controler_produit, nom_produit};
+    let base = etat.base.lock().map_err(texte)?;
+    let f = fiche;
+    let produit = if nouveau { nom_produit(&base, &f.produit).map_err(texte)? } else { f.produit.trim().to_string() };
+    let fiche = FicheProduit {
+        produit, reference: f.reference, famille: f.famille, conditionnement: f.conditionnement, prix: f.prix, plancher: f.plancher, cout: f.cout,
+        rupture: f.rupture, origine: f.origine, conservation: f.conservation, allergenes: f.allergenes, labels: f.labels,
+        presentation: f.presentation, caracteristiques: f.caracteristiques,
+    };
+    if let Some(manque) = controler_produit(&base, &fiche, nouveau).map_err(texte)? {
+        return Err(manque);
+    }
+    let arguments: Vec<Argument> = arguments.into_iter()
+        .map(|a| Argument { levier: a.levier, caracteristique: a.caracteristique, avantage: a.avantage, preuve: a.preuve }).collect();
+    calculs::saisies::enregistrer_produit(&base, &fiche, &arguments).map_err(texte)?;
+    Ok(fiche.produit)
+}
+
+/// Retire un produit du catalogue : sa fiche et ses arguments. Ses ventes restent.
+#[tauri::command]
+pub async fn retirer_du_catalogue(etat: tauri::State<'_, Etat>, produit: String) -> Reponse<()> {
+    let base = etat.base.lock().map_err(texte)?;
+    calculs::saisies::retirer_du_catalogue(&base, &produit).map_err(texte)
+}

@@ -192,6 +192,32 @@ export async function enregistrerCondition(condition: ConditionSaisie) {
   await recharger();
 }
 
+export type ArgumentSaisi = { levier: string | null; caracteristique: string | null; avantage: string | null; preuve: string | null };
+export type FicheSaisie = {
+  fiche: Record<string, string | number | null> & { produit: string }; arguments: ArgumentSaisi[]; au_catalogue: boolean;
+  familles: string[]; leviers: string[];
+};
+
+/** Fiche et argumentaire d'un produit à saisir (`nom` absent : nouveau produit), avec les familles connues et les leviers. */
+export function lireFicheSaisie(nom: string | null): Promise<FicheSaisie> {
+  return invoke("fiche_produit_saisie", { nom });
+}
+
+/** Enregistre la fiche et l'argumentaire. Rend le nom enregistré (rapproché d'un produit connu s'il est écrit autrement). */
+export async function enregistrerProduit(fiche: FicheSaisie["fiche"], argumentsSaisis: ArgumentSaisi[], nouveau: boolean): Promise<string> {
+  if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";
+  const nom = await invoke<string>("enregistrer_produit", { fiche, arguments: argumentsSaisis, nouveau });
+  await recharger();
+  return nom;
+}
+
+/** Retire un produit du catalogue (fiche et arguments). Ses ventes restent. */
+export async function retirerDuCatalogue(produit: string) {
+  if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";
+  await invoke("retirer_du_catalogue", { produit });
+  await recharger();
+}
+
 /** Supprime un élément saisi : visite, objectif, opération ou condition. */
 export async function supprimer(table: "visites" | "objectifs" | "operations" | "conditions", id: number) {
   if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";

@@ -1,26 +1,34 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
   import AnalyseRust from "../lib/AnalyseRust.svelte";
+  import SaisieProduit from "../lib/SaisieProduit.svelte";
   import { D, AUJOURDHUI, DANS_LA_FENETRE, lirePageProduit, type PageProduit } from "../lib/donnees.svelte";
   import { aller } from "../lib/etat.svelte";
   import { euros, prix, pourcent, jourCourt } from "../lib/format";
 
   let { nom }: { nom: string } = $props();
-  const p = $derived(D.produits.find((x) => x.produit === nom));
-  const argumentaire = $derived(D.arguments.filter((a) => a.produit === nom));
-  // Ventes des 12 derniers mois, calculées par Rust comme la fiche produit de la maquette.
+  // Fiche, argumentaire et ventes des 12 derniers mois, lus par Rust comme la fiche produit de la maquette : un produit vendu
+  // sans fiche s'ouvre aussi. Hors de la fenêtre, la fiche vient des données du prototype.
   let page = $state<PageProduit | null>(null);
+  let modifier = $state(false);
   $effect(() => {
     if (!DANS_LA_FENETRE) return;
     const n = nom;
+    void D.produits; // relu après une saisie
     lirePageProduit(n).then((x) => { if (nom === n) page = x; }).catch(() => (page = null));
   });
+  const p = $derived<Record<string, any> | undefined>(
+    DANS_LA_FENETRE ? (page && (page.au_catalogue || page.ventes.lignes) ? { produit: nom, ...page.fiche } : undefined)
+                    : D.produits.find((x) => x.produit === nom));
+  const argumentaire = $derived(DANS_LA_FENETRE ? (page?.arguments ?? []) : D.arguments.filter((a) => a.produit === nom));
   const leviers: Record<string, string> = {
     "Sécurité": "bleue", "Orgueil": "action", "Nouveauté": "verte", "Confort": "action", "Argent": "ambre", "Sympathie": "verte", "Écologie": "verte",
   };
 </script>
 
-{#if !p}
+{#if DANS_LA_FENETRE && !page}
+  <p class="discret">Lecture du produit…</p>
+{:else if !p}
   <p class="vide">Produit inconnu. <button class="bouton" onclick={() => aller("produits")}>Revenir au catalogue</button></p>
 {:else}
   <div class="pile">
@@ -31,13 +39,14 @@
           <h1>{p.produit}</h1>
           {#if p.rupture && p.rupture >= AUJOURDHUI}<span class="pastille rouge">Rupture jusqu'au {jourCourt(p.rupture)}</span>{/if}
         </div>
-        <p class="second">{p.famille} · {p.conditionnement ?? "—"} · réf. {p.reference ?? "—"}</p>
+        <p class="second">{p.famille ?? "Sans famille"} · {p.conditionnement ?? "—"} · réf. {p.reference ?? "—"}</p>
+        {#if page && !page.au_catalogue}<p class="petit-texte"><span class="pastille ambre">Fiche à créer</span> Ce produit est vendu mais n'a pas de fiche au catalogue.</p>{/if}
       </div>
       <div class="prix">
-        <div><div class="etiquette">Prix tarif HT</div><div class="chiffre">{euros(p.prix)}</div></div>
-        {#if p.plancher}<div><div class="etiquette">Prix plancher</div><div class="chiffre moyen">{euros(p.plancher)}</div></div>{/if}
+        <div><div class="etiquette">Prix tarif HT</div><div class="chiffre">{prix(p.prix)}</div></div>
+        {#if p.plancher}<div><div class="etiquette">Prix plancher</div><div class="chiffre moyen">{prix(p.plancher)}</div></div>{/if}
       </div>
-      <button class="bouton"><Icone nom="crayon" /> Modifier</button>
+      <button class="bouton" onclick={() => (modifier = true)}><Icone nom="crayon" /> {page && !page.au_catalogue ? "Créer la fiche" : "Modifier"}</button>
     </header>
 
     <div class="grille-2">
@@ -45,7 +54,7 @@
         {#if p.presentation}<section class="carte"><p class="presentation">{p.presentation}</p></section>{/if}
         <section class="carte">
           <div class="carte-titre"><Icone nom="message" /><h2>Argumentaire</h2><span class="discret petit-texte">ce que le client y gagne</span></div>
-          {#if !argumentaire.length}<p class="discret">Aucun argument. <button class="bouton petit">Ajouter un argument</button></p>{/if}
+          {#if !argumentaire.length}<p class="discret">Aucun argument. <button class="bouton petit" onclick={() => (modifier = true)}>Ajouter un argument</button></p>{/if}
           <div class="pile">
             {#each argumentaire as a}
               <article class="argument">
@@ -104,6 +113,10 @@
   </div>
 {/if}
 
+
+{#if modifier}
+  <SaisieProduit {nom} fermer={() => (modifier = false)} />
+{/if}
 <style>
   .fil { display: flex; align-items: center; gap: 4px; color: var(--texte-3); }
   .fil a { color: var(--texte-3); }
