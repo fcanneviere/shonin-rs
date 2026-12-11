@@ -69,16 +69,42 @@ Un écart voulu : la date du jour. La maquette lisait l'horloge au milieu des ca
 
 Pas encore portés : les calculs des pages qui ne sont pas des outils de l'assistant (tournée, agenda, tableau des conditions, liste du catalogue, équipe). Ils viendront avec les écrans, à l'étape 5.
 
+## Où en est l'étape 5 : les écrans (11/12/2026)
+
+La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, filtre et affiche.
+
+| Partie | État |
+|---|---|
+| Base du poste | `%LOCALAPPDATA%\Shonin\shonin.duckdb` (ou `SHONIN_BASE`). Créée au premier lancement avec les données fictives, figées au 08/12/2026 (réglage `jour_demo`) |
+| Données des écrans | Calculées par Rust (`calculs::ecrans`), identiques à celles du prototype exportées de la maquette (`cargo test --release -p calculs --test ecrans`) |
+| Préparation de visite | Calculée à l'ouverture de la fiche du client : 0,3 s. Les 35 d'un coup prenaient 12 s au démarrage |
+| Enregistré dans la base | Visites notées, actions faites, nom du commercial |
+| Lecture de la question | En Rust (`crates/assistant`). 388 questions de la maquette : même outil, même période, mêmes filtres, même texte |
+| Fiche du modèle | 176 fiches enregistrées dans la maquette : même suite (proposition, refus, choix) en Rust. Consigne et format identiques au caractère près |
+| Assistant dans la fenêtre | Questions, choix d'un nom ambigu, propositions à confirmer, ligne « Calcul ». Le modèle tourne dans son propre fil, chargé au démarrage ; sans fichier de modèle, les questions simples marchent encore |
+| Journal | Comme la maquette : chemin suivi, fiche, durée, version et empreinte de la consigne. `essai journal <base>` affiche les dernières questions |
+
+Pas encore faits : les graphiques dans les réponses de l'assistant, « Choisir l'analyse moi-même », les calculs des pages tournée, agenda, conditions, catalogue et équipe, l'import et la sauvegarde.
+
+À savoir :
+
+- Pendant que le modèle lit une question (4 à 5 s), la base est occupée : un autre écran qui la demande attend.
+- La base écrite par Rust (DuckDB 2.0) ne s'ouvre plus avec la maquette (DuckDB 1.5). L'inverse marche : Rust lit les bases de la maquette.
+- Dans un simple navigateur (`npm run dev`), les écrans prennent les données du prototype et l'assistant ne répond pas.
+
 ## Compiler
 
 Visual Studio 2022 Build Tools (C++), Rust (rustup), CMake et LLVM. `LIBCLANG_PATH` doit désigner `C:\Program Files\LLVM\bin`. Première compilation : environ 15 minutes.
 
 ```bash
-cargo test --release -p calculs -- --nocapture   # les 38 outils comparés à la maquette (1 min)
+cargo test --release -p calculs -- --nocapture   # les 38 outils et les écrans comparés à la maquette (2 min)
+cargo test --release -p assistant                # questions, fiches du modèle et consigne comparées à la maquette (30 s)
 cargo build --release -p essai
 target/release/essai ca                 # chiffre d'affaires de la base de référence
 target/release/essai fiches reference/modele/fiches.jsonl.gz   # moteur comparé à la maquette (20 min)
 target/release/essai question "Où en est mon chiffre ?"
+target/release/essai ecrans             # temps de calcul des données des écrans
+target/release/essai journal <base>     # dernières questions posées à l'assistant
 ```
 
 Interface (dans `app/`) :
@@ -118,6 +144,6 @@ Le cœur ne dépend pas de Tauri : il servira tel quel au serveur.
 | 2 | Socle : base, reprise d'une base 1.16, sauvegarde, compilation automatique, installeur signé | Installation sans droits d'administrateur sur une machine neuve |
 | 3 | Moteur : banc d'essai, cache de la consigne, choix rapide sous la grammaire (fait) | Évaluation à 0 « FAUX », temps par question mesuré |
 | 4 | Calculs portés module par module, comparés à la maquette (fait pour les 38 outils) | Mêmes chiffres, ou écart voulu et écrit |
-| 5 | Écrans, parcours par parcours | Chaque parcours testé par un commercial |
+| 5 | Écrans, parcours par parcours (en cours : données, visites, assistant) | Chaque parcours testé par un commercial |
 | 6 | Pilote avec 3 à 5 commerciaux | Ils ne veulent plus revenir à la maquette |
 | 7 | Serveur : synchronisation, objectifs de la direction, mise à jour | — |
