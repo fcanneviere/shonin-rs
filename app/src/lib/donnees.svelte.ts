@@ -409,3 +409,42 @@ export interface PageProduit {
             prix_moyen: number | null; remise: number | null; taux_marge: number | null };
 }
 export const lirePageProduit = (nom: string) => invoke<PageProduit>("produit", { nom });
+
+// --- Tableaux et exports : calculés par Rust, la fenêtre affiche et enregistre le fichier ---
+
+
+export interface Axe { code: string; libelle: string }
+export interface Croise { axes: Axe[]; colonnes: string[]; lignes: (string | number)[][]; csv: string; calcul: string }
+/** Tableau croisé des ventes facturées de l'année, sur le commercial choisi. */
+export const lireCroise = (lignes: string, colonnes: string, mesure: string) =>
+  invoke<Croise>("croise", { lignes, colonnes, mesure, commercial: commercialChoisi() });
+
+export interface LignesDetail {
+  colonnes: string[]; lignes: (string | number | null)[][]; total: number; tronque: boolean; csv: string;
+  legende: string; etats: string[]; entete: string; calcul: string;
+}
+/** Lignes facturées, lignes du carnet de commandes, ou détail des commandes (état et numéro au choix). */
+export const lireLignes = (quoi: "facturees" | "carnet" | "commandes", etat: string | null = null, numero = "") =>
+  invoke<LignesDetail>("lignes_detail", { quoi, commercial: commercialChoisi(), etatCommande: etat, numero });
+
+export interface QuestionsPosees {
+  colonnes: string[]; lignes: (string | number | null)[][]; csv: string;
+  qualite: { total: number; sans_modele: number | null; confirmees: number | null; duree_moyenne: number | null; duree_max: number | null;
+             propositions: { analyse: string; proposees: number; confirmees: number; taux: number | null }[] };
+}
+export const lireQuestionsPosees = () => invoke<QuestionsPosees>("questions_posees");
+
+/** CSV d'un tableau déjà calculé, écrit par Rust comme la maquette (« ; », virgule décimale, UTF-8 avec BOM). */
+export const enCsv = (colonnes: string[], lignes: unknown[][]) => invoke<string>("en_csv", { colonnes, lignes });
+
+/** Enregistre un texte dans les téléchargements, comme le fichier agenda de la tournée. */
+export function telecharger(texte: string, fichier: string, type = "text/csv") {
+  const lien = document.createElement("a");
+  lien.href = URL.createObjectURL(new Blob([texte], { type }));
+  lien.download = fichier;
+  lien.click();
+  setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
+}
+
+/** Axes des écrans « Par … » : groupement et commercial seulement s'ils servent. */
+export const lireAxes = () => invoke<Axe[]>("axes_ecran");

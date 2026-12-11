@@ -9,6 +9,7 @@ mod fiches;
 mod imports;
 mod modele;
 mod saisies;
+mod exports;
 mod sauvegardes;
 mod tournees;
 
@@ -281,7 +282,8 @@ fn main() {
             saisies::objectifs, saisies::objectif_un_an_avant, saisies::enregistrer_objectif,
             saisies::conditions_saisies, saisies::enregistrer_condition,
             saisies::fiche_produit_saisie, saisies::enregistrer_produit, saisies::retirer_du_catalogue,
-            saisies::fiche_client_saisie, saisies::enregistrer_fiche_client, saisies::remplacer_lignes_client
+            saisies::fiche_client_saisie, saisies::enregistrer_fiche_client, saisies::remplacer_lignes_client,
+            exports::croise, exports::lignes_detail, exports::questions_posees, exports::en_csv, exports::axes_ecran
         ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");

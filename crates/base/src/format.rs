@@ -4,7 +4,7 @@
 use chrono::NaiveDate;
 
 /// Chiffres groupés par trois : « 278 332 ». Arrondi à l'entier, moitié au pair comme Python.
-fn milliers(valeur: f64) -> String {
+pub fn milliers(valeur: f64) -> String {
     let brut = format!("{valeur:.0}");
     let (signe, chiffres) = brut.strip_prefix('-').map_or(("", brut.as_str()), |c| ("-", c));
     let mut groupes = Vec::new();

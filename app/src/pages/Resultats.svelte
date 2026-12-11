@@ -4,25 +4,17 @@
   import VueEnsemble from "./VueEnsemble.svelte";
   import AnalyseRust from "../lib/AnalyseRust.svelte";
   import PageObjectifs from "../lib/PageObjectifs.svelte";
+  import AnalyseOuverte, { ANALYSES } from "../lib/AnalyseOuverte.svelte";
   import { ANNEE, AUJOURDHUI, D, totaux } from "../lib/donnees.svelte";
   import { aller, ui } from "../lib/etat.svelte";
   import { jourCourt } from "../lib/format";
   import { md } from "../lib/texte";
 
-  let { onglet }: { onglet: string } = $props();
+  let { onglet, detail = "" }: { onglet: string; detail?: string } = $props();
+  const ouverte = $derived(onglet === "analyses" ? ANALYSES.find((a) => a.id === detail) : undefined);
   let nouvelObjectif = $state(0);
 
   const mois = $derived(totaux().mois);
-  const analyses = [
-    { titre: "Fidélité", texte: "Part du CA conservée d'une année sur l'autre, clients gardés, perdus et nouveaux.", question: "Quelle est la rétention de mes clients ?" },
-    { titre: "Cohortes", texte: "Les clients groupés par année de première commande, et leur CA chaque année.", question: "Cohortes de clients" },
-    { titre: "Segments", texte: "Récence, fréquence et montant de chaque client, et que faire.", question: "Segmente mes clients" },
-    { titre: "Remises à revoir", texte: "Remises plus fortes que pour les clients du même type, et ce qu'elles coûtent.", question: "Quels clients ont des remises trop fortes ?" },
-    { titre: "Marges et prix plancher", texte: "Marge par client, produit ou famille, et ventes sous le prix plancher.", question: "Quelle est ma marge ?" },
-    { titre: "Carnet de commandes", texte: "Commandé et pas encore facturé : à livrer, livré à facturer.", question: "Mon carnet de commandes" },
-    { titre: "Tableau croisé", texte: "Lignes et colonnes au choix, export Excel.", question: "" },
-    { titre: "Questions posées", texte: "Le journal de l'assistant : ce qui a été compris, confirmé, refusé.", question: "" },
-  ];
   const onglets = [
     { id: "ensemble", libelle: "Vue d'ensemble" },
     { id: "objectifs", libelle: "Objectifs" },
@@ -64,19 +56,27 @@
         <p class="calcul">Calcul : {D.chiffre_affaires.calcul ?? `Chiffre d'affaires · du 01/01/${ANNEE} au ${jourCourt(AUJOURDHUI)} · toutes les ventes`}</p>
       </section>
     </div>
-    <p class="discret petit-texte">Dans le produit : carnet de commandes, détail des commandes, remises, marges et prix plancher, avec la période et le détail (client, produit, famille, ville, groupement, commercial) choisis en haut de l'écran.</p>
+    <p class="discret petit-texte">Carnet de commandes, détail des commandes, remises, marges et prix plancher : voir l'onglet Analyses.</p>
 
   {:else if onglet === "equipe"}
     <section class="carte"><AnalyseRust outil="equipe" titre={false} /></section>
 
+  {:else if onglet === "analyses" && ouverte}
+    <div class="ligne">
+      <button class="bouton petit discret" onclick={() => aller("resultats", "analyses")}><Icone nom="gauche" taille={16} /> Analyses</button>
+      <h2 class="espace">{ouverte.titre}</h2>
+      {#if ouverte.question}<button class="bouton petit discret" onclick={() => demander(ouverte.question)}><Icone nom="etincelle" taille={16} /> Demander</button>{/if}
+    </div>
+    <AnalyseOuverte id={ouverte.id} />
+
   {:else if onglet === "analyses"}
     <div class="grille-cartes">
-      {#each analyses as a}
+      {#each ANALYSES as a}
         <section class="carte pile-serree">
           <h2>{a.titre}</h2>
           <p class="second">{a.texte}</p>
           <div class="ligne" style="margin-top: auto">
-            <button class="bouton petit">Ouvrir</button>
+            <button class="bouton petit" onclick={() => aller("resultats", "analyses", a.id)}>Ouvrir</button>
             {#if a.question}<button class="bouton petit discret" onclick={() => demander(a.question)}><Icone nom="etincelle" taille={16} /> Demander</button>{/if}
           </div>
         </section>

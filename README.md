@@ -67,7 +67,7 @@ Pour arriver au même arrondi que pandas, les sommes sont faites sans perte de p
 
 Un écart voulu : la date du jour. La maquette lisait l'horloge au milieu des calculs (visites, objectifs, ruptures, conditions). En Rust, elle est lue une fois et passée au calcul (`Options::aujourdhui`). Le test la fixe au 08/12/2026, la date d'enregistrement des cas.
 
-Pas encore portés : les calculs des pages qui ne sont pas des outils de l'assistant (tournée, agenda, tableau des conditions, liste du catalogue, équipe). Ils viendront avec les écrans, à l'étape 5.
+Les calculs des pages qui ne sont pas des outils de l'assistant (tournée, conditions, catalogue, équipe, objectifs, tableau croisé, lignes de commande) ont leurs propres tests, décrits à l'étape 5.
 
 ## Où en est l'étape 5 : les écrans (11/12/2026)
 
@@ -95,9 +95,11 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Saisie des conditions | Produits > Conditions (nouvelle condition, « Modifier une condition ») et fiche client > Comptes et conditions (nouvelle condition pour ce client, conditions propres au client). Pour tous, un groupement ou un client ; remise sur quantité, sur montant ou unités gratuites ; durée limitée ou non. Contrôles et écriture dans `calculs::saisies`, avec les messages de la maquette |
 | Saisie des produits | Produits > Nouveau produit, et fiche produit > Modifier (ou « Créer la fiche » pour un produit vendu sans fiche) : fiche du catalogue et argumentaire, enregistrés en une fois ; le nom saisi rejoint un produit connu écrit autrement ; « Retirer du catalogue » en deux gestes (les ventes restent). La fiche produit lit sa fiche par Rust : un produit vendu sans fiche s'ouvre, comme dans la maquette |
 | Saisie des fiches clients | Fiche client > Modifier la fiche (champs de la maquette, position GPS, étape datée quand elle change) ; Clients > Nouveau prospect (pas dans la maquette, où les prospects viennent de l'import) ; interlocuteurs, concurrence et incidents modifiables ligne à ligne, avec les règles de la maquette (ligne sans nom, sans concurrent ou sans date écartée, type d'incident inconnu → « Autre ») |
+| Analyses et exports | Tableau de bord > Analyses : chaque carte s'ouvre, comme les pages Commandes et Tableaux et exports de la maquette. Fidélité et cohortes, segments, remises (par axe) et remises à revoir, marges (par axe, les plus faibles d'abord) et ventes sous le prix plancher, carnet de commandes et ses lignes, détail des commandes (état, numéro cherché dans toutes les dates), tableau croisé (axe en lignes, temps ou autre axe en colonnes, montant ou quantité), lignes facturées (5 000 affichées, toutes exportées), questions posées et chiffres de qualité de l'assistant. Tableau croisé et lignes calculés par `calculs::pages::croise` et `lignes` (58 cas identiques à la maquette dans le test des pages) ; journal par `assistant::journal` |
+| Export CSV | « Exporter en CSV » sous chaque tableau : Rust écrit le fichier comme la maquette (`Tableau::en_csv` : « ; », virgule décimale, UTF-8 avec BOM pour Excel), la fenêtre l'enregistre dans Téléchargements |
 | Totaux du tableau de bord | En Rust (`ecrans::tableau_de_bord`), pour toute l'équipe et pour chaque commercial : CA sur 12 mois, marge depuis janvier, clients actifs, nouveaux et perdus, carnet, impayés, risque, mois, segments, familles, hausses et baisses. Vérifiés contre des sommes faites directement sur la base (`cargo test -p shonin -p calculs --test ecrans`) |
 
-Tous les écrans de la maquette sont portés. Reste en prototype dans la fenêtre : les boutons « Exporter en CSV » de la maquette.
+Tous les écrans de la maquette sont portés, exports CSV compris. Les analyses du tableau de bord prennent l'année en cours et le commercial choisi en haut de l'écran : la fenêtre n'a pas le filtre libre (période, client, produit…) de la barre latérale de la maquette ; pour un autre périmètre, l'assistant.
 
 À savoir :
 

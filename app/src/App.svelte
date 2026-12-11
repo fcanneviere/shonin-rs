@@ -89,7 +89,7 @@
       {:else if nav.chemin[0] === "agenda"}<Agenda onglet={nav.chemin[1] ?? "semaine"} />
       {:else if nav.chemin[0] === "produits"}<Produits onglet={nav.chemin[1] ?? "catalogue"} />
       {:else if nav.chemin[0] === "produit"}<FicheProduit nom={nav.chemin[1]} />
-      {:else if nav.chemin[0] === "resultats"}<Resultats onglet={nav.chemin[1] ?? "ensemble"} />
+      {:else if nav.chemin[0] === "resultats"}<Resultats onglet={nav.chemin[1] ?? "ensemble"} detail={nav.chemin[2] ?? ""} />
       {:else if nav.chemin[0] === "reglages"}<Reglages />
       {:else}
         <div class="vide">Page inconnue. <button class="bouton" onclick={() => aller("aujourdhui")}>Revenir à Aujourd'hui</button></div>

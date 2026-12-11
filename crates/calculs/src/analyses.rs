@@ -122,7 +122,7 @@ pub(crate) fn aucune_vente(base: &Base, f: &Filtre) -> R<String> {
     Ok(format!("Aucune vente facturée {}. La base couvre du {} au {}.", periode(f), jour(premiere), jour(derniere)))
 }
 
-pub(crate) fn livraisons_connues(base: &Base) -> R<bool> {
+pub fn livraisons_connues(base: &Base) -> R<bool> {
     Ok(base.ligne("SELECT count(date_livraison) FROM lignes", &[], |r| r.get::<_, i64>(0))? > 0)
 }
 

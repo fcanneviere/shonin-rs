@@ -34,10 +34,10 @@
         <GraphiqueResultat graphique={r.graphique} colonnes={r.tableau.colonnes} lignes={r.tableau.lignes} />
         <details>
           <summary class="petit-texte">Voir le tableau</summary>
-          <TableauResultat colonnes={r.tableau.colonnes} lignes={r.tableau.lignes} />
+          <TableauResultat colonnes={r.tableau.colonnes} lignes={r.tableau.lignes} fichier="{outil}.csv" />
         </details>
       {:else}
-        <TableauResultat colonnes={r.tableau.colonnes} lignes={r.tableau.lignes} />
+        <TableauResultat colonnes={r.tableau.colonnes} lignes={r.tableau.lignes} fichier="{outil}.csv" />
       {/if}
     {/if}
     <p class="calcul"><Icone nom="info" taille={14} /> Calcul : {r.calcul}</p>
