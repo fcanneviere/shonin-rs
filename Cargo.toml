@@ -11,3 +11,5 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.assistant]
 opt-level = 3
+[profile.dev.package.ia]
+opt-level = 3

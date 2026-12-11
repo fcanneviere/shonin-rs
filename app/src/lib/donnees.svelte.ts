@@ -123,6 +123,28 @@ export function analyse(demande: { outil: string; debut: string; fin: string; cl
   return invoke<Analyse>("analyse", { demande });
 }
 
+/** Un message de l'assistant. La conversation reste dans Rust : un clic renvoie le numéro du message et du bouton. */
+export interface MessageAssistant {
+  numero: number; question: string; texte: string;
+  /** Ce qui a été réellement calculé : outil, période, filtres. Seulement avec un résultat. */
+  calcul: string | null;
+  resultat: Omit<Analyse, "calcul"> | null;
+  /** Le nom cité était ambigu : un bouton par possibilité. */
+  choix: string[];
+  /** Analyses à lancer d'un clic. `traduite` : proposée par le modèle, à confirmer. */
+  propositions: string[]; traduite: boolean;
+  demo: boolean;
+}
+
+const commercialChoisi = () => perimetre.commercial ?? null;
+export const poser = (texte: string) => invoke<MessageAssistant>("question", { texte, commercial: commercialChoisi() });
+export const preciser = (numero: number, choix: number) =>
+  invoke<MessageAssistant>("choisir", { numero, choix, commercial: commercialChoisi() });
+export const lancerProposition = (numero: number, choix: number) => invoke<MessageAssistant>("proposer", { numero, choix });
+export const effacerConversation = () => invoke("effacer");
+/** « démarre », « prêt » ou « absent » (avec la raison). */
+export const etatAssistant = () => invoke<{ etat: string; raison: string }>("etat_assistant");
+
 export function dansPerimetre(nom: string): boolean {
   const c = parNom.get(nom);
   return !perimetre.commercial || !c || c.commercial === perimetre.commercial;

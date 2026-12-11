@@ -49,7 +49,7 @@ fn sens(nom: &str) -> &'static str {
 }
 
 /// Texte JSON écrit comme `json.dumps(…, ensure_ascii=False)` : « , » et « : » suivis d'une espace.
-fn json_python(v: &Value) -> String {
+pub fn json_python(v: &Value) -> String {
     match v {
         Value::Array(l) => format!("[{}]", l.iter().map(json_python).collect::<Vec<_>>().join(", ")),
         Value::Object(o) => format!("{{{}}}", o.iter().map(|(k, v)| format!("{}: {}", Value::String(k.clone()), json_python(v))).collect::<Vec<_>>().join(", ")),

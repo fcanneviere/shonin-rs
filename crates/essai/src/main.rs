@@ -6,6 +6,7 @@
 //!                                       `--sortie` écrit les fiches pour `reference/evaluer_fiches.py`
 //!   essai question "<texte>"            le modèle remplit la fiche ; si c'est le CA, Rust le calcule
 //!   essai ecrans                        temps de calcul des données des écrans
+//!   essai journal <base.duckdb> [n]     dernières questions posées à l'assistant, et par où elles sont passées
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -169,6 +170,21 @@ fn ecrans() {
     mesure("prospects", &|| { calculs::suivi::prospects(&base, &annee, &o).unwrap(); });
 }
 
+fn journal(chemin: &Path, combien: usize) {
+    let base = Base::ouvrir(chemin, false).unwrap();
+    let t = base
+        .requete("SELECT strftime(moment, '%d/%m %H:%M'), chemin, outil, duree, question, fiche FROM journal ORDER BY moment DESC LIMIT ?",
+                 &[Box::new(combien as i64)])
+        .unwrap();
+    for l in t.lignes.iter().rev() {
+        let champ = |i: usize| l[i].as_str().map(String::from).unwrap_or_else(|| if l[i].is_null() { "-".into() } else { l[i].to_string() });
+        println!("{}  {:12} {:18} {:>5}  {}", champ(0), champ(1), champ(2), champ(3), champ(4));
+        if !l[5].is_null() {
+            println!("{:>40}fiche : {}", "", champ(5));
+        }
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
@@ -180,6 +196,7 @@ fn main() {
         }
         Some("question") => question(&args[1..].join(" ")),
         Some("ecrans") => ecrans(),
-        _ => eprintln!("essai ca | essai fiches <fichier> [n] [--sortie f.jsonl] | essai question \"<texte>\""),
+        Some("journal") => journal(Path::new(&args[1]), args.get(2).and_then(|n| n.parse().ok()).unwrap_or(20)),
+        _ => eprintln!("essai ca | essai fiches <fichier> [n] [--sortie f.jsonl] | essai question \"<texte>\" | essai ecrans                         | essai journal <base> [n]"),
     }
 }

@@ -4,6 +4,9 @@
 //! La fenêtre Shonin : l'interface demande, Rust calcule sur la base du poste.
 //! Aucun port n'est ouvert : l'interface appelle ces commandes de l'intérieur du programme.
 
+mod conversation;
+mod modele;
+
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -14,13 +17,13 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 /// La base du poste. Une seule connexion, prise à tour de rôle.
-struct Etat {
-    base: Mutex<Base>,
+pub struct Etat {
+    pub base: Mutex<Base>,
 }
 
 type Reponse<T> = Result<T, String>;
 
-fn texte(e: impl std::fmt::Display) -> String {
+pub fn texte(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
@@ -33,7 +36,7 @@ fn chemin_base() -> PathBuf {
 }
 
 /// La date du jour, lue une fois par demande. Une base de démonstration reste à la date de ses données.
-fn aujourdhui(base: &Base) -> Reponse<NaiveDate> {
+pub fn aujourdhui(base: &Base) -> Reponse<NaiveDate> {
     let demo = base.parametre("jour_demo").map_err(texte)?;
     Ok(demo
         .and_then(|j| NaiveDate::parse_from_str(&j, "%Y-%m-%d").ok())
@@ -180,7 +183,13 @@ fn main() {
     };
     tauri::Builder::default()
         .manage(Etat { base: Mutex::new(base) })
-        .invoke_handler(tauri::generate_handler![donnees, preparation, noter_visite, action_faite, analyse, regler])
+        .manage(modele::Modele::demarrer())
+        .manage(conversation::Conversation::default())
+        .invoke_handler(tauri::generate_handler![
+            donnees, preparation, noter_visite, action_faite, analyse, regler,
+            conversation::question, conversation::choisir, conversation::proposer, conversation::effacer,
+            conversation::etat_assistant
+        ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");
 }

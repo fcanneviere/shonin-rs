@@ -1,118 +1,74 @@
 <script lang="ts">
-  // Barre de question. Dans le prototype, les réponses sont simulées à partir des calculs de la maquette.
-  // Dans le produit : lecture par les règles, sinon le modèle remplit une fiche, Rust contrôle et calcule.
+  // Barre de question. Rust lit la question ; s'il doute, le modèle remplit une fiche que Rust contrôle
+  // et que l'utilisateur confirme. Tout chiffre vient d'un calcul de Rust sur la base du poste.
   import Icone from "./Icone.svelte";
-  import { D, AUJOURDHUI, prospectsARelancer } from "./donnees.svelte";
-  import { ui, ouvrirClient, aller } from "./etat.svelte";
-  import { euros, pourcent, variation, jourCourt } from "./format";
+  import TableauResultat from "./TableauResultat.svelte";
+  import { DANS_LA_FENETRE, poser, preciser, lancerProposition, effacerConversation, etatAssistant,
+           type MessageAssistant } from "./donnees.svelte";
+  import { ui } from "./etat.svelte";
   import { md } from "./texte";
-  import { pointCle } from "./preparation";
 
-  interface Message {
-    moi?: string;
-    html?: string;
-    calcul?: string;
-    confirmer?: { libelle: string; suite: () => Message };
-    liens?: { libelle: string; action: () => void }[];
-    attente?: boolean;
-  }
+  type Ligne = { moi: string } | { reponse: MessageAssistant } | { erreur: string };
 
-  let fil = $state<Message[]>([]);
+  let fil = $state<Ligne[]>([]);
+  let attente = $state(false);
+  let modele = $state<{ etat: string; raison: string }>({ etat: "prêt", raison: "" });
   let champ: HTMLInputElement | undefined = $state();
-  const exemples = ["Quel est mon CA cette année ?", "Qui me lâche en ce moment ?", "Je vois les Halles demain, un topo ?",
-    "Ça roule avec la Marmite ?", "Quels prospects relancer ?", "Le stock de comté"];
+  let bas: HTMLDivElement | undefined = $state();
+  const exemples = ["Quel est mon chiffre d'affaires ce trimestre ?", "Quels clients sont en baisse ?", "Où en sont mes objectifs ?",
+    "Quel est mon carnet de commandes ?", "À qui proposer une promotion sur le comté ?"];
 
   $effect(() => {
-    if (ui.assistant) setTimeout(() => champ?.focus(), 30);
+    if (!ui.assistant) return;
+    setTimeout(() => champ?.focus(), 30);
+    if (!DANS_LA_FENETRE) return;
+    // Tant que le modèle démarre, on revérifie : les questions simples marchent déjà.
+    const verifier = () => etatAssistant().then((e) => (modele = e)).catch(() => {});
+    verifier();
+    const minuterie = setInterval(() => { if (modele.etat === "démarre") verifier(); }, 5000);
+    return () => clearInterval(minuterie);
   });
 
-  const sansAccents = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  $effect(() => {
+    fil.length;
+    attente;
+    setTimeout(() => bas?.scrollIntoView({ block: "end" }), 0);
+  });
 
-  /** Le client cité : un mot distinctif de son nom (« Halles », « Marmite », « Moreau »). */
-  function clientCite(q: string) {
-    const mots = new Set(sansAccents(q).split(/[^a-z0-9]+/));
-    const generiques = new Set(["boulangerie", "restaurant", "cafe", "hotel", "traiteur", "le", "la", "les", "du", "de", "des", "au", "l", "chez", "et", "co"]);
-    return D.clients.find((c) => sansAccents(c.nom).split(/[^a-z0-9]+/).some((m) => m.length > 2 && !generiques.has(m) && mots.has(m)));
-  }
+  /** Seul le dernier message garde ses boutons, comme dans la maquette. */
+  const dernier = $derived.by(() => {
+    const l = fil[fil.length - 1];
+    return l && "reponse" in l ? l.reponse.numero : -1;
+  });
 
-  const debutAnnee = `du 01/01/2026 au ${jourCourt(AUJOURDHUI)}`;
-
-  function repondre(question: string): Message {
-    const q = sansAccents(question);
-    const c = clientCite(question);
-    if (/stock|commission|meteo|pleut|prix des concurrents|concurrent.*prix/.test(q)) {
-      return { html: "<p>Je ne peux pas répondre : cette information n'est pas dans votre base. Elle contient les commandes, les fiches clients, le catalogue, les comptes, les visites et les objectifs.</p>" };
+  async function attendre(question: string | null, appel: () => Promise<MessageAssistant>) {
+    if (attente) return;
+    if (question) fil = [...fil, { moi: question }];
+    attente = true;
+    try {
+      fil = [...fil, { reponse: await appel() }];
+    } catch (e) {
+      fil = [...fil, { erreur: String(e) }];
+    } finally {
+      attente = false;
     }
-    if (c && /vois|visite|topo|briefe|propose|prepar|rendez|dejeune/.test(q)) {
-      const point = pointCle(c.nom);
-      return {
-        html: `<p>La préparation de la visite chez <strong>${c.nom}</strong> est prête.${point ? ` En premier : <strong>${point.titre}</strong>.` : ""}</p>`,
-        calcul: "Préparer une visite · situation à la dernière date de la base · " + c.nom,
-        liens: [{ libelle: "Ouvrir la préparation", action: () => { ui.assistant = false; ouvrirClient(c.nom); } },
-                { libelle: "Mode visite", action: () => { ui.assistant = false; ui.modeVisite = c.nom; } }],
-      };
-    }
-    if (c && /doit|impaye|paie|regle|encours/.test(q)) {
-      return {
-        html: (c.echu ?? 0) > 0
-          ? `<p><strong>${euros(c.echu)}</strong> échus et non réglés chez ${c.nom}, sur ${euros(c.encours)} d'encours. Plus ancien retard : ${c.retard} jours.</p>`
-          : `<p>Rien d'échu chez ${c.nom}. Encours : ${euros(c.encours)}.</p>`,
-        calcul: "Impayés · factures non réglées de l'échéancier importé · " + c.nom,
-      };
-    }
-    if (c) {
-      // Question floue sur un client : le modèle interprète, l'utilisateur confirme avant tout chiffre.
-      const calcul = `Chiffre d'affaires · 12 derniers mois et un an plus tôt · ${c.nom}`;
-      return {
-        html: `<p>J'ai compris : <strong>${calcul}</strong>.</p><p>C'est bien ça ? Sinon, reformulez votre question.</p>`,
-        attente: true,
-        confirmer: {
-          libelle: "Oui, lancer ce calcul",
-          suite: () => ({
-            html: `<p><strong>${euros(c.ca12)}</strong> facturés sur 12 mois, contre ${euros(c.ca12_avant)} un an plus tôt (<strong>${pourcent(variation(c.ca12, c.ca12_avant))}</strong>). Dernière commande le ${jourCourt(c.derniere_commande)}.</p>`,
-            calcul,
-            liens: [{ libelle: `Ouvrir la fiche de ${c.nom}`, action: () => { ui.assistant = false; ouvrirClient(c.nom); } }],
-          }),
-        },
-      };
-    }
-    if (/\bca\b|chiffre|vendu|ventes|facture/.test(q)) {
-      return { html: md(D.chiffre_affaires.texte), calcul: `Chiffre d'affaires · ${debutAnnee} · toutes les ventes` };
-    }
-    if (/risque|lache|decroch|inquiet|perdre/.test(q)) {
-      return { html: md(D.risques_resume), calcul: "Clients à risque · situation à la dernière date de la base · tous les clients",
-               liens: [{ libelle: "Voir la liste", action: () => { ui.assistant = false; aller("clients", "liste", "risque"); } }] };
-    }
-    if (/segment|pilier/.test(q)) {
-      return { html: md(D.segments_resume), calcul: "Segments de clients · dernière commande, et commandes et CA des 12 derniers mois · tous les clients" };
-    }
-    if (/prospect|relanc/.test(q)) {
-      const r = prospectsARelancer();
-      return {
-        html: `<p><strong>${r.length} prospects à relancer</strong> : aucun contact depuis 30 jours ou plus, et rien de prévu.</p><ul>${r.map((p) => `<li><strong>${p.Client}</strong> — ${p["Étape"].toLowerCase()}, dernier contact le ${jourCourt(p["Dernier contact"])}</li>`).join("")}</ul>`,
-        calcul: "Prospects · à relancer sans contact depuis 30 jours · tous les prospects",
-      };
-    }
-    if (/objectif|prime|retard|annee/.test(q)) {
-      const o = D.objectifs;
-      return { html: `<ul>${o.slice(0, 4).map((x) => `<li><strong>${x.Objectif}</strong> (${String(x.Statut).toLowerCase()}) : ${x["Réalisé"]} sur ${x.Cible}</li>`).join("")}</ul>`,
-               calcul: "Objectifs · en cours · tous",
-               liens: [{ libelle: "Tous les objectifs", action: () => { ui.assistant = false; aller("resultats", "objectifs"); } }] };
-    }
-    return { html: "<p>Je n'ai pas compris. Essayez par exemple : « Quel est mon CA ce trimestre ? », « Quels clients sont en baisse ? », « Je vois Moreau demain ».</p>" };
   }
 
   function envoyer(texte: string) {
-    if (!texte.trim()) return;
-    fil = [...fil, { moi: texte }, repondre(texte)];
+    const q = texte.trim();
+    if (!q) return;
     ui.question = "";
+    if (!DANS_LA_FENETRE) {
+      fil = [...fil, { moi: q }, { erreur: "L'assistant ne répond que dans la fenêtre Shonin : ce navigateur n'a pas accès à la base." }];
+      return;
+    }
+    attendre(q, () => poser(q));
   }
 
-  function confirmer(i: number) {
-    const m = fil[i];
-    if (!m.confirmer) return;
-    const suite = m.confirmer.suite();
-    fil = [...fil.slice(0, i), { ...m, confirmer: undefined, attente: false }, ...fil.slice(i + 1), suite];
+  async function effacer() {
+    if (attente) return;
+    if (DANS_LA_FENETRE) await effacerConversation();
+    fil = [];
   }
 
   function touche(e: KeyboardEvent) {
@@ -128,7 +84,10 @@
     <form class="saisie" onsubmit={(e) => { e.preventDefault(); envoyer(ui.question); }}>
       <Icone nom="etincelle" taille={22} />
       <input bind:this={champ} bind:value={ui.question} placeholder="Votre question, avec vos mots" aria-label="Votre question" />
-      <button class="bouton principal petit" type="submit">Demander</button>
+      <button class="bouton principal petit" type="submit" disabled={attente}>Demander</button>
+      {#if fil.length}
+        <button class="bouton petit discret" type="button" onclick={effacer} disabled={attente}>Effacer</button>
+      {/if}
       <button class="bouton icone discret" type="button" onclick={() => (ui.assistant = false)} aria-label="Fermer"><Icone nom="fermer" /></button>
     </form>
 
@@ -138,31 +97,55 @@
         <div class="ligne" style="flex-wrap: wrap">
           {#each exemples as e}<button class="pastille" onclick={() => envoyer(e)}>{e}</button>{/each}
         </div>
-        <p class="discret petit-texte" style="margin-top: 16px">
-          Tous les chiffres viennent d'un calcul sur votre base. Quand la question est floue, je vous dis ce que j'ai compris avant de calculer.
-        </p>
       {/if}
-      {#each fil as m, i}
-        {#if m.moi}
-          <div class="moi">{m.moi}</div>
+      {#each fil as l}
+        {#if "moi" in l}
+          <div class="moi">{l.moi}</div>
+        {:else if "erreur" in l}
+          <div class="reponse"><p>{l.erreur}</p></div>
         {:else}
+          {@const m = l.reponse}
           <div class="reponse">
-            <div class="md">{@html m.html}</div>
-            {#if m.confirmer}
-              <div class="ligne">
-                <button class="bouton principal petit" onclick={() => confirmer(i)}><Icone nom="coche" taille={18} /> {m.confirmer.libelle}</button>
-                <button class="bouton petit" onclick={() => champ?.focus()}>Non, je reformule</button>
-              </div>
+            {#if m.resultat}
+              <p><strong>{m.resultat.titre}</strong></p>
+              <div class="md">{@html md(m.resultat.texte)}</div>
+              {#if m.resultat.tableau && m.resultat.tableau.lignes.length}
+                <TableauResultat colonnes={m.resultat.tableau.colonnes} lignes={m.resultat.tableau.lignes} />
+              {/if}
+            {:else}
+              <div class="md">{@html md(m.texte)}</div>
             {/if}
-            {#if m.liens}
+            {#if m.numero === dernier && (m.choix.length || m.propositions.length)}
               <div class="ligne" style="flex-wrap: wrap">
-                {#each m.liens as l}<button class="bouton petit" onclick={l.action}>{l.libelle}</button>{/each}
+                {#each m.choix as c, n}
+                  <button class="bouton petit" disabled={attente} onclick={() => attendre(null, () => preciser(m.numero, n))}>{c}</button>
+                {/each}
+                {#each m.propositions as p, n}
+                  <button class="bouton petit" class:principal={m.traduite} disabled={attente}
+                          onclick={() => attendre(null, () => lancerProposition(m.numero, n))}>
+                    {#if m.traduite}<Icone nom="coche" taille={18} />{/if} {p}
+                  </button>
+                {/each}
+                {#if m.traduite}
+                  <button class="bouton petit" onclick={() => champ?.focus()}>Non, je reformule</button>
+                {/if}
               </div>
             {/if}
-            {#if m.calcul}<p class="calcul"><Icone nom="info" taille={14} /> Calcul : {m.calcul}</p>{/if}
+            {#if m.calcul}
+              <p class="calcul"><Icone nom="info" taille={14} /> {m.demo ? "Données fictives · " : ""}Calcul : {m.calcul}</p>
+            {/if}
           </div>
         {/if}
       {/each}
+      {#if attente}<p class="discret petit-texte">Recherche de la bonne analyse…</p>{/if}
+      {#if modele.etat === "démarre"}
+        <p class="discret petit-texte">L'assistant démarre : les questions libres auront une réponse d'ici une à deux minutes.
+          Les questions simples marchent déjà.</p>
+      {:else if modele.etat === "absent"}
+        <p class="discret petit-texte">Seules les questions simples ont une réponse : {modele.raison}.</p>
+      {/if}
+      <p class="discret petit-texte">Tous les chiffres viennent d'un calcul dans votre base. En cas de doute, l'assistant demande.</p>
+      <div bind:this={bas}></div>
     </div>
   </div>
 {/if}
@@ -170,7 +153,7 @@
 <style>
   .voile { position: fixed; inset: 0; background: rgb(0 0 0 / 30%); z-index: 45; }
   .fenetre {
-    position: fixed; top: 8vh; left: 50%; transform: translateX(-50%); width: min(760px, 94vw); max-height: 80vh;
+    position: fixed; top: 8vh; left: 50%; transform: translateX(-50%); width: min(820px, 94vw); max-height: 80vh;
     z-index: 46; background: var(--surface); border-radius: 16px; box-shadow: var(--ombre-haute); display: flex; flex-direction: column;
   }
   .saisie { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--bord); color: var(--action); }
