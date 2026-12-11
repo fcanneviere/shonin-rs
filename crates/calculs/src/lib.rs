@@ -10,6 +10,7 @@ pub mod conditions;
 pub mod ecrans;
 pub mod outils;
 pub mod suivi;
+pub mod tournee;
 
 use base::{Base, Filtre, Tableau, du_au, pluriel};
 use chrono::{Datelike, Duration, NaiveDate};
