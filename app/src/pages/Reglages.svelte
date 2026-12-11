@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
+  import ImportCommandes from "../lib/ImportCommandes.svelte";
   import { D, regler, DANS_LA_FENETRE } from "../lib/donnees.svelte";
   import { annoncer } from "../lib/etat.svelte";
 
@@ -11,6 +12,8 @@
       annoncer(`Le nom n'a pas été enregistré : ${e}`);
     }
   }
+
+  let importCommandes: ImportCommandes | undefined = $state();
 
   async function enregistrerDepart(texte: string) {
     try {
@@ -44,13 +47,14 @@
     <p class="second">Déposez un fichier CSV ou Excel. Les colonnes sont reconnues et restent modifiables avant l'import. Réimporter le même fichier ne double rien.</p>
     <div class="grille-cartes">
       {#each imports as i}
-        <button class="carte cliquable depot" class:principal={i.principal} onclick={() => annoncer(`Choix du fichier : ${i.titre} (prototype)`)}>
+        <button class="carte cliquable depot" class:principal={i.principal} onclick={() => (i.titre === "Commandes" ? importCommandes?.choisir() : annoncer(`Choix du fichier : ${i.titre} (prototype)`))}>
           <Icone nom="importer" taille={24} />
           <strong>{i.titre}</strong>
           <span class="second petit-texte">{i.texte}</span>
         </button>
       {/each}
     </div>
+    <ImportCommandes bind:this={importCommandes} />
   </section>
 
   <div class="grille-2">
@@ -61,7 +65,7 @@
     </section>
     <section class="carte pile">
       <h2>Données</h2>
-      <p class="second">Votre base est sur ce poste. Une copie est faite chaque jour, les 30 dernières sont gardées.</p>
+      <p class="second">Votre base est sur ce poste. Une copie est faite chaque jour au démarrage, les 7 dernières sont gardées.</p>
       <div class="ligne" style="flex-wrap: wrap">
         <button class="bouton" onclick={() => annoncer("Sauvegarde faite (prototype)")}>Sauvegarder maintenant</button>
         <button class="bouton">Restaurer une sauvegarde</button>

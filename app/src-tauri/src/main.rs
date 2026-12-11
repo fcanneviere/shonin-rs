@@ -5,6 +5,7 @@
 //! Aucun port n'est ouvert : l'interface appelle ces commandes de l'intérieur du programme.
 
 mod conversation;
+mod imports;
 mod modele;
 mod tournees;
 
@@ -204,11 +205,13 @@ fn main() {
         .manage(Etat { base: Mutex::new(base) })
         .manage(modele::Modele::demarrer())
         .manage(conversation::Conversation::default())
+        .manage(imports::FichierLu::default())
         .invoke_handler(tauri::generate_handler![
             donnees, preparation, noter_visite, action_faite, analyse, regler,
             conversation::question, conversation::choisir, conversation::proposer, conversation::effacer,
             conversation::etat_assistant, conversation::outils_simples, conversation::choisir_outil,
-            tournees::tournee, tournees::prevoir_tournee
+            tournees::tournee, tournees::prevoir_tournee,
+            imports::lire_commandes, imports::colonnes_commandes, imports::importer_commandes
         ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");
