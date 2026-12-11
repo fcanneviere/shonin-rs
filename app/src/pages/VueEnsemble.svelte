@@ -18,7 +18,9 @@
 
   const annee = $derived(ventesMoisVisibles().filter((v) => v.annee === ANNEE));
   const caAnnee = $derived(annee.reduce((s, v) => s + v.ca, 0));
-  const margeAnnee = $derived(annee.reduce((s, v) => s + v.marge, 0));
+  // Comme la maquette : la marge ne porte que sur les ventes dont le coût est connu.
+  const margeAnnee = $derived(annee.reduce((s, v) => s + (v.marge ?? 0), 0));
+  const caCout = $derived(annee.reduce((s, v) => s + (v.ca_cout ?? 0), 0));
 
   const impayes = $derived(clients.filter((c) => (c.echu ?? 0) > 0));
   const echu = $derived(impayes.reduce((s, c) => s + (c.echu ?? 0), 0));
@@ -66,7 +68,8 @@
   const evolution = $derived(variation(ca12, ca12Avant));
   const tuiles = $derived([
     { titre: "CA sur 12 mois", valeur: eurosCourt(ca12), detail: `${pourcent(evolution)} sur un an`, sens: evolution, aller: ["resultats", "chiffres"] },
-    { titre: "Marge brute depuis janvier", valeur: pourcent(caAnnee ? (margeAnnee / caAnnee) * 100 : null, false), detail: `${euros(margeAnnee)} sur ${eurosCourt(caAnnee)}`, sens: null, aller: ["resultats", "chiffres"] },
+    { titre: "Marge brute depuis janvier", valeur: pourcent(caCout ? (margeAnnee / caCout) * 100 : null, false),
+      detail: !caCout ? "Coût des produits inconnu" : caCout < caAnnee ? `${euros(margeAnnee)} sur ${eurosCourt(caCout)}, coût connu pour ${pourcent((caCout / caAnnee) * 100, false)} du CA` : `${euros(margeAnnee)} sur ${eurosCourt(caAnnee)}`, sens: null, aller: ["resultats", "chiffres"] },
     { titre: "Clients actifs", valeur: String(actifs.length), detail: `${pluriel(nouveaux, "nouveau", "nouveaux")} · ${pluriel(perdus, "perdu")}`, sens: null, aller: ["clients", "liste"] },
     { titre: "Carnet de commandes", valeur: eurosCourt(carnet), detail: "commandé, pas encore facturé", sens: null, aller: ["resultats", "chiffres"] },
     { titre: "Impayés échus", valeur: eurosCourt(echu), detail: pluriel(impayes.length, "client"), sens: echu > 0 ? -1 : null, aller: ["clients", "liste", "impayes"] },

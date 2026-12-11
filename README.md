@@ -85,8 +85,9 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Tournée | Portée en Rust (`calculs::tournee`) : 52 cas identiques à la maquette (`cargo test --release -p calculs --test tournee`). Page Agenda > Tournée : clients proposés, ordre de passage, carte, clients sur le chemin, visites à prévoir, fichier agenda. Point de départ dans les réglages |
 | Sauvegarde | Au démarrage, base fermée : une copie par jour dans `sauvegardes`, à côté de la base. Les 7 dernières sont gardées. Pour revenir en arrière : fermer Shonin et remettre une copie à la place de `shonin.duckdb` |
 | Journal | Comme la maquette : chemin suivi, fiche, durée, version et empreinte de la consigne. `essai journal <base>` affiche les dernières questions |
+| Import des commandes | Porté en Rust (`crates/import`) : CSV ou Excel, colonnes reconnues, dates, montants et remises, lignes ignorées, modes ajouter ou remplacer. Identique à la maquette sur 5 fichiers (`cargo test -p import`). Réglages > Commandes : choix du fichier, colonnes à corriger, aperçu, puis import. Sur la base fictive, l'import remplace les données fictives |
 
-Pas encore faits : les calculs des pages conditions, catalogue et équipe, et l'import. Le tableau de bord additionne encore dans l'interface les chiffres par client calculés par Rust (CA sur 12 mois, marge, impayés, segments, familles) : à passer en Rust.
+Pas encore faits : les calculs des pages conditions, catalogue et équipe, et les autres imports (clients, catalogue, visites). Le tableau de bord additionne encore dans l'interface les chiffres par client calculés par Rust (CA sur 12 mois, marge, impayés, segments, familles) : à passer en Rust.
 
 À savoir :
 
@@ -94,6 +95,8 @@ Pas encore faits : les calculs des pages conditions, catalogue et équipe, et l'
 - La base écrite par Rust (DuckDB 2.0) ne s'ouvre plus avec la maquette (DuckDB 1.5). L'inverse marche : Rust lit les bases de la maquette.
 - Dans un simple navigateur (`npm run dev`), les écrans prennent les données du prototype et l'assistant ne répond pas.
 - Le fichier agenda d'une tournée porte son heure de création en vraie heure UTC. La maquette y mettait l'heure locale marquée UTC : écart voulu.
+- Les données du prototype (`donnees.json`) avaient deux défauts invisibles sur les données fictives, corrigés comme la maquette : la liste des clients prend aussi les clients des commandes sans fiche, et la marge ne porte que sur les ventes dont le coût est connu (sans coût, pas de taux). Vu en important un vrai fichier.
+- Pour les tests, compiler avec les mêmes paquets que l'application (`cargo test -p shonin -p calculs ...`) : un autre choix de paquets recompile DuckDB (6 à 9 Go de plus dans `target`).
 
 ## Compiler
 

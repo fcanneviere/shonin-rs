@@ -66,8 +66,9 @@ pub fn donnees(base: &Base, aujourdhui: NaiveDate, moi: &str, preparations: bool
         FROM ventes GROUP BY client"))?, "client");
 
     let vide = Value::Null;
+    // Comme la maquette (liste_clients) : les clients des commandes, avec ou sans fiche, et les fiches sans commande.
     let mut clients = Vec::new();
-    for fiche in requete(base, "SELECT * FROM clients ORDER BY nom")? {
+    for fiche in requete(base, "SELECT c.* REPLACE (n.nom AS nom) FROM (SELECT client AS nom FROM lignes UNION SELECT nom FROM clients) n LEFT JOIN clients c ON c.nom = n.nom ORDER BY n.nom")? {
         let nom = fiche["nom"].as_str().unwrap_or_default().to_string();
         let champ = |m: &Map<String, Value>, k: &str| m.get(&nom).and_then(|l| l.get(k)).unwrap_or(&vide).clone();
         let montant = |k: &str| match champ(&ventes, k) {
@@ -166,7 +167,8 @@ pub fn donnees(base: &Base, aujourdhui: NaiveDate, moi: &str, preparations: bool
             FROM ventes WHERE year(date_vente) IN ({an_avant}, {an}) GROUP BY 1 ORDER BY 1"))?,
         "ventes_mois": requete(base, &format!("
             SELECT client, year(date_vente) AS annee, month(date_vente) AS mois, sum(montant)::DOUBLE AS ca,
-                   sum(montant - coalesce(cout_revient, 0))::DOUBLE AS marge
+                   sum(montant) FILTER (cout_revient IS NOT NULL)::DOUBLE AS ca_cout,
+                   sum(montant - cout_revient)::DOUBLE AS marge
             FROM ventes WHERE year(date_vente) IN ({an_avant}, {an}) GROUP BY ALL ORDER BY ALL"))?,
         "ventes_produits": requete(base, &format!("
             SELECT client, produit, famille,

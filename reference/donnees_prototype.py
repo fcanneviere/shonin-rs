@@ -65,7 +65,7 @@ ventes = {x["client"]: x for x in requete(con, f"""
     FROM ventes GROUP BY client""")}
 
 clients = []
-for fiche in requete(con, "SELECT * FROM clients ORDER BY nom"):
+for fiche in requete(con, "SELECT c.* REPLACE (n.nom AS nom) FROM (SELECT client AS nom FROM lignes UNION SELECT nom FROM clients) n LEFT JOIN clients c ON c.nom = n.nom ORDER BY n.nom"):
     nom = fiche["nom"]
     s, r, i, v = segments.get(nom, {}), risques.get(nom, {}), impayes.get(nom, {}), ventes.get(nom, {})
     clients.append({
@@ -133,7 +133,8 @@ donnees = {
         FROM ventes WHERE year(date_vente) IN (2025, 2026) GROUP BY 1 ORDER BY 1"""),
     "ventes_mois": requete(con, """
         SELECT client, year(date_vente) AS annee, month(date_vente) AS mois, sum(montant)::DOUBLE AS ca,
-               sum(montant - coalesce(cout_revient, 0))::DOUBLE AS marge
+               sum(montant) FILTER (cout_revient IS NOT NULL)::DOUBLE AS ca_cout,
+               sum(montant - cout_revient)::DOUBLE AS marge
         FROM ventes WHERE year(date_vente) IN (2025, 2026) GROUP BY ALL ORDER BY ALL"""),
     "ventes_produits": requete(con, f"""
         SELECT client, produit, famille,

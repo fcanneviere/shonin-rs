@@ -35,7 +35,7 @@ interface Donnees {
   visites: Visite[]; contacts: Ligne[]; concurrence: Ligne[]; incidents: Ligne[]; factures: Ligne[];
   produits: Ligne[]; arguments: Ligne[]; operations: Ligne[]; conditions: Ligne[]; objectifs: Ligne[]; prospects: Ligne[];
   ca_mois: { mois: number; ca: number | null; ca_avant: number | null }[];
-  ventes_mois: { client: string; annee: number; mois: number; ca: number; marge: number }[];
+  ventes_mois: { client: string; annee: number; mois: number; ca: number; ca_cout: number | null; marge: number | null }[];
   ventes_produits: { client: string; produit: string; famille: string; ca12: number | null; ca12_avant: number | null; derniere: string }[];
   carnet: { client: string; montant: number }[];
   commandes: {
