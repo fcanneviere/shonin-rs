@@ -1,6 +1,6 @@
 # Référence : ce que la maquette calcule
 
-La version Rust doit redonner ces résultats. Ils viennent de la maquette Python (`C:\dev\Shonin`, étiquette `maquette-1.16`).
+La version Rust doit redonner ces résultats. Ils viennent de la maquette Python, étiquette `maquette-1.16`. Le dépôt de la maquette n'est plus sur le disque. Il est archivé dans `C:\dev\archives\shonin-maquette-1.16.bundle`. Pour le retrouver : `git clone C:/dev/archives/shonin-maquette-1.16.bundle C:/dev/Shonin`.
 
 | Fichier | Contenu |
 |---|---|

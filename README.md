@@ -2,7 +2,7 @@
 
 Application Windows pour les commerciaux de terrain : leurs ventes, leurs clients, leurs visites et un assistant qui répond aux questions. Tout tourne sur le poste, sans internet une fois installé.
 
-Ce projet remplace la maquette Python (dépôt `C:\dev\Shonin`, étiquette `maquette-1.16`). La maquette reste la référence : mêmes définitions métier, mêmes chiffres.
+Ce projet remplace la maquette Python (étiquette `maquette-1.16`, archivée dans `C:\dev\archives\shonin-maquette-1.16.bundle`). La maquette reste la référence : mêmes définitions métier, mêmes chiffres.
 
 ## Décisions
 
