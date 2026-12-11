@@ -17,10 +17,10 @@
 
   const entrees = [
     { id: "aujourdhui", libelle: "Aujourd'hui", icone: "aujourdhui" },
+    { id: "resultats", libelle: "Tableau de bord", icone: "resultats" },
     { id: "clients", libelle: "Clients", icone: "clients" },
     { id: "agenda", libelle: "Agenda", icone: "agenda" },
     { id: "produits", libelle: "Produits", icone: "produits" },
-    { id: "resultats", libelle: "Tableau de bord", icone: "resultats" },
   ];
   // La fiche client se range sous Clients, la fiche produit sous Produits.
   const rubrique = $derived(({ client: "clients", produit: "produits" } as Record<string, string>)[nav.chemin[0]] ?? nav.chemin[0]);
