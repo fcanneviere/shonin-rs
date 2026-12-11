@@ -1072,3 +1072,181 @@ pub fn rappel_visite(base: &Base, client: &str, aujourdhui: NaiveDate) -> R<Stri
     }
     Ok(blocs.join("\n\n"))
 }
+
+// --- Équipe, incidents et concurrence (pages) ---------------------------------------
+
+/// Une ligne par commercial. CA, marge, remise et évolution suivent la période et les filtres ; clients, portefeuille,
+/// encours et couverture valent pour tous les produits ; visites faites sur la période.
+pub fn synthese_commerciaux(base: &Base, f: &Filtre, aujourdhui: NaiveDate) -> R<Tableau> {
+    let tous_produits = Filtre { famille: vec![], produit: vec![], ..f.clone() };
+    let ventes = crate::analyses::par_dimension(base, f, "commercial")?;
+    let fiches = liste_clients(base, &tous_produits, false)?;
+
+    // Chaque bloc donne des colonnes par commercial ; les noms sont réunis comme une fusion complète (triés).
+    let mut lignes: BTreeMap<String, BTreeMap<&str, Value>> = BTreeMap::new();
+    let mut mettre = |nom: String, col: &'static str, v: Value| {
+        lignes.entry(nom).or_default().insert(col, v);
+    };
+    let colonnes_ventes = ["CA", "Part %", "Évolution %", "Marge %", "Remise %"];
+    for l in &ventes.lignes {
+        let nom = texte_de(&l[ventes.col("Commercial")]);
+        for c in colonnes_ventes.iter().filter(|c| ventes.a(c)) {
+            mettre(nom.clone(), c, l[ventes.col(c)].clone());
+        }
+    }
+    // Clients, prospects et carnet de commandes.
+    let (cc, cs, cp) = (fiches.col("Commercial"), fiches.col("Statut"), fiches.col("Carnet de commandes"));
+    let mut par_commercial: BTreeMap<String, (i64, i64, Vec<f64>)> = BTreeMap::new();
+    for l in &fiches.lignes {
+        let e = par_commercial.entry(texte_de(&l[cc])).or_default();
+        if l[cs].as_str() == Some("Prospect") { e.1 += 1 } else { e.0 += 1 }
+        e.2.push(reel(&l[cp]).unwrap_or(0.0));
+    }
+    for (nom, (clients, prospects, carnet)) in par_commercial {
+        mettre(nom.clone(), "Clients", Value::from(clients));
+        mettre(nom.clone(), "Prospects", Value::from(prospects));
+        mettre(nom, "Carnet de commandes", nombre(somme_exacte(carnet.into_iter())));
+    }
+    // Visites faites sur la période.
+    let mut faites: BTreeMap<String, i64> = BTreeMap::new();
+    for v in visites(base, Some(&tous_produits), true, aujourdhui)?.iter().filter(|v| v.etat == "Faite") {
+        *faites.entry(v.par.clone()).or_default() += 1;
+    }
+    for (nom, n) in faites {
+        mettre(nom, "Visites faites", Value::from(n));
+    }
+    // Couverture : les plus gros clients de chaque commercial, qui font ensemble GROS_CLIENTS % de son CA, vus depuis COUVERTURE jours.
+    let mut derniere: BTreeMap<String, NaiveDate> = BTreeMap::new();
+    for v in visites(base, None, false, aujourdhui)?.iter().filter(|v| v.etat == "Faite") {
+        let d = derniere.entry(v.client.clone()).or_insert(v.date);
+        *d = (*d).max(v.date);
+    }
+    let seuil = aujourdhui - Duration::days(COUVERTURE);
+    let (cn, ca) = (fiches.col("Client"), fiches.col("CA 12 mois"));
+    let mut actifs: BTreeMap<String, Vec<(String, f64)>> = BTreeMap::new();
+    for l in fiches.lignes.iter().filter(|l| reel(&l[ca]).unwrap_or(0.0) > 0.0) {
+        actifs.entry(texte_de(&l[cc])).or_default().push((texte_de(&l[cn]), reel(&l[ca]).unwrap_or(0.0)));
+    }
+    for (nom, mut g) in actifs {
+        g.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let total = somme_exacte(g.iter().map(|x| x.1));
+        let mut cumul = 0.0;
+        let mut gros = Vec::new();
+        for (client, montant) in &g {
+            if cumul / total * 100.0 < GROS_CLIENTS {
+                gros.push(client);
+            }
+            cumul += montant;
+        }
+        let vus = gros.iter().filter(|c| derniere.get(c.as_str()).is_some_and(|d| *d >= seuil)).count();
+        mettre(nom, "Gros clients vus %", nombre(vus as f64 / gros.len() as f64 * 100.0));
+    }
+    // Impayés échus.
+    let commercial_de: BTreeMap<String, String> = fiches.lignes.iter().map(|l| (texte_de(&l[cn]), texte_de(&l[cc]))).collect();
+    let comptes_ = comptes(base, Some(f))?;
+    let mut echus: BTreeMap<String, Vec<f64>> = BTreeMap::new();
+    for l in &comptes_.lignes {
+        if let Some(nom) = commercial_de.get(&texte_de(&l[comptes_.col("Client")])) {
+            echus.entry(nom.clone()).or_default().push(reel(&l[comptes_.col("Échu")]).unwrap_or(0.0));
+        }
+    }
+    for (nom, x) in echus {
+        mettre(nom, "Impayés échus", nombre(somme_exacte(x.into_iter())));
+    }
+    // Objectifs en cours à son seul nom, et ceux en retard.
+    let mut retards: BTreeMap<String, (i64, i64)> = BTreeMap::new();
+    for o in liste_objectifs(base)? {
+        if o.portee("commerciaux").len() == 1 && en_cours(base, &o, aujourdhui)? {
+            let r = avancement(base, &o, aujourdhui)?;
+            let e = retards.entry(o.portee("commerciaux")[0].clone()).or_default();
+            e.0 += 1;
+            e.1 += (r.statut == "En retard") as i64;
+        }
+    }
+    for (nom, (n, en_retard)) in retards {
+        mettre(nom.clone(), "Objectifs en cours", Value::from(n));
+        mettre(nom, "Objectifs en retard", Value::from(en_retard));
+    }
+
+    let mut colonnes = vec!["Commercial", "Clients", "Prospects", "CA"];
+    colonnes.extend(["Part %", "Évolution %", "Marge %", "Remise %"].into_iter().filter(|c| ventes.a(c)));
+    colonnes.extend(["Carnet de commandes", "Visites faites", "Gros clients vus %", "Impayés échus", "Objectifs en cours", "Objectifs en retard"]);
+    let mut t = Tableau::new(&colonnes);
+    if lignes.is_empty() {
+        return Ok(Tableau::default());
+    }
+    let zero = ["CA", "Clients", "Prospects", "Carnet de commandes", "Visites faites", "Impayés échus"];
+    for (nom, valeurs) in &lignes {
+        let mut l = vec![Value::String(nom.clone())];
+        for c in &colonnes[1..] {
+            l.push(match valeurs.get(c) {
+                Some(v) => v.clone(),
+                None if zero.contains(c) => if matches!(*c, "Clients" | "Prospects" | "Visites faites") { Value::from(0) } else { nombre(0.0) },
+                None => Value::Null,
+            });
+        }
+        t.lignes.push(l);
+    }
+    if t.valeurs("Impayés échus").all(|v| reel(v) == Some(0.0)) && situation(base)?.is_none() {
+        t.retirer("Impayés échus");
+    }
+    let (c_ca, c_nom) = (t.col("CA"), t.col("Commercial"));
+    t.lignes.sort_by(|a, b| reel(&b[c_ca]).unwrap_or(0.0).total_cmp(&reel(&a[c_ca]).unwrap_or(0.0)));
+    t.lignes.sort_by_key(|l| l[c_nom].as_str() == Some(NON_ATTRIBUE));
+    Ok(t)
+}
+
+/// Incidents non réglés, les plus récents d'abord ; ceux des clients retenus par les filtres de client, ville, groupement ou commercial.
+pub fn incidents_ouverts(base: &Base, f: Option<&Filtre>) -> R<Tableau> {
+    let mut t = base.requete("SELECT id, client, date_incident, type, produit, description, regle FROM incidents \
+                              WHERE NOT coalesce(regle, false) ORDER BY date_incident DESC, id DESC", &[])?;
+    if let Some(f) = f.filter(|f| !(f.client.is_empty() && f.ville.is_empty() && f.groupement.is_empty() && f.commercial.is_empty())) {
+        let gardes: BTreeSet<String> =
+            liste_clients(base, &Filtre { famille: vec![], produit: vec![], ..f.clone() }, false)?.valeurs("Client").map(texte_de).collect();
+        let c = t.col("client");
+        t.lignes.retain(|l| gardes.contains(&texte_de(&l[c])));
+    }
+    Ok(t)
+}
+
+/// Par concurrent : clients qui achètent aussi chez lui, leur CA chez nous sur 12 mois, et ce qu'ils y prennent.
+pub fn tableau_concurrence(base: &Base, f: &Filtre) -> R<Tableau> {
+    let df = base.requete("SELECT client, concurrent, gammes, atout FROM concurrence ORDER BY client, rang", &[])?;
+    let fiches = liste_clients(base, &Filtre { famille: vec![], produit: vec![], ..f.clone() }, false)?;
+    let (fc, fca, fp) = (fiches.col("Client"), fiches.col("CA 12 mois"), fiches.col("Potentiel"));
+    let fiche: BTreeMap<String, (f64, Option<f64>)> =
+        fiches.lignes.iter().map(|l| (texte_de(&l[fc]), (reel(&l[fca]).unwrap_or(0.0), reel(&l[fp])))).collect();
+    #[derive(Default)]
+    struct Groupe { clients: BTreeSet<String>, ca: Vec<f64>, potentiel: Vec<f64>, gammes: Vec<String>, atouts: Vec<String> }
+    let mut groupes: BTreeMap<String, Groupe> = BTreeMap::new();
+    for l in &df.lignes {
+        let client = texte_de(&l[0]);
+        let Some((ca, potentiel)) = fiche.get(&client) else { continue };
+        let g = groupes.entry(texte_de(&l[1])).or_default();
+        g.clients.insert(client);
+        g.ca.push(*ca);
+        g.potentiel.extend(potentiel);
+        for (liste, v) in [(&mut g.gammes, &l[2]), (&mut g.atouts, &l[3])] {
+            if let Some(s) = v.as_str().filter(|s| !s.is_empty()) {
+                if !liste.iter().any(|x| x == s) {
+                    liste.push(s.into());
+                }
+            }
+        }
+    }
+    let mut t = Tableau::new(&["Concurrent", "Clients", "CA 12 mois chez nous", "Potentiel de ces clients", "Produits achetés", "Atouts cités", "Liste"]);
+    if groupes.is_empty() {
+        return Ok(Tableau::default());
+    }
+    for (nom, g) in groupes {
+        t.lignes.push(vec![
+            Value::String(nom), Value::from(g.clients.len()), nombre(somme_exacte(g.ca.into_iter())), nombre(somme_exacte(g.potentiel.into_iter())),
+            Value::String(g.gammes.join(" ; ")), Value::String(g.atouts.join(" ; ")),
+            Value::String(g.clients.into_iter().collect::<Vec<_>>().join(", ")),
+        ]);
+    }
+    t.lignes.sort_by(|a, b| {
+        b[1].as_i64().cmp(&a[1].as_i64()).then(reel(&b[2]).unwrap_or(0.0).total_cmp(&reel(&a[2]).unwrap_or(0.0)))
+    });
+    Ok(t)
+}

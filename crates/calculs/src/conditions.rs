@@ -310,3 +310,49 @@ pub fn par_produit(base: &Base, conditions: &[Condition], produits: &[String], a
     }
     Ok(vues)
 }
+
+// --- Pages ---------------------------------------------------------------------------------
+
+/// Une ligne par condition. Avec `client` : ses commandes face au seuil, et la colonne `avis` (voir `Bilan`).
+pub fn tableau(base: &Base, conditions: &[Condition], client: Option<&str>, aujourdhui: NaiveDate) -> R<base::Tableau> {
+    let mut colonnes = vec!["Condition", "Pour", "Sur", "Avantage", "Validité", "État", "Remarque"];
+    if client.is_some() {
+        colonnes.extend(["Commandes concernées", "Au seuil", "Commande habituelle", "À voir", "avis"]);
+    }
+    colonnes.push("Sous le plancher");
+    let mut t = base::Tableau::new(&colonnes);
+    let texte = |s: Option<String>| s.map_or(Value::Null, Value::String);
+    for c in conditions {
+        let mut l = vec![Value::String(c.libelle.clone()), Value::String(pour_qui(c)), Value::String(perimetre(c)), Value::String(avantage(c)),
+                         Value::String(validite(c)), Value::String(etat(c, aujourdhui).into()), texte(c.remarque.clone())];
+        if let Some(client) = client {
+            let b = bilan(base, client, c)?;
+            let habituel = b.habituel.map(|h| if c.genre == "montant" { euros(h) } else { quantite(h) });
+            l.extend([Value::from(b.commandes), Value::from(b.atteintes), texte(habituel), Value::String(b.phrase), Value::String(b.avis.into())]);
+        }
+        let bas: Vec<String> = sous_plancher(base, c)?.into_iter().map(|(p, _, _)| p).collect();
+        l.push(if bas.is_empty() { Value::Null } else { Value::String(bas.join(", ")) });
+        t.lignes.push(l);
+    }
+    Ok(t)
+}
+
+/// Conditions qui valent pour un client, et ce que ses commandes en font.
+pub fn conditions_client(base: &Base, client: &str, aujourdhui: NaiveDate) -> R<crate::Resultat> {
+    let conditions = applicables(base, client, aujourdhui)?;
+    let titre = format!("Conditions commerciales — {client}");
+    if conditions.is_empty() {
+        return Ok(crate::Resultat::texte(titre, "Aucune condition en cours ou à venir pour ce client, son groupement ou tous les clients."));
+    }
+    let mut t = tableau(base, &conditions, Some(client), aujourdhui)?;
+    let mut phrase = format!("**{}** pour ce client. Chaque seuil se compte sur une commande, les produits du périmètre \
+                              cumulés, et se compare à ses commandes des 12 derniers mois.", nb(conditions.len() as i64, "condition"));
+    let (avis, nom) = (t.col("avis"), t.col("Condition"));
+    let proches: Vec<String> = t.lignes.iter().filter(|l| matches!(l[avis].as_str(), Some("proche" | "regrouper")))
+        .map(|l| sans_markdown(&texte_de(&l[nom]))).collect();
+    if !proches.is_empty() {
+        phrase += &format!(" **Palier à portée** : {}.", proches.join(", "));
+    }
+    t.retirer("avis");
+    Ok(crate::Resultat::avec(titre, phrase, t, &[]))
+}

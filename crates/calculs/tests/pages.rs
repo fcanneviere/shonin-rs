@@ -1,0 +1,104 @@
+//! Les calculs des pages redonnent ceux de la maquette (`reference/attendus/pages.jsonl.gz`, écrit par `reference/exporter_pages.py`) :
+//! synthèse de l'équipe, incidents ouverts, concurrence, conditions d'un client et tableau de toutes les conditions.
+
+use std::io::{BufRead, BufReader};
+use std::path::PathBuf;
+
+use base::{Base, Filtre, Tableau};
+use calculs::{conditions, suivi};
+use chrono::NaiveDate;
+use serde_json::{Value, json};
+
+fn proche(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => {
+            let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());
+            (x - y).abs() <= 1e-9 * x.abs().max(y.abs()).max(1.0)
+        }
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(a, b)| proche(a, b)),
+        (Value::Object(x), Value::Object(y)) => x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| proche(v, w))),
+        _ => a == b,
+    }
+}
+
+fn jour(a: i32, m: u32, j: u32) -> NaiveDate {
+    NaiveDate::from_ymd_opt(a, m, j).unwrap()
+}
+
+fn filtre(nom: &str) -> Filtre {
+    let annee = Filtre::periode(jour(2026, 1, 1), jour(2026, 12, 8));
+    match nom {
+        "tous" => annee,
+        "Claire Morel" => Filtre { commercial: vec![nom.into()], ..annee },
+        "Nantes" => Filtre { ville: vec![nom.into()], ..annee },
+        "produit" => Filtre { famille: vec!["Fromages".into()], ..annee },
+        "trimestre" => Filtre::periode(jour(2026, 9, 1), jour(2026, 11, 30)),
+        "2024" => Filtre::periode(jour(2024, 1, 1), jour(2024, 12, 31)),
+        "vide" => Filtre { client: vec!["Client inconnu".into()], ..annee },
+        _ => panic!("filtre inconnu : {nom}"),
+    }
+}
+
+/// Comme `tableau()` de l'exporteur : rien quand le tableau n'a pas de colonne.
+fn en_json(t: &Tableau) -> Value {
+    if t.colonnes.is_empty() { Value::Null } else { json!({ "colonnes": t.colonnes, "lignes": t.lignes }) }
+}
+
+/// Sans les types pandas. Deux artefacts de la maquette sans effet à l'écran sont ramenés à la forme Rust :
+/// une date passée par `astype(object)` s'écrit « 2026-12-04T00:00:00 », et un tableau vide garde les colonnes internes d'une fusion.
+fn sans_types(v: &Value) -> Value {
+    if v.is_null() || v["lignes"].as_array().is_some_and(|l| l.is_empty()) && v["colonnes"].as_array().is_some_and(|c| c.iter().any(|c| c == "remarque")) {
+        return Value::Null;
+    }
+    let minuit = |x: &Value| match x.as_str().and_then(|s| s.strip_suffix("T00:00:00")) {
+        Some(d) => Value::String(d.into()),
+        None => x.clone(),
+    };
+    let lignes: Vec<Value> = v["lignes"].as_array().unwrap().iter().map(|l| Value::Array(l.as_array().unwrap().iter().map(minuit).collect())).collect();
+    json!({ "colonnes": v["colonnes"], "lignes": lignes })
+}
+
+#[test]
+fn pages_comme_la_maquette() {
+    let racine = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let fichier = std::fs::File::open(racine.join("reference/attendus/pages.jsonl.gz")).expect("lancer reference/exporter_pages.py");
+    let base = Base::en_memoire(true).unwrap();
+    base.executer("SET threads = 1", &[]).ok();
+    let aujourdhui = jour(2026, 12, 8);
+
+    let (mut n, mut ecarts) = (0, Vec::new());
+    for ligne in BufReader::new(flate2::read::GzDecoder::new(fichier)).lines() {
+        let c: Value = serde_json::from_str(&ligne.unwrap()).unwrap();
+        n += 1;
+        let genre = c["genre"].as_str().unwrap();
+        let (quoi, rust, attendu) = match genre {
+            "equipe" | "incidents" | "concurrence" => {
+                let nom = c["filtre"].as_str();
+                let f = nom.map(filtre);
+                let t = match genre {
+                    "equipe" => suivi::synthese_commerciaux(&base, f.as_ref().unwrap(), aujourdhui),
+                    "incidents" => suivi::incidents_ouverts(&base, f.as_ref()),
+                    _ => suivi::tableau_concurrence(&base, f.as_ref().unwrap()),
+                }.unwrap();
+                (format!("{genre} {nom:?}"), en_json(&t), sans_types(&c["tableau"]))
+            }
+            "conditions" => {
+                let client = c["client"].as_str().unwrap();
+                let r = conditions::conditions_client(&base, client, aujourdhui).unwrap();
+                let rust = json!({ "titre": r.titre, "texte": r.texte, "tableau": r.tableau.as_ref().map_or(Value::Null, en_json) });
+                let a = &c["resultat"];
+                (format!("conditions {client}"), rust, json!({ "titre": a["titre"], "texte": a["texte"], "tableau": sans_types(&a["tableau"]) }))
+            }
+            "conditions_toutes" => {
+                let t = conditions::tableau(&base, &conditions::liste(&base).unwrap(), None, aujourdhui).unwrap();
+                ("toutes les conditions".into(), en_json(&t), sans_types(&c["tableau"]))
+            }
+            autre => panic!("cas inconnu : {autre}"),
+        };
+        if !proche(&rust, &attendu) {
+            ecarts.push(format!("{quoi} :\n  rust     : {rust}\n  maquette : {attendu}"));
+        }
+    }
+    assert!(n > 50, "trop peu de cas : {n}");
+    assert!(ecarts.is_empty(), "{} écarts sur {n} cas :\n{}", ecarts.len(), ecarts.join("\n\n"));
+}
