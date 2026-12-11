@@ -86,10 +86,12 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Sauvegarde | Au démarrage, base fermée : une copie par jour dans `sauvegardes`, à côté de la base. Les 7 dernières sont gardées. Pour revenir en arrière : fermer Shonin et remettre une copie à la place de `shonin.duckdb` |
 | Journal | Comme la maquette : chemin suivi, fiche, durée, version et empreinte de la consigne. `essai journal <base>` affiche les dernières questions |
 | Import des commandes | Porté en Rust (`crates/import`) : CSV ou Excel, colonnes reconnues, dates, montants et remises, lignes ignorées, modes ajouter ou remplacer. Identique à la maquette sur 5 fichiers (`cargo test -p import`). Réglages > Commandes : choix du fichier, colonnes à corriger, aperçu, puis import. Sur la base fictive, l'import remplace les données fictives |
+| Autres imports | Fiches clients, interlocuteurs, catalogue, arguments de vente, encours, incidents, concurrence, visites, objectifs et conditions commerciales, portés en Rust (`crates/import/src/fiches.rs`) : colonnes reconnues, cellules lues comme la maquette, noms rapprochés de ceux de la base, puis écriture (fiches complétées, lignes d'un client remplacées, encours remplacé en entier). Identique à la maquette sur 14 fichiers mal tenus (`cargo test -p import --test fiches`). Réglages : chaque tuile ouvre le choix du fichier, les colonnes à corriger, le bilan et l'aperçu. Refusé tant que la base contient les données fictives, comme la maquette |
+| Sauvegardes | Une copie par jour au démarrage, les 7 dernières gardées. Réglages : « Sauvegarder maintenant » ferme la base, la copie et la rouvre ; « Restaurer » remet une copie choisie, après avoir copié la base actuelle (copie « avant restauration », pour revenir en arrière). Pas dans la maquette |
 | Pages équipe et conditions | En Rust (`calculs::pages`) : synthèse de l'équipe (Tableau de bord > Équipe), toutes les conditions (Produits > Conditions, terminées masquées) et conditions d'un client face à ses commandes (fiche > Comptes et conditions). Incidents ouverts et concurrence aussi portés. 59 cas identiques à la maquette (`cargo test -p shonin -p calculs --test pages`) |
 | Totaux du tableau de bord | En Rust (`ecrans::tableau_de_bord`), pour toute l'équipe et pour chaque commercial : CA sur 12 mois, marge depuis janvier, clients actifs, nouveaux et perdus, carnet, impayés, risque, mois, segments, familles, hausses et baisses. Vérifiés contre des sommes faites directement sur la base (`cargo test -p shonin -p calculs --test ecrans`) |
 
-Pas encore faits : le catalogue, et les autres imports (clients, catalogue, visites).
+Pas encore faits : la page du catalogue.
 
 À savoir :
 

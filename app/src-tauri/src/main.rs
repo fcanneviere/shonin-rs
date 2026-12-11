@@ -5,8 +5,10 @@
 //! Aucun port n'est ouvert : l'interface appelle ces commandes de l'intérieur du programme.
 
 mod conversation;
+mod fiches;
 mod imports;
 mod modele;
+mod sauvegardes;
 mod tournees;
 
 use std::path::PathBuf;
@@ -21,6 +23,8 @@ use serde_json::{Value, json};
 /// La base du poste. Une seule connexion, prise à tour de rôle.
 pub struct Etat {
     pub base: Mutex<Base>,
+    /// Le fichier de la base : les sauvegardes le ferment, le copient et le rouvrent.
+    pub chemin: PathBuf,
 }
 
 type Reponse<T> = Result<T, String>;
@@ -63,6 +67,8 @@ async fn donnees(etat: tauri::State<'_, Etat>) -> Reponse<Value> {
     let o = Options { aujourdhui: Some(jour), ..Options::default() };
     d["chiffre_affaires"]["calcul"] = Value::String(calculs::lancer(&base, "chiffre_affaires", &annee, &o).map_err(texte)?.calcul);
     d["depart"] = Value::String(base.parametre("depart").map_err(texte)?.unwrap_or_default());
+    // Données fictives, effacées au premier import des commandes : les autres imports attendent ce moment.
+    d["demo"] = Value::Bool(import::est_demo(&base).map_err(texte)?);
     Ok(d)
 }
 
@@ -206,7 +212,7 @@ async fn regler(etat: tauri::State<'_, Etat>, cle: String, valeur: Option<String
 fn main() {
     let chemin = chemin_base();
     // Copie du jour, base fermée, à côté de la base (dossier « sauvegardes »).
-    let dossier = chemin.parent().map(|d| d.join("sauvegardes")).unwrap_or_else(|| PathBuf::from("sauvegardes"));
+    let dossier = sauvegardes::dossier(&chemin);
     if let Err(e) = base::sauvegarde::sauvegarder(&chemin, &dossier, chrono::Local::now().date_naive(), base::sauvegarde::GARDER) {
         eprintln!("La sauvegarde du jour n'a pas pu se faire dans {} : {e}", dossier.display());
     }
@@ -218,16 +224,19 @@ fn main() {
         }
     };
     tauri::Builder::default()
-        .manage(Etat { base: Mutex::new(base) })
+        .manage(Etat { base: Mutex::new(base), chemin })
         .manage(modele::Modele::demarrer())
         .manage(conversation::Conversation::default())
         .manage(imports::FichierLu::default())
+        .manage(fiches::FichierLu::default())
         .invoke_handler(tauri::generate_handler![
             donnees, preparation, noter_visite, action_faite, analyse, regler,
             conversation::question, conversation::choisir, conversation::proposer, conversation::effacer,
             conversation::etat_assistant, conversation::outils_simples, conversation::choisir_outil,
             tournees::tournee, tournees::prevoir_tournee,
-            imports::lire_commandes, imports::colonnes_commandes, imports::importer_commandes
+            imports::lire_commandes, imports::colonnes_commandes, imports::importer_commandes,
+            fiches::lire_fiches, fiches::revoir_fiches, fiches::importer_fiches,
+            sauvegardes::sauvegarder_maintenant, sauvegardes::sauvegardes, sauvegardes::restaurer_copie
         ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");
