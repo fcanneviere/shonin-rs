@@ -3,6 +3,7 @@
   // et que l'utilisateur confirme. Tout chiffre vient d'un calcul de Rust sur la base du poste.
   import Icone from "./Icone.svelte";
   import TableauResultat from "./TableauResultat.svelte";
+  import GraphiqueResultat from "./GraphiqueResultat.svelte";
   import { DANS_LA_FENETRE, poser, preciser, lancerProposition, effacerConversation, etatAssistant, outilsSimples, choisirOutil,
            type MessageAssistant } from "./donnees.svelte";
   import { ui } from "./etat.svelte";
@@ -117,7 +118,16 @@
               <p><strong>{m.resultat.titre}</strong></p>
               <div class="md">{@html md(m.resultat.texte)}</div>
               {#if m.resultat.tableau && m.resultat.tableau.lignes.length}
-                <TableauResultat colonnes={m.resultat.tableau.colonnes} lignes={m.resultat.tableau.lignes} />
+                {@const t = m.resultat.tableau}
+                {#if m.resultat.graphique}
+                  <GraphiqueResultat graphique={m.resultat.graphique} colonnes={t.colonnes} lignes={t.lignes} />
+                  <details>
+                    <summary class="petit-texte">Voir le tableau</summary>
+                    <TableauResultat colonnes={t.colonnes} lignes={t.lignes} />
+                  </details>
+                {:else}
+                  <TableauResultat colonnes={t.colonnes} lignes={t.lignes} />
+                {/if}
               {/if}
             {:else}
               <div class="md">{@html md(m.texte)}</div>
