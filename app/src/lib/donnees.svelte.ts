@@ -112,6 +112,37 @@ export function prepa(nom: string): Prepa | undefined {
   return p;
 }
 
+/** Relit les données après une saisie, sans changer le périmètre choisi en haut de l'écran. */
+export async function recharger() {
+  if (!DANS_LA_FENETRE) return;
+  Object.assign(D, await invoke<Donnees>("donnees"));
+  parNom = new Map(D.clients.map((c) => [c.nom, c]));
+}
+
+/** Noms présents en base, pour les listes de choix (clé : client, ville, famille, produit, groupement, commercial, operation). */
+export async function nomsConnus(): Promise<Record<string, string[]>> {
+  if (DANS_LA_FENETRE) return invoke("noms_connus");
+  const uniques = (l: (string | null)[]) => [...new Set(l.filter((x): x is string => !!x))].sort();
+  return { client: uniques(D.clients.map((c) => c.nom)), famille: uniques(D.produits.map((p) => p.famille as string | null)),
+           produit: uniques(D.produits.map((p) => p.produit as string | null)), commercial: D.commerciaux };
+}
+
+export type OperationSaisie = { id: number; libelle: string; debut: string | null; fin: string | null; familles: string[]; produits: string[] };
+
+/** Ajoute ou modifie une opération. Rust contrôle la saisie et rend le message à montrer s'il manque quelque chose. */
+export async function enregistrerOperation(operation: OperationSaisie) {
+  if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";
+  await invoke("enregistrer_operation", { operation });
+  await recharger();
+}
+
+/** Supprime un élément saisi : visite, objectif, opération ou condition. */
+export async function supprimer(table: "visites" | "objectifs" | "operations" | "conditions", id: number) {
+  if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";
+  await invoke("supprimer", { table, id });
+  await recharger();
+}
+
 /** Note une visite faite aujourd'hui. Rust complète la visite prévue ce jour, ou en ajoute une. */
 export async function noterVisite(note: { client: string; genre: string; compte_rendu: string; action: string | null; echeance: string | null }) {
   if (DANS_LA_FENETRE) {

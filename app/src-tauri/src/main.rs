@@ -8,6 +8,7 @@ mod conversation;
 mod fiches;
 mod imports;
 mod modele;
+mod saisies;
 mod sauvegardes;
 mod tournees;
 
@@ -275,7 +276,8 @@ fn main() {
             tournees::tournee, tournees::prevoir_tournee,
             imports::lire_commandes, imports::colonnes_commandes, imports::importer_commandes,
             fiches::lire_fiches, fiches::revoir_fiches, fiches::importer_fiches,
-            sauvegardes::sauvegarder_maintenant, sauvegardes::sauvegardes, sauvegardes::restaurer_copie
+            sauvegardes::sauvegarder_maintenant, sauvegardes::sauvegardes, sauvegardes::restaurer_copie,
+            saisies::noms_connus, saisies::enregistrer_operation, saisies::supprimer
         ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");

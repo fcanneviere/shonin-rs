@@ -3,7 +3,8 @@
   // L'écran trie, cherche et affiche ; il ne calcule aucun chiffre.
   import Icone from "../lib/Icone.svelte";
   import AnalyseRust from "../lib/AnalyseRust.svelte";
-  import { D, AUJOURDHUI, DANS_LA_FENETRE, lireCatalogue, lirePageProduit, type Catalogue, type PageProduit } from "../lib/donnees.svelte";
+  import SaisieOperation from "../lib/SaisieOperation.svelte";
+  import { D, AUJOURDHUI, DANS_LA_FENETRE, lireCatalogue, lirePageProduit, type Catalogue, type PageProduit, type OperationSaisie } from "../lib/donnees.svelte";
   import { aller, ouvrirProduit } from "../lib/etat.svelte";
   import { euros, prix, pourcent, jourCourt } from "../lib/format";
 
@@ -17,6 +18,11 @@
   let erreur = $state("");
   let vue = $state<"acheteurs" | "cibles" | "evolution">("acheteurs");
   let operation = $state<number | null>(null);
+  // Saisie d'une opération : `undefined` fermée, `null` nouvelle, sinon celle qu'on modifie.
+  let saisieOp = $state<OperationSaisie | null | undefined>(undefined);
+  const opOuverte = $derived(D.operations.find((o) => o.id === operation));
+  const enSaisie = (o: Record<string, any>): OperationSaisie =>
+    ({ id: o.id, libelle: o.libelle, debut: o.debut, fin: o.fin, familles: o.familles ?? [], produits: o.produits ?? [] });
 
   $effect(() => {
     if (!DANS_LA_FENETRE || onglet !== "catalogue") return;
@@ -31,8 +37,8 @@
   type Ligne = Record<string, string | number | boolean | null>;
   const produits = $derived<Ligne[]>(cat ? cat.lignes.map((l) => Object.fromEntries(cat!.colonnes.map((c, i) => [c, l[i]]))) : []);
   const familles = $derived([...new Set(produits.map((p) => String(p["Famille"] ?? "Sans famille")))].sort());
-  const operationsEnCours = D.operations.filter((o) => o.debut <= AUJOURDHUI && o.fin >= AUJOURDHUI);
-  const conditionsActives = D.conditions.filter((k) => !k.fin || k.fin >= AUJOURDHUI);
+  const operationsEnCours = $derived(D.operations.filter((o) => o.debut <= AUJOURDHUI && o.fin >= AUJOURDHUI));
+  const conditionsActives = $derived(D.conditions.filter((k) => !k.fin || k.fin >= AUJOURDHUI));
   const concerne = (k: Record<string, any>, nom: string, fam: unknown) =>
     (k.produits ?? []).includes(nom) || (k.familles ?? []).includes(fam) || (!k.produits?.length && !k.familles?.length);
 
@@ -57,7 +63,7 @@
 <div class="pile">
   <header class="ligne-large">
     <h1 class="espace">Produits</h1>
-    <button class="bouton"><Icone nom="plus" /> {onglet === "operations" ? "Nouvelle opération" : onglet === "conditions" ? "Nouvelle condition" : "Nouveau produit"}</button>
+    <button class="bouton" onclick={() => { if (onglet === "operations") saisieOp = null; }}><Icone nom="plus" /> {onglet === "operations" ? "Nouvelle opération" : onglet === "conditions" ? "Nouvelle condition" : "Nouveau produit"}</button>
   </header>
 
   <div class="onglets" role="tablist">
@@ -189,13 +195,17 @@
         <section class="carte pile-serree">
           <div class="ligne"><strong class="espace">{o.libelle}</strong><span class="pastille {enCours ? 'verte' : ''}">{enCours ? "En cours" : o.fin < AUJOURDHUI ? "Terminée" : "À venir"}</span></div>
           <span class="second petit-texte">du {jourCourt(o.debut)} au {jourCourt(o.fin)} · {portee(o)}</span>
-          <button class="bouton petit {operation === o.id ? 'principal' : ''}" style="align-self: flex-start"
-            onclick={() => (operation = operation === o.id ? null : o.id)}>Bilan de l'opération</button>
+          <div class="ligne" style="flex-wrap: wrap">
+            <button class="bouton petit {operation === o.id ? 'principal' : ''}"
+              onclick={() => (operation = operation === o.id ? null : o.id)}>Bilan de l'opération</button>
+            <button class="bouton petit discret" onclick={() => (saisieOp = enSaisie(o))}><Icone nom="crayon" taille={16} /> Modifier</button>
+          </div>
         </section>
       {/each}
     </div>
-    {#if operation !== null}
-      {#key operation}
+    {#if opOuverte}
+      <!-- Recalculé si l'opération est modifiée ; disparaît si elle est supprimée. -->
+      {#key JSON.stringify(opOuverte)}
         <section class="carte"><AnalyseRust outil="operation" options={{ id: operation }} /></section>
       {/key}
     {/if}
@@ -205,6 +215,10 @@
     <section class="carte"><AnalyseRust outil="conditions" options={{ terminees }} titre={false} /></section>
   {/if}
 </div>
+
+{#if saisieOp !== undefined}
+  <SaisieOperation operation={saisieOp} fermer={() => (saisieOp = undefined)} />
+{/if}
 
 <style>
   .recherche { flex: 1; max-width: 360px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--bord-fort); border-radius: 8px; padding: 0 12px; background: var(--surface); color: var(--texte-3); }
