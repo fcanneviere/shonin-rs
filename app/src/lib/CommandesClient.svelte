@@ -3,7 +3,7 @@
   import { SvelteSet } from "svelte/reactivity";
   import Icone from "./Icone.svelte";
   import BarresMois from "./BarresMois.svelte";
-  import { D, AUJOURDHUI } from "./donnees.svelte";
+  import { ANNEE, D, AUJOURDHUI } from "./donnees.svelte";
   import { ouvrirProduit } from "./etat.svelte";
   import { euros, prix, pourcent, variation, jourCourt, relatif, ecart, pluriel } from "./format";
 
@@ -36,8 +36,8 @@
     const v = D.ventes_mois.filter((x) => x.client === nom);
     return Array.from({ length: 12 }, (_, i) => ({
       mois: i + 1,
-      ca: v.find((x) => x.annee === 2026 && x.mois === i + 1)?.ca ?? 0,
-      ca_avant: v.find((x) => x.annee === 2025 && x.mois === i + 1)?.ca ?? 0,
+      ca: v.find((x) => x.annee === ANNEE && x.mois === i + 1)?.ca ?? 0,
+      ca_avant: v.find((x) => x.annee === ANNEE - 1 && x.mois === i + 1)?.ca ?? 0,
     }));
   });
 

@@ -3,9 +3,9 @@
   import Jauge from "../lib/Jauge.svelte";
   import BarresMois from "../lib/BarresMois.svelte";
   import VueEnsemble from "./VueEnsemble.svelte";
-  import { D, ventesMoisVisibles } from "../lib/donnees.svelte";
+  import { ANNEE, AUJOURDHUI, D, ventesMoisVisibles } from "../lib/donnees.svelte";
   import { aller, perimetre, ui } from "../lib/etat.svelte";
-  import { euros, pourcent, variation } from "../lib/format";
+  import { euros, pourcent, variation, jourCourt } from "../lib/format";
   import { md } from "../lib/texte";
 
   let { onglet }: { onglet: string } = $props();
@@ -18,8 +18,8 @@
     const v = ventesMoisVisibles();
     return Array.from({ length: 12 }, (_, i) => ({
       mois: i + 1,
-      ca: v.filter((x) => x.annee === 2026 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
-      ca_avant: v.filter((x) => x.annee === 2025 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
+      ca: v.filter((x) => x.annee === ANNEE && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
+      ca_avant: v.filter((x) => x.annee === ANNEE - 1 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
     }));
   });
   const equipe = $derived(
@@ -88,7 +88,7 @@
       <section class="carte">
         <div class="carte-titre"><Icone nom="euro" /><h2>{D.chiffre_affaires.titre}</h2></div>
         <div class="md">{@html md(D.chiffre_affaires.texte)}</div>
-        <p class="calcul">Calcul : Chiffre d'affaires · du 01/01/2026 au 08/12/2026 · toutes les ventes</p>
+        <p class="calcul">Calcul : {D.chiffre_affaires.calcul ?? `Chiffre d'affaires · du 01/01/${ANNEE} au ${jourCourt(AUJOURDHUI)} · toutes les ventes`}</p>
       </section>
     </div>
     <p class="discret petit-texte">Dans le produit : carnet de commandes, détail des commandes, remises, marges et prix plancher, avec la période et le détail (client, produit, famille, ville, groupement, commercial) choisis en haut de l'écran.</p>

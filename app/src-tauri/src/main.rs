@@ -57,6 +57,10 @@ async fn donnees(etat: tauri::State<'_, Etat>) -> Reponse<Value> {
     let base = etat.base.lock().map_err(texte)?;
     let jour = aujourdhui(&base)?;
     let mut d = ecrans::donnees(&base, jour, &moi(&base)?, false).map_err(texte)?;
+    // La ligne « Calcul » du chiffre d'affaires de l'année, tel que Rust l'a calculé.
+    let annee = base::Filtre::periode(NaiveDate::from_ymd_opt(jour.year(), 1, 1).expect("1er janvier"), jour);
+    let o = Options { aujourdhui: Some(jour), ..Options::default() };
+    d["chiffre_affaires"]["calcul"] = Value::String(calculs::lancer(&base, "chiffre_affaires", &annee, &o).map_err(texte)?.calcul);
     d["depart"] = Value::String(base.parametre("depart").map_err(texte)?.unwrap_or_default());
     Ok(d)
 }

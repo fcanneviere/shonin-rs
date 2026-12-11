@@ -5,7 +5,7 @@
   import Jauge from "../lib/Jauge.svelte";
   import Carte from "../lib/Carte.svelte";
   import BarresMois from "../lib/BarresMois.svelte";
-  import { D, AUJOURDHUI, SEGMENTS, couleurSegment, clientsVisibles, ventesMoisVisibles, ventesProduitsVisibles, carnetVisible } from "../lib/donnees.svelte";
+  import { ANNEE, D, AUJOURDHUI, SEGMENTS, couleurSegment, clientsVisibles, ventesMoisVisibles, ventesProduitsVisibles, carnetVisible } from "../lib/donnees.svelte";
   import { aller, ouvrirClient, perimetre } from "../lib/etat.svelte";
   import { euros, eurosCourt, pourcent, variation, jourCourt, ajouterJours, pluriel } from "../lib/format";
 
@@ -16,7 +16,7 @@
   const nouveaux = $derived(clients.filter((c) => c.ca12 > 0 && !c.ca12_avant).length);
   const perdus = $derived(clients.filter((c) => !c.ca12 && c.ca12_avant > 0).length);
 
-  const annee = $derived(ventesMoisVisibles().filter((v) => v.annee === 2026));
+  const annee = $derived(ventesMoisVisibles().filter((v) => v.annee === ANNEE));
   const caAnnee = $derived(annee.reduce((s, v) => s + v.ca, 0));
   const margeAnnee = $derived(annee.reduce((s, v) => s + v.marge, 0));
 
@@ -30,8 +30,8 @@
     const v = ventesMoisVisibles();
     return Array.from({ length: 12 }, (_, i) => ({
       mois: i + 1,
-      ca: v.filter((x) => x.annee === 2026 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
-      ca_avant: v.filter((x) => x.annee === 2025 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
+      ca: v.filter((x) => x.annee === ANNEE && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
+      ca_avant: v.filter((x) => x.annee === ANNEE - 1 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
     }));
   });
 

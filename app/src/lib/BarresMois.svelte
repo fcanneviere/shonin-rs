@@ -1,6 +1,7 @@
 <script lang="ts">
   // CA de chaque mois de l'année, à côté du même mois l'année d'avant.
   import { euros, moisCourts } from "./format";
+  import { ANNEE, AUJOURDHUI } from "./donnees.svelte";
 
   let { mois, hauteur = 220 }: { mois: { mois: number; ca: number; ca_avant: number }[]; hauteur?: number } = $props();
   const max = $derived(Math.max(1, ...mois.flatMap((m) => [m.ca, m.ca_avant])));
@@ -17,7 +18,7 @@
     </div>
   {/each}
 </div>
-<div class="ligne petit-texte"><span class="rond"></span> 2026 <span class="rond avant"></span> 2025 <span class="discret">· décembre 2026 en cours</span></div>
+<div class="ligne petit-texte"><span class="rond"></span> {ANNEE} <span class="rond avant"></span> {ANNEE - 1} <span class="discret">· {moisCourts[Number(AUJOURDHUI.slice(5, 7)) - 1]} {ANNEE} en cours</span></div>
 
 <style>
   .graphe { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; margin-bottom: 8px; }

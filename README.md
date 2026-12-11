@@ -85,7 +85,7 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Tournée | Portée en Rust (`calculs::tournee`) : 52 cas identiques à la maquette (`cargo test --release -p calculs --test tournee`). Page Agenda > Tournée : clients proposés, ordre de passage, carte, clients sur le chemin, visites à prévoir, fichier agenda. Point de départ dans les réglages |
 | Journal | Comme la maquette : chemin suivi, fiche, durée, version et empreinte de la consigne. `essai journal <base>` affiche les dernières questions |
 
-Pas encore faits : les calculs des pages agenda, conditions, catalogue et équipe, l'import et la sauvegarde.
+Pas encore faits : les calculs des pages conditions, catalogue et équipe, l'import et la sauvegarde. Le tableau de bord additionne encore dans l'interface les chiffres par client calculés par Rust (CA sur 12 mois, marge, impayés, segments, familles) : à passer en Rust.
 
 À savoir :
 

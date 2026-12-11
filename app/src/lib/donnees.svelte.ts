@@ -43,13 +43,16 @@ interface Donnees {
     a_facturer: boolean; a_livrer: boolean; montant: number;
     lignes: [string, number | null, number | null, number | null, number][]; // produit, quantité, tarif, remise %, montant
   }[];
-  chiffre_affaires: { titre: string; texte: string }; segments_resume: string; risques_resume: string;
+  /** `calcul` : la ligne « Calcul » de Rust (fenêtre seulement). */
+  chiffre_affaires: { titre: string; texte: string; calcul?: string }; segments_resume: string; risques_resume: string;
   /** Point de départ des tournées, tel qu'écrit dans les réglages (fenêtre seulement). */
   depart?: string;
 }
 
 export const D: Donnees = $state({} as Donnees);
 export let AUJOURDHUI = "";
+/** Année du jour : celle des ventes « de l'année » calculées par Rust. */
+export let ANNEE = 0;
 
 let parNom = new Map<string, Client>();
 export const client = (nom: string) => parNom.get(nom);
@@ -61,6 +64,7 @@ export async function charger() {
     : ((await import("./donnees.json")).default as unknown as Donnees);
   Object.assign(D, brut);
   AUJOURDHUI = D.aujourdhui;
+  ANNEE = Number(AUJOURDHUI.slice(0, 4));
   parNom = new Map(D.clients.map((c) => [c.nom, c]));
   // Le périmètre de départ : moi si je suis l'un des commerciaux, sinon toute l'équipe.
   perimetre.commercial = D.commerciaux.includes(D.moi) ? D.moi : null;
