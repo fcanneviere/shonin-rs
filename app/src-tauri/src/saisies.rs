@@ -160,3 +160,85 @@ pub async fn enregistrer_objectif(etat: tauri::State<'_, Etat>, objectif: Object
     let base = etat.base.lock().map_err(texte)?;
     calculs::saisies::enregistrer_objectif(&base, &o).map_err(texte)
 }
+
+// --- Conditions commerciales ----------------------------------------------------------------
+
+/// Les conditions à modifier, et les listes de la saisie. Avec `client`, seulement les conditions propres à ce client.
+/// Chaque condition : son nom comme dans la maquette (« libellé (pour qui) »), si elle est terminée, et ce qu'il faut pour la modifier.
+#[tauri::command]
+pub async fn conditions_saisies(etat: tauri::State<'_, Etat>, client: Option<String>) -> Reponse<Value> {
+    use calculs::conditions::{etat as etat_condition, liste, pour_qui};
+    let base = etat.base.lock().map_err(texte)?;
+    let jour = aujourdhui(&base)?;
+    let tous: Vec<Value> = liste(&base).map_err(texte)?.into_iter()
+        .filter(|c| client.as_ref().is_none_or(|n| c.client.as_ref() == Some(n)))
+        .map(|c| {
+            let pour = if c.client.is_some() { "client" } else if c.groupement.is_some() { "groupement" } else { "tous" };
+            let gratuite = c.genre == "gratuite";
+            json!({
+                "id": c.id, "nom": format!("{} ({})", c.libelle, pour_qui(&c)), "terminee": etat_condition(&c, jour) == "Terminée",
+                "saisie": {
+                    "id": c.id, "libelle": c.libelle, "pour": pour, "client": c.client, "groupement": c.groupement,
+                    "familles": c.familles, "produits": c.produits, "genre": c.genre, "seuil": c.seuil,
+                    "remise": if gratuite { None } else { Some(c.remise) }, "offerts": if gratuite { Some(c.offerts) } else { None },
+                    "limitee": c.debut.is_some() || c.fin.is_some(), "debut": c.debut.map(|d| d.to_string()), "fin": c.fin.map(|d| d.to_string()),
+                    "remarque": c.remarque,
+                },
+            })
+        }).collect();
+    let noms = assistant::reponse::noms_connus(&base).map_err(texte)?;
+    let tous_noms = |cle: &str| noms.get(cle).cloned().unwrap_or_default();
+    let groupements: Vec<String> = tous_noms("groupement").into_iter().filter(|g| g != calculs::analyses::INDEPENDANTS).collect();
+    Ok(json!({
+        "conditions": tous,
+        "genres": calculs::saisies::GENRES_CONDITION.iter().map(|(code, libelle)| json!({ "code": code, "libelle": libelle })).collect::<Vec<_>>(),
+        "listes": { "groupements": groupements, "clients": tous_noms("client"), "familles": tous_noms("famille"), "produits": tous_noms("produit") },
+        "aujourdhui": jour.to_string(),
+    }))
+}
+
+#[derive(Deserialize)]
+pub struct ConditionSaisie {
+    #[serde(default)]
+    id: i64,
+    libelle: String,
+    /// tous, groupement ou client.
+    pour: String,
+    client: Option<String>,
+    groupement: Option<String>,
+    #[serde(default)]
+    familles: Vec<String>,
+    #[serde(default)]
+    produits: Vec<String>,
+    genre: String,
+    seuil: Option<f64>,
+    remise: Option<f64>,
+    offerts: Option<f64>,
+    #[serde(default)]
+    limitee: bool,
+    debut: Option<NaiveDate>,
+    fin: Option<NaiveDate>,
+    remarque: Option<String>,
+}
+
+/// Ajoute une condition, ou remplace celle qui porte cet identifiant.
+#[tauri::command]
+pub async fn enregistrer_condition(etat: tauri::State<'_, Etat>, condition: ConditionSaisie) -> Reponse<i64> {
+    use calculs::saisies::Pour;
+    let s = condition;
+    let pour = match s.pour.as_str() {
+        "groupement" => Pour::Groupement,
+        "client" => Pour::Client,
+        _ => Pour::Tous,
+    };
+    let c = calculs::conditions::Condition {
+        id: s.id, libelle: s.libelle, client: s.client, groupement: s.groupement, familles: s.familles, produits: s.produits, genre: s.genre,
+        seuil: s.seuil.unwrap_or(0.0), remise: s.remise.unwrap_or(0.0), offerts: s.offerts.unwrap_or(0.0), debut: s.debut, fin: s.fin,
+        remarque: s.remarque,
+    };
+    if let Some(manque) = calculs::saisies::controler_condition(&c, pour, s.limitee) {
+        return Err(manque.into());
+    }
+    let base = etat.base.lock().map_err(texte)?;
+    calculs::saisies::enregistrer_condition(&base, &c, pour, s.limitee).map_err(texte)
+}

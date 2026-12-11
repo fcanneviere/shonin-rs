@@ -1,10 +1,11 @@
-//! Saisies faites dans la fenêtre : opérations commerciales, objectifs, et suppression d'un élément saisi.
+//! Saisies faites dans la fenêtre : opérations commerciales, objectifs, conditions commerciales, et suppression d'un élément saisi.
 //!
 //! Chaque saisie a deux temps, comme dans la maquette (`app.py`) : `controler_…` rend le message à montrer
 //! si la saisie est incomplète, puis `enregistrer_…` ajoute ou remplace l'élément.
 
 use base::Base;
 
+use crate::conditions::Condition;
 use crate::suivi::{MESURES, Objectif, Operation, PORTEES};
 use crate::R;
 
@@ -82,6 +83,71 @@ pub fn enregistrer_objectif(base: &Base, o: &Objectif) -> R<i64> {
     Ok(o.id)
 }
 
+/// Types de condition, et leur nom à l'écran (`base.GENRES_CONDITION` dans la maquette).
+pub const GENRES_CONDITION: [(&str, &str); 3] = [("quantite", "Remise sur quantité"), ("montant", "Remise sur montant"), ("gratuite", "Unités gratuites")];
+
+/// Pour qui vaut une condition : tous les clients, un groupement ou un client (le nom est dans la condition).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Pour {
+    Tous,
+    Groupement,
+    Client,
+}
+
+/// Ce qui manque à une condition, avec les mots de la maquette ; `None` si elle peut être enregistrée.
+/// `limitee` : la durée est limitée, il faut alors les deux dates.
+pub fn controler_condition(c: &Condition, pour: Pour, limitee: bool) -> Option<&'static str> {
+    let nom = |n: &Option<String>| n.as_deref().is_some_and(|x| !x.trim().is_empty());
+    if c.libelle.trim().is_empty() || (pour == Pour::Groupement && !nom(&c.groupement)) || (pour == Pour::Client && !nom(&c.client)) {
+        return Some("Indiquez le nom, et le groupement ou le client choisi.");
+    }
+    if !GENRES_CONDITION.iter().any(|g| g.0 == c.genre) {
+        return Some("Choisissez le type de condition.");
+    }
+    let gratuite = c.genre == "gratuite";
+    if c.seuil.is_nan() || c.seuil <= 0.0 || (!gratuite && (c.remise.is_nan() || c.remise <= 0.0)) || (gratuite && !(c.offerts >= 1.0)) {
+        return Some("Indiquez un seuil et une remise plus grands que zéro.");
+    }
+    if !gratuite && c.remise >= 100.0 {
+        return Some("La remise doit rester sous 100 %.");
+    }
+    if limitee && (c.debut.is_none() || c.fin.is_none()) {
+        return Some("Indiquez les deux dates.");
+    }
+    if let (Some(d), Some(f)) = (c.debut, c.fin) && d > f {
+        return Some("La fin est avant le début.");
+    }
+    None
+}
+
+/// Ajoute la condition (`id` à 0) ou remplace celle qui porte cet identifiant. Rend son identifiant.
+/// Seul le nom qui correspond à `pour` est gardé ; une remise pour les unités gratuites, ou des unités offertes pour une remise, sont ignorées.
+pub fn enregistrer_condition(base: &Base, c: &Condition, pour: Pour, limitee: bool) -> R<i64> {
+    let nom = |n: &Option<String>| n.as_deref().map(str::trim).filter(|x| !x.is_empty()).map(String::from);
+    let client = if pour == Pour::Client { nom(&c.client) } else { None };
+    let groupement = if pour == Pour::Groupement { nom(&c.groupement) } else { None };
+    let gratuite = c.genre == "gratuite";
+    let (debut, fin) = if limitee { (c.debut, c.fin) } else { (None, None) };
+    let valeurs: Vec<Box<dyn base::ToSql>> = vec![
+        Box::new(c.libelle.trim().to_string()), Box::new(client), Box::new(groupement), Box::new(liste(&c.familles)), Box::new(liste(&c.produits)),
+        Box::new(c.genre.clone()), Box::new(c.seuil), Box::new(if gratuite { None } else { Some(c.remise) }),
+        Box::new(if gratuite { Some(c.offerts) } else { None }), Box::new(debut), Box::new(fin),
+        Box::new(c.remarque.as_deref().map(str::trim).filter(|r| !r.is_empty()).map(String::from)),
+    ];
+    let champs = ["libelle", "client", "groupement", "familles", "produits", "genre", "seuil", "remise", "offerts", "debut", "fin", "remarque"];
+    let marque = |c: &str| if matches!(c, "familles" | "produits") { LISTE } else { "?" };
+    if c.id == 0 {
+        let sql = format!("INSERT INTO conditions ({}) VALUES ({}) RETURNING id", champs.join(", "),
+                          champs.iter().map(|c| marque(c)).collect::<Vec<_>>().join(", "));
+        return Ok(base.requete(&sql, &valeurs)?.lignes.first().and_then(|l| l[0].as_i64()).unwrap_or(0));
+    }
+    let mut v = valeurs;
+    v.push(Box::new(c.id));
+    let sql = format!("UPDATE conditions SET {} WHERE id = ?", champs.iter().map(|c| format!("{c} = {}", marque(c))).collect::<Vec<_>>().join(", "));
+    base.executer(&sql, &v)?;
+    Ok(c.id)
+}
+
 /// Supprime un élément saisi. Une table hors de `SAISIES` est refusée.
 pub fn supprimer(base: &Base, table: &str, id: i64) -> R<()> {
     if !SAISIES.contains(&table) {
@@ -157,6 +223,55 @@ mod tests {
         assert_eq!(controler_objectif(&Objectif { cible: 10.0, mesure: "marge".into(), ..o.clone() }), Some("Choisissez la mesure de l'objectif."));
         assert_eq!(controler_objectif(&Objectif { cible: 10.0, libelle: " ".into(), ..o }),
                    Some("Indiquez le nom, la cible et les deux dates de la période."));
+    }
+
+    fn condition(libelle: &str, genre: &str, seuil: f64, remise: f64, offerts: f64) -> Condition {
+        Condition { id: 0, libelle: libelle.into(), client: None, groupement: None, familles: vec![], produits: vec![], genre: genre.into(), seuil,
+                    remise, offerts, debut: None, fin: None, remarque: None }
+    }
+
+    #[test]
+    fn condition_ajoutee_modifiee_puis_supprimee() {
+        use crate::conditions::liste;
+        let base = Base::en_memoire(false).unwrap();
+        // Un 12+1 pour un client : la remise saisie avant de changer de type est ignorée, le groupement aussi.
+        let mut c = Condition { client: Some("Bistrot du Port".into()), groupement: Some("Resto Plus".into()), produits: vec!["Beurre doux 5 kg".into()],
+                                remarque: Some("  ".into()), debut: Some(jour("2027-01-01")), fin: Some(jour("2027-06-30")),
+                                ..condition(" 12+1 beurre ", "gratuite", 12.0, 3.0, 1.0) };
+        assert_eq!(controler_condition(&c, Pour::Client, true), None);
+        c.id = enregistrer_condition(&base, &c, Pour::Client, true).unwrap();
+        let lue = &liste(&base).unwrap()[0];
+        assert_eq!((lue.libelle.as_str(), lue.client.as_deref(), lue.groupement.as_deref(), lue.remise, lue.offerts, lue.remarque.as_deref(), lue.fin),
+                   ("12+1 beurre", Some("Bistrot du Port"), None, 0.0, 1.0, None, Some(jour("2027-06-30"))));
+        let remise: Option<f64> = base.ligne("SELECT remise FROM conditions", &[], |r| r.get(0)).unwrap();
+        assert_eq!(remise, None);
+
+        // Devient une remise sur montant pour tous, sans durée.
+        c.genre = "montant".into();
+        c.seuil = 500.0;
+        enregistrer_condition(&base, &c, Pour::Tous, false).unwrap();
+        let tous = liste(&base).unwrap();
+        assert_eq!((tous.len(), tous[0].client.clone(), tous[0].remise, tous[0].debut), (1, None, 3.0, None));
+        let offerts: Option<f64> = base.ligne("SELECT offerts FROM conditions", &[], |r| r.get(0)).unwrap();
+        assert_eq!(offerts, None);
+
+        supprimer(&base, "conditions", c.id).unwrap();
+        assert!(liste(&base).unwrap().is_empty());
+    }
+
+    #[test]
+    fn condition_incomplete_refusee() {
+        let c = condition("Remise", "quantite", 10.0, 3.0, 0.0);
+        assert_eq!(controler_condition(&c, Pour::Tous, false), None);
+        assert_eq!(controler_condition(&c, Pour::Client, false), Some("Indiquez le nom, et le groupement ou le client choisi."));
+        assert_eq!(controler_condition(&Condition { remise: 0.0, ..c.clone() }, Pour::Tous, false),
+                   Some("Indiquez un seuil et une remise plus grands que zéro."));
+        assert_eq!(controler_condition(&Condition { genre: "gratuite".into(), ..c.clone() }, Pour::Tous, false),
+                   Some("Indiquez un seuil et une remise plus grands que zéro."));
+        assert_eq!(controler_condition(&Condition { debut: Some(jour("2027-01-01")), ..c.clone() }, Pour::Tous, true), Some("Indiquez les deux dates."));
+        assert_eq!(controler_condition(&Condition { debut: Some(jour("2027-02-01")), fin: Some(jour("2027-01-01")), ..c.clone() }, Pour::Tous, true),
+                   Some("La fin est avant le début."));
+        assert_eq!(controler_condition(&Condition { remise: 100.0, ..c }, Pour::Tous, false), Some("La remise doit rester sous 100 %."));
     }
 
     #[test]

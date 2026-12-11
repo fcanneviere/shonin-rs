@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
   import ConditionsClient from "../lib/ConditionsClient.svelte";
+  import GererConditions from "../lib/GererConditions.svelte";
   import CommandesClient from "../lib/CommandesClient.svelte";
   import {
     D, AUJOURDHUI, client as trouver, visitesDuClient, couleurSegment, couleurRisque, prepa,
@@ -329,8 +330,9 @@
         </div>
         <section class="carte">
           <div class="carte-titre"><Icone nom="cible" /><h2>Conditions commerciales</h2></div>
-          <ConditionsClient client={nom} />
-          <button class="bouton petit" style="margin-top: 8px"><Icone nom="plus" taille={18} /> Condition propre au client</button>
+          {#key D.conditions}<ConditionsClient client={nom} />{/key}
+          <p class="discret petit-texte" style="margin: 8px 0">Les conditions d'un groupement ou de tous les clients se modifient dans Produits &gt; Conditions.</p>
+          <GererConditions client={nom} />
         </section>
       </div>
     {/if}

@@ -168,6 +168,30 @@ export async function enregistrerObjectif(objectif: ObjectifSaisie) {
   await recharger();
 }
 
+export type ConditionSaisie = {
+  id: number; libelle: string; pour: "tous" | "groupement" | "client"; client: string | null; groupement: string | null;
+  familles: string[]; produits: string[]; genre: string; seuil: number | null; remise: number | null; offerts: number | null;
+  limitee: boolean; debut: string | null; fin: string | null; remarque: string | null;
+};
+export type ConditionsSaisies = {
+  conditions: { id: number; nom: string; terminee: boolean; saisie: ConditionSaisie }[];
+  genres: { code: string; libelle: string }[];
+  listes: Record<string, string[]>;
+  aujourdhui: string;
+};
+
+/** Conditions à modifier et listes de la saisie. Avec `client`, seulement celles propres à ce client. */
+export function lireConditionsSaisies(client: string | null = null): Promise<ConditionsSaisies> {
+  return invoke("conditions_saisies", { client });
+}
+
+/** Ajoute ou modifie une condition. Rust contrôle la saisie et rend le message à montrer s'il manque quelque chose. */
+export async function enregistrerCondition(condition: ConditionSaisie) {
+  if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";
+  await invoke("enregistrer_condition", { condition });
+  await recharger();
+}
+
 /** Supprime un élément saisi : visite, objectif, opération ou condition. */
 export async function supprimer(table: "visites" | "objectifs" | "operations" | "conditions", id: number) {
   if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";

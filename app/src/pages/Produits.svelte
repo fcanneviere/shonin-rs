@@ -4,6 +4,7 @@
   import Icone from "../lib/Icone.svelte";
   import AnalyseRust from "../lib/AnalyseRust.svelte";
   import SaisieOperation from "../lib/SaisieOperation.svelte";
+  import GererConditions from "../lib/GererConditions.svelte";
   import { D, AUJOURDHUI, DANS_LA_FENETRE, lireCatalogue, lirePageProduit, type Catalogue, type PageProduit, type OperationSaisie } from "../lib/donnees.svelte";
   import { aller, ouvrirProduit } from "../lib/etat.svelte";
   import { euros, prix, pourcent, jourCourt } from "../lib/format";
@@ -20,6 +21,7 @@
   let operation = $state<number | null>(null);
   // Saisie d'une opération : `undefined` fermée, `null` nouvelle, sinon celle qu'on modifie.
   let saisieOp = $state<OperationSaisie | null | undefined>(undefined);
+  let nouvelleCondition = $state(0);
   const opOuverte = $derived(D.operations.find((o) => o.id === operation));
   const enSaisie = (o: Record<string, any>): OperationSaisie =>
     ({ id: o.id, libelle: o.libelle, debut: o.debut, fin: o.fin, familles: o.familles ?? [], produits: o.produits ?? [] });
@@ -63,7 +65,7 @@
 <div class="pile">
   <header class="ligne-large">
     <h1 class="espace">Produits</h1>
-    <button class="bouton" onclick={() => { if (onglet === "operations") saisieOp = null; }}><Icone nom="plus" /> {onglet === "operations" ? "Nouvelle opération" : onglet === "conditions" ? "Nouvelle condition" : "Nouveau produit"}</button>
+    <button class="bouton" onclick={() => { if (onglet === "operations") saisieOp = null; else if (onglet === "conditions") nouvelleCondition++; }}><Icone nom="plus" /> {onglet === "operations" ? "Nouvelle opération" : onglet === "conditions" ? "Nouvelle condition" : "Nouveau produit"}</button>
   </header>
 
   <div class="onglets" role="tablist">
@@ -212,7 +214,11 @@
 
   {:else if onglet === "conditions"}
     <label class="ligne petit-texte"><input type="checkbox" bind:checked={terminees} /> Voir les conditions terminées</label>
-    <section class="carte"><AnalyseRust outil="conditions" options={{ terminees }} titre={false} /></section>
+    <!-- Recalculé après chaque saisie. -->
+    {#key D.conditions}
+      <section class="carte"><AnalyseRust outil="conditions" options={{ terminees }} titre={false} /></section>
+    {/key}
+    <GererConditions nouveau={nouvelleCondition} {terminees} />
   {/if}
 </div>
 
