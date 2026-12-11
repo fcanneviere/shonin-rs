@@ -22,6 +22,7 @@
 
   function cellule(colonne: string, v: unknown): string {
     if (v == null || v === "") return "";
+    if (typeof v === "boolean") return v ? "Oui" : "Non";
     if (colonne === "Mois" && typeof v === "string") return `${v.slice(5, 7)}/${v.slice(0, 4)}`;
     if (DATES.includes(colonne) && typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) return `${v.slice(8, 10)}/${v.slice(5, 7)}/${v.slice(0, 4)}`;
     if (typeof v !== "number") return String(v);

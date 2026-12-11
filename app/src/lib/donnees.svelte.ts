@@ -121,7 +121,8 @@ export interface Analyse {
   titre: string; texte: string; calcul: string; graphique: string[] | null;
   tableau: { colonnes: string[]; lignes: any[][] } | null;
 }
-export function analyse(demande: { outil: string; debut: string; fin: string; client?: string[]; groupement?: string[];
+/** Sans `debut` ni `fin` : l'année en cours, jusqu'à la dernière date de la base. */
+export function analyse(demande: { outil: string; debut?: string; fin?: string; client?: string[]; groupement?: string[];
                                    commercial?: string[]; options?: Record<string, unknown> }) {
   return invoke<Analyse>("analyse", { demande });
 }

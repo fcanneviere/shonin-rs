@@ -13,7 +13,7 @@ use std::sync::Mutex;
 
 use base::{Base, ToSql};
 use calculs::{Options, ecrans};
-use chrono::NaiveDate;
+use chrono::{Datelike, NaiveDate};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -135,8 +135,9 @@ async fn action_faite(etat: tauri::State<'_, Etat>, id: i64, faite: bool) -> Rep
 #[derive(Deserialize)]
 struct Demande {
     outil: String,
-    debut: NaiveDate,
-    fin: NaiveDate,
+    /// Sans période : l'année en cours, jusqu'à la dernière date de la base.
+    debut: Option<NaiveDate>,
+    fin: Option<NaiveDate>,
     #[serde(default)]
     client: Vec<String>,
     #[serde(default)]
@@ -151,7 +152,9 @@ struct Demande {
 #[tauri::command]
 async fn analyse(etat: tauri::State<'_, Etat>, demande: Demande) -> Reponse<Value> {
     let base = etat.base.lock().map_err(texte)?;
-    let mut f = base::Filtre::periode(demande.debut, demande.fin);
+    let derniere = base.bornes().map_err(texte)?.1;
+    let debut = demande.debut.unwrap_or_else(|| NaiveDate::from_ymd_opt(derniere.year(), 1, 1).expect("1er janvier"));
+    let mut f = base::Filtre::periode(debut, demande.fin.unwrap_or(derniere));
     f.client = demande.client;
     f.groupement = demande.groupement;
     f.commercial = demande.commercial;

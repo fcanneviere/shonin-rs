@@ -1,9 +1,10 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
   import TourneeJour from "../lib/TourneeJour.svelte";
-  import { D, AUJOURDHUI, client, visitesVisibles, clientsVisibles, couleurSegment } from "../lib/donnees.svelte";
-  import { aller, ouvrirClient, ui, annoncer } from "../lib/etat.svelte";
-  import { ajouterJours, date, iso, jourBref, jourCourt, relatif, euros, moisCourts } from "../lib/format";
+  import AnalyseRust from "../lib/AnalyseRust.svelte";
+  import { AUJOURDHUI, visitesVisibles } from "../lib/donnees.svelte";
+  import { aller, ouvrirClient, ui } from "../lib/etat.svelte";
+  import { ajouterJours, date, iso, jourBref, jourCourt } from "../lib/format";
 
   let { onglet }: { onglet: string } = $props();
 
@@ -20,17 +21,8 @@
     v.date_visite >= AUJOURDHUI && !v.compte_rendu ? { libelle: "Prévue", couleur: "bleue" }
     : v.compte_rendu ? { libelle: "Faite", couleur: "verte" } : { libelle: "Compte rendu à écrire", couleur: "ambre" };
 
-  const derniereVisite = (nom: string) => visites.filter((v) => v.client === nom && v.date_visite < AUJOURDHUI && v.compte_rendu).map((v) => v.date_visite).sort().at(-1);
-
-  // --- Couverture des gros clients : ceux qui font 80 % du CA, vus depuis 60 jours ? ---
-  const gros = $derived.by(() => {
-    const tries = clientsVisibles().filter((c) => c.ca12 > 0).sort((a, b) => b.ca12 - a.ca12);
-    const total = tries.reduce((s, c) => s + c.ca12, 0);
-    let cumul = 0;
-    return tries.filter((c) => { const garde = cumul < total * 0.8; cumul += c.ca12; return garde; })
-      .map((c) => ({ c, vue: derniereVisite(c.nom) }));
-  });
-  const vus = $derived(gros.filter((g) => g.vue && g.vue >= ajouterJours(AUJOURDHUI, -60)));
+  // --- Couverture des gros clients : calculée par Rust, comme la maquette (curseur de 15 à 180 jours) ---
+  let joursCouverture = $state(60);
 
   const onglets = [
     { id: "semaine", libelle: "Semaine" },
@@ -88,23 +80,13 @@
     <TourneeJour />
 
   {:else if onglet === "couverture"}
-    <section class="carte">
-      <div class="carte-titre"><Icone nom="cible" /><h2>Gros clients vus depuis 60 jours</h2></div>
-      <p><span class="chiffre">{vus.length} sur {gros.length}</span> <span class="second">· les clients qui font ensemble 80 % du CA des 12 derniers mois</span></p>
-      <table class="tableau" style="margin-top: 12px">
-        <thead><tr><th>Client</th><th class="nombre">CA 12 mois</th><th>Dernière visite</th><th></th></tr></thead>
-        <tbody>
-          {#each gros as g (g.c.nom)}
-            {@const ok = g.vue && g.vue >= ajouterJours(AUJOURDHUI, -60)}
-            <tr class="cliquable" onclick={() => ouvrirClient(g.c.nom)}>
-              <td><strong>{g.c.nom}</strong> <span class="discret petit-texte">· {g.c.ville}</span></td>
-              <td class="nombre">{euros(g.c.ca12)}</td>
-              <td>{g.vue ? relatif(g.vue, AUJOURDHUI) : "jamais"}</td>
-              <td>{#if ok}<span class="pastille verte">Vu</span>{:else}<span class="pastille ambre">À voir</span>{/if}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+    <section class="carte pile">
+      <div class="carte-titre"><Icone nom="cible" /><h2 class="espace">Couverture des gros clients</h2></div>
+      <label class="ligne petit-texte">Vu depuis
+        <input type="range" min="15" max="180" step="15" bind:value={joursCouverture} aria-label="Vu depuis, en jours" />
+        <strong>{joursCouverture} jours</strong></label>
+      <p class="discret petit-texte">Gros clients : les plus gros, qui font ensemble 80 % du CA des 12 derniers mois. Un nom ouvre la fiche du client.</p>
+      <AnalyseRust outil="couverture_visites" options={{ jours: joursCouverture }} titre={false} />
     </section>
   {/if}
 </div>
