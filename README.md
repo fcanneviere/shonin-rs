@@ -81,10 +81,10 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Enregistré dans la base | Visites notées, actions faites, nom du commercial |
 | Lecture de la question | En Rust (`crates/assistant`). 388 questions de la maquette : même outil, même période, mêmes filtres, même texte |
 | Fiche du modèle | 176 fiches enregistrées dans la maquette : même suite (proposition, refus, choix) en Rust. Consigne et format identiques au caractère près |
-| Assistant dans la fenêtre | Questions, choix d'un nom ambigu, propositions à confirmer, ligne « Calcul ». Le modèle tourne dans son propre fil, chargé au démarrage ; sans fichier de modèle, les questions simples marchent encore |
+| Assistant dans la fenêtre | Questions, choix d'un nom ambigu, propositions à confirmer, « Choisir l'analyse moi-même », ligne « Calcul ». Le modèle tourne dans son propre fil, chargé au démarrage ; sans fichier de modèle, les questions simples marchent encore |
 | Journal | Comme la maquette : chemin suivi, fiche, durée, version et empreinte de la consigne. `essai journal <base>` affiche les dernières questions |
 
-Pas encore faits : les graphiques dans les réponses de l'assistant, « Choisir l'analyse moi-même », les calculs des pages tournée, agenda, conditions, catalogue et équipe, l'import et la sauvegarde.
+Pas encore faits : les graphiques dans les réponses de l'assistant, les calculs des pages tournée, agenda, conditions, catalogue et équipe, l'import et la sauvegarde.
 
 À savoir :
 
