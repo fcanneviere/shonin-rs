@@ -83,9 +83,10 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Fiche du modèle | 176 fiches enregistrées dans la maquette : même suite (proposition, refus, choix) en Rust. Consigne et format identiques au caractère près |
 | Assistant dans la fenêtre | Questions, choix d'un nom ambigu, propositions à confirmer, « Choisir l'analyse moi-même », graphiques et tableaux mis en forme comme la maquette, ligne « Calcul ». Le modèle tourne dans son propre fil, chargé au démarrage ; sans fichier de modèle, les questions simples marchent encore |
 | Tournée | Portée en Rust (`calculs::tournee`) : 52 cas identiques à la maquette (`cargo test --release -p calculs --test tournee`). Page Agenda > Tournée : clients proposés, ordre de passage, carte, clients sur le chemin, visites à prévoir, fichier agenda. Point de départ dans les réglages |
+| Sauvegarde | Au démarrage, base fermée : une copie par jour dans `sauvegardes`, à côté de la base. Les 7 dernières sont gardées. Pour revenir en arrière : fermer Shonin et remettre une copie à la place de `shonin.duckdb` |
 | Journal | Comme la maquette : chemin suivi, fiche, durée, version et empreinte de la consigne. `essai journal <base>` affiche les dernières questions |
 
-Pas encore faits : les calculs des pages conditions, catalogue et équipe, l'import et la sauvegarde. Le tableau de bord additionne encore dans l'interface les chiffres par client calculés par Rust (CA sur 12 mois, marge, impayés, segments, familles) : à passer en Rust.
+Pas encore faits : les calculs des pages conditions, catalogue et équipe, et l'import. Le tableau de bord additionne encore dans l'interface les chiffres par client calculés par Rust (CA sur 12 mois, marge, impayés, segments, familles) : à passer en Rust.
 
 À savoir :
 

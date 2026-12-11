@@ -188,6 +188,11 @@ async fn regler(etat: tauri::State<'_, Etat>, cle: String, valeur: Option<String
 
 fn main() {
     let chemin = chemin_base();
+    // Copie du jour, base fermée, à côté de la base (dossier « sauvegardes »).
+    let dossier = chemin.parent().map(|d| d.join("sauvegardes")).unwrap_or_else(|| PathBuf::from("sauvegardes"));
+    if let Err(e) = base::sauvegarde::sauvegarder(&chemin, &dossier, chrono::Local::now().date_naive(), base::sauvegarde::GARDER) {
+        eprintln!("La sauvegarde du jour n'a pas pu se faire dans {} : {e}", dossier.display());
+    }
     let base = match Base::ouvrir(&chemin, true) {
         Ok(b) => b,
         Err(e) => {

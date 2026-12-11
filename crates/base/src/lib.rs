@@ -4,6 +4,7 @@
 //! des analyses est la dernière date de commande ou de facture de la base (`bornes`).
 
 mod format;
+pub mod sauvegarde;
 pub mod tableau;
 
 use std::path::Path;
