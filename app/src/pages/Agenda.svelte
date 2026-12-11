@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
+  import TourneeJour from "../lib/TourneeJour.svelte";
   import { D, AUJOURDHUI, client, visitesVisibles, clientsVisibles, couleurSegment } from "../lib/donnees.svelte";
   import { aller, ouvrirClient, ui, annoncer } from "../lib/etat.svelte";
   import { ajouterJours, date, iso, jourBref, jourCourt, relatif, euros, moisCourts } from "../lib/format";
@@ -19,30 +20,7 @@
     v.date_visite >= AUJOURDHUI && !v.compte_rendu ? { libelle: "Prévue", couleur: "bleue" }
     : v.compte_rendu ? { libelle: "Faite", couleur: "verte" } : { libelle: "Compte rendu à écrire", couleur: "ambre" };
 
-  // --- Tournée : ordre de passage à vol d'oiseau majoré de 30 %, 50 km/h, 45 min par visite (règles de la maquette) ---
-  let jourTournee = $state(AUJOURDHUI);
-  const etapes = $derived(visites.filter((v) => v.date_visite === jourTournee).sort((a, b) => (a.heure ?? "").localeCompare(b.heure ?? "")));
-  function km(a: { latitude: number | null; longitude: number | null }, b: { latitude: number | null; longitude: number | null }) {
-    if (a.latitude == null || b.latitude == null) return 0;
-    const r = Math.PI / 180, dLat = (b.latitude - a.latitude) * r, dLon = (b.longitude! - a.longitude!) * r;
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.latitude * r) * Math.cos(b.latitude * r) * Math.sin(dLon / 2) ** 2;
-    return 6371 * 2 * Math.asin(Math.sqrt(h)) * 1.3;
-  }
-  const trajets = $derived(etapes.map((v, i) => (i ? km(client(etapes[i - 1].client)!, client(v.client)!) : 0)));
-  const totalKm = $derived(trajets.reduce((s, x) => s + x, 0));
-  const villesDuJour = $derived(new Set(etapes.map((v) => client(v.client)?.ville)));
   const derniereVisite = (nom: string) => visites.filter((v) => v.client === nom && v.date_visite < AUJOURDHUI && v.compte_rendu).map((v) => v.date_visite).sort().at(-1);
-  const suggestions = $derived(
-    clientsVisibles()
-      .filter((c) => villesDuJour.has(c.ville) && !etapes.some((v) => v.client === c.nom))
-      .map((c) => ({
-        c,
-        raison: c.risque === "Élevé" ? "décroche" : c.segment === "À reconquérir" ? "à reconquérir" : (c.echu ?? 0) > 0 ? "impayé"
-          : c.prospect ? "prospect" : c.segment === "Piliers" ? "gros client" : null,
-      }))
-      .filter((x) => x.raison)
-      .slice(0, 5),
-  );
 
   // --- Couverture des gros clients : ceux qui font 80 % du CA, vus depuis 60 jours ? ---
   const gros = $derived.by(() => {
@@ -107,52 +85,7 @@
     <p class="discret petit-texte">Vue mois, et la liste de la période pour modifier une visite, comme dans la maquette.</p>
 
   {:else if onglet === "tournee"}
-    <div class="grille-2">
-      <section class="carte">
-        <div class="carte-titre">
-          <Icone nom="tournee" /><h2>Tournée du {jourBref(jourTournee)}</h2>
-          <input type="date" class="champ" style="width: auto" bind:value={jourTournee} min={AUJOURDHUI} aria-label="Jour de la tournée" />
-        </div>
-        {#if !etapes.length}
-          <p class="vide">Aucune visite prévue ce jour. Ajoutez des clients depuis les suggestions.</p>
-        {:else}
-          <p class="second">{etapes.length} étapes · environ <strong>{Math.round(totalKm)} km</strong> · départ du premier client</p>
-          <ol class="etapes">
-            {#each etapes as v, i (v.id)}
-              {@const c = client(v.client)}
-              {#if i}<li class="trajet discret petit-texte"><Icone nom="tournee" taille={14} /> {Math.round(trajets[i])} km · {Math.round((trajets[i] / 50) * 60)} min</li>{/if}
-              <li class="etape">
-                <span class="numero">{i + 1}</span>
-                <div class="espace">
-                  <button class="lien" onclick={() => ouvrirClient(v.client)}><strong>{v.client}</strong></button>
-                  <div class="discret petit-texte">{v.heure ?? ""} · {c?.adresse}, {c?.ville}</div>
-                </div>
-                {#if c?.segment}<span class="pastille {couleurSegment(c.segment)}">{c.segment}</span>{/if}
-              </li>
-            {/each}
-          </ol>
-          <div class="ligne" style="margin-top: 12px; flex-wrap: wrap">
-            <button class="bouton principal" onclick={() => annoncer("Visites prévues (prototype : rien n'est enregistré)")}><Icone nom="coche" /> Prévoir ces visites</button>
-            <button class="bouton" onclick={() => annoncer("Fichier .ics prêt pour Outlook (prototype)")}><Icone nom="agenda" /> Ouvrir dans Outlook</button>
-          </div>
-        {/if}
-        <p class="discret petit-texte" style="margin-top: 12px">Distances à vol d'oiseau majorées de 30 %, à 50 km/h, 45 minutes par visite : un ordre de grandeur, sans internet.</p>
-      </section>
-
-      <section class="carte">
-        <div class="carte-titre"><Icone nom="etincelle" /><h2>À voir sur le chemin</h2></div>
-        {#if !suggestions.length}<p class="discret">Aucune suggestion pour ce jour.</p>{/if}
-        {#each suggestions as s (s.c.nom)}
-          <div class="tache">
-            <div class="espace">
-              <button class="lien" onclick={() => ouvrirClient(s.c.nom)}><strong>{s.c.nom}</strong></button>
-              <div class="discret petit-texte">{s.c.ville} · {s.raison}{s.c.derniere_commande ? ` · dernière commande ${relatif(s.c.derniere_commande, AUJOURDHUI)}` : ""}</div>
-            </div>
-            <button class="bouton petit" onclick={() => annoncer(`${s.c.nom} ajouté à la tournée (prototype)`)}><Icone nom="plus" taille={18} /> Ajouter</button>
-          </div>
-        {/each}
-      </section>
-    </div>
+    <TourneeJour />
 
   {:else if onglet === "couverture"}
     <section class="carte">
@@ -187,11 +120,6 @@
   .evenement.ambre { border-left-color: var(--ambre); background: var(--ambre-doux); }
   .evenement.action-due { border-left-style: dashed; }
   .evenement.retard { border-left-color: var(--rouge); background: var(--rouge-doux); }
-  .etapes { list-style: none; margin: 12px 0 0; padding: 0; }
-  .etape { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
-  .numero { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--action); color: var(--sur-action); font-weight: 700; flex: none; }
-  .trajet { display: flex; align-items: center; gap: 6px; padding: 2px 0 2px 44px; }
-  .tache { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--bord); }
   .lien { background: none; border: none; padding: 0; cursor: pointer; color: inherit; text-align: left; }
   .lien:hover { color: var(--action); text-decoration: underline; }
 </style>

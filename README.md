@@ -82,15 +82,17 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Lecture de la question | En Rust (`crates/assistant`). 388 questions de la maquette : même outil, même période, mêmes filtres, même texte |
 | Fiche du modèle | 176 fiches enregistrées dans la maquette : même suite (proposition, refus, choix) en Rust. Consigne et format identiques au caractère près |
 | Assistant dans la fenêtre | Questions, choix d'un nom ambigu, propositions à confirmer, « Choisir l'analyse moi-même », graphiques et tableaux mis en forme comme la maquette, ligne « Calcul ». Le modèle tourne dans son propre fil, chargé au démarrage ; sans fichier de modèle, les questions simples marchent encore |
+| Tournée | Portée en Rust (`calculs::tournee`) : 52 cas identiques à la maquette (`cargo test --release -p calculs --test tournee`). Page Agenda > Tournée : clients proposés, ordre de passage, carte, clients sur le chemin, visites à prévoir, fichier agenda. Point de départ dans les réglages |
 | Journal | Comme la maquette : chemin suivi, fiche, durée, version et empreinte de la consigne. `essai journal <base>` affiche les dernières questions |
 
-Pas encore faits : les calculs des pages tournée, agenda, conditions, catalogue et équipe, l'import et la sauvegarde.
+Pas encore faits : les calculs des pages agenda, conditions, catalogue et équipe, l'import et la sauvegarde.
 
 À savoir :
 
 - Pendant que le modèle lit une question (4 à 5 s), la base est occupée : un autre écran qui la demande attend.
 - La base écrite par Rust (DuckDB 2.0) ne s'ouvre plus avec la maquette (DuckDB 1.5). L'inverse marche : Rust lit les bases de la maquette.
 - Dans un simple navigateur (`npm run dev`), les écrans prennent les données du prototype et l'assistant ne répond pas.
+- Le fichier agenda d'une tournée porte son heure de création en vraie heure UTC. La maquette y mettait l'heure locale marquée UTC : écart voulu.
 
 ## Compiler
 

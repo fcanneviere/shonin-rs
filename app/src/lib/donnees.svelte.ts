@@ -44,6 +44,8 @@ interface Donnees {
     lignes: [string, number | null, number | null, number | null, number][]; // produit, quantité, tarif, remise %, montant
   }[];
   chiffre_affaires: { titre: string; texte: string }; segments_resume: string; risques_resume: string;
+  /** Point de départ des tournées, tel qu'écrit dans les réglages (fenêtre seulement). */
+  depart?: string;
 }
 
 export const D: Donnees = $state({} as Donnees);
@@ -111,6 +113,7 @@ export async function marquerFaite(id: number, faite = true) {
 export async function regler(cle: "commercial" | "depart", valeur: string | null) {
   if (DANS_LA_FENETRE) await invoke("regler", { cle, valeur });
   if (cle === "commercial") D.moi = valeur ?? "";
+  if (cle === "depart") D.depart = valeur ?? "";
 }
 
 /** Une analyse calculée par Rust, avec sa ligne « Calcul ». Seulement dans la fenêtre. */
@@ -147,6 +150,32 @@ export const outilsSimples = () => invoke<{ nom: string; libelle: string; aide: 
 export const choisirOutil = (outil: string) => invoke<MessageAssistant>("choisir_outil", { outil, commercial: commercialChoisi() });
 /** « démarre », « prêt » ou « absent » (avec la raison). */
 export const etatAssistant = () => invoke<{ etat: string; raison: string }>("etat_assistant");
+
+/** Une tournée calculée par Rust (`calculs::tournee`), comme la page Tournée de la maquette. */
+export interface Tournee {
+  depart: string; depart_lu: boolean; retour: boolean;
+  proposes: { client: string; pourquoi: string; ville: string | null; ca12: number }[];
+  choisis: string[];
+  etapes: { ordre: number; client: string; ville: string | null; arrivee: string; trajet_km: number; telephone: string | null;
+            contact: string | null; latitude: number; longitude: number }[];
+  sans: string[];
+  total: { km: number; minutes: number; fin: string | null };
+  chemin: { client: string; statut: string; ville: string | null; ca12: number; km: number; pres: string }[];
+  agenda: string | null;
+  noms: string[];
+  regles: { detour: number; vitesse: number; visite: number; proche: number; couverture: number };
+}
+/** `clients` absent : les six premiers clients proposés. */
+export const calculerTournee = (jour: string, heure: string, retour: boolean, clients: string[] | null) =>
+  invoke<Tournee>("tournee", { demande: { jour, heure, retour, clients, commercial: commercialChoisi() } });
+
+/** Prévoit une visite chez chaque client de la tournée, sauf s'il en a déjà une ce jour-là. Rend le nombre ajouté. */
+export async function prevoirTournee(jour: string, clients: string[]) {
+  const r = await invoke<{ ajoutees: number; visites: Visite[] }>("prevoir_tournee", { jour, clients });
+  D.visites = r.visites;
+  for (const c of clients) delete D.preparations[c];
+  return r.ajoutees;
+}
 
 export function dansPerimetre(nom: string): boolean {
   const c = parNom.get(nom);

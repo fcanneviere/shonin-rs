@@ -6,6 +6,7 @@
 
 mod conversation;
 mod modele;
+mod tournees;
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -44,7 +45,7 @@ pub fn aujourdhui(base: &Base) -> Reponse<NaiveDate> {
 }
 
 /// Le commercial qui utilise le poste (réglage « commercial », comme la maquette).
-fn moi(base: &Base) -> Reponse<String> {
+pub fn moi(base: &Base) -> Reponse<String> {
     let nom = base.parametre("commercial").map_err(texte)?;
     let demo = base.parametre("jour_demo").map_err(texte)?.is_some();
     Ok(nom.unwrap_or_else(|| if demo { "Claire Morel".into() } else { String::new() }))
@@ -55,7 +56,9 @@ fn moi(base: &Base) -> Reponse<String> {
 async fn donnees(etat: tauri::State<'_, Etat>) -> Reponse<Value> {
     let base = etat.base.lock().map_err(texte)?;
     let jour = aujourdhui(&base)?;
-    ecrans::donnees(&base, jour, &moi(&base)?, false).map_err(texte)
+    let mut d = ecrans::donnees(&base, jour, &moi(&base)?, false).map_err(texte)?;
+    d["depart"] = Value::String(base.parametre("depart").map_err(texte)?.unwrap_or_default());
+    Ok(d)
 }
 
 /// La préparation de la visite d'un client, calculée quand l'interface l'affiche.
@@ -168,8 +171,12 @@ async fn regler(etat: tauri::State<'_, Etat>, cle: String, valeur: Option<String
     if !["commercial", "depart"].contains(&cle.as_str()) {
         return Err(format!("réglage inconnu : {cle}"));
     }
+    let valeur = valeur.as_deref().map(str::trim).filter(|v| !v.is_empty());
+    if cle == "depart" && valeur.is_some_and(|v| calculs::tournee::lire_position(v).is_none()) {
+        return Err("Position illisible. Écrivez la latitude puis la longitude, séparées par une virgule : 47.21840, -1.55360.".into());
+    }
     let base = etat.base.lock().map_err(texte)?;
-    base.regler(&cle, valeur.as_deref().map(str::trim).filter(|v| !v.is_empty())).map_err(texte)
+    base.regler(&cle, valeur).map_err(texte)
 }
 
 fn main() {
@@ -188,7 +195,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             donnees, preparation, noter_visite, action_faite, analyse, regler,
             conversation::question, conversation::choisir, conversation::proposer, conversation::effacer,
-            conversation::etat_assistant, conversation::outils_simples, conversation::choisir_outil
+            conversation::etat_assistant, conversation::outils_simples, conversation::choisir_outil,
+            tournees::tournee, tournees::prevoir_tournee
         ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");
