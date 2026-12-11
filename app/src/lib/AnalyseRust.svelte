@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Une analyse calculée par Rust sur le filtre de l'écran (l'année en cours, le commercial choisi, et le client s'il est donné),
+  // Une analyse calculée par Rust sur le filtre de l'écran (l'année en cours, le commercial choisi, et le client ou le produit s'il est donné),
   // affichée comme dans l'assistant : texte, graphique, tableau et ligne « Calcul ».
   import Icone from "./Icone.svelte";
   import TableauResultat from "./TableauResultat.svelte";
@@ -8,15 +8,15 @@
   import { perimetre } from "./etat.svelte";
   import { md } from "./texte";
 
-  let { outil, options = {}, titre = true, client = "" }: { outil: string; options?: Record<string, unknown>; titre?: boolean; client?: string } =
-    $props();
+  let { outil, options = {}, titre = true, client = "", produit = "" }:
+    { outil: string; options?: Record<string, unknown>; titre?: boolean; client?: string; produit?: string } = $props();
 
   let r = $state<Analyse | null>(null);
   let erreur = $state("");
 
   $effect(() => {
     if (!DANS_LA_FENETRE) return;
-    const demande = { outil, options: { ...options }, client: client ? [client] : [], commercial: perimetre.commercial ? [perimetre.commercial] : [] };
+    const demande = { outil, options: { ...options }, client: client ? [client] : [], produit: produit ? [produit] : [], commercial: perimetre.commercial ? [perimetre.commercial] : [] };
     analyse(demande).then((x) => { r = x; erreur = ""; }).catch((e) => (erreur = String(e)));
   });
 </script>

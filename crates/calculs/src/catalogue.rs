@@ -193,3 +193,95 @@ pub fn fiche_produit(base: &Base, f: &Filtre, o: &Options) -> R<Resultat> {
     }
     Ok(Resultat::avec(titre, blocs.join("\n\n"), acheteurs, &[]))
 }
+
+/// Tous les produits, vendus ou au catalogue, avec leur fiche et leurs ventes des 12 derniers mois de la base.
+/// Seuls les filtres de famille et de produit s'appliquent. « Fiche » : Complète (présentation et au moins un argument),
+/// À compléter, ou À créer (produit vendu, sans fiche au catalogue).
+pub fn liste(base: &Base, f: &Filtre, aujourdhui: NaiveDate) -> R<Tableau> {
+    let an = douze_mois(base)?;
+    let avant = base.periode_precedente(&an)?;
+    let (d, fi) = (an.debut, an.fin);
+    let (ad, af) = avant.as_ref().map_or((None, None), |a| (Some(a.debut), Some(a.fin)));
+    let mut valeurs: Vec<Box<dyn base::ToSql>> = vec![Box::new(d), Box::new(fi), Box::new(ad), Box::new(af)];
+    for _ in 0..5 {
+        valeurs.push(Box::new(d));
+        valeurs.push(Box::new(fi));
+    }
+    valeurs.push(Box::new(aujourdhui));
+    let mut t = base.requete(r#"
+        WITH vendus AS (
+            SELECT produit, arg_max(famille, date_vente) AS famille,
+                   coalesce(sum(montant) FILTER (date_vente BETWEEN ? AND ?), 0)::DOUBLE AS ca,
+                   coalesce(sum(montant) FILTER (date_vente BETWEEN ? AND ?), 0)::DOUBLE AS ancien,
+                   coalesce(sum(quantite) FILTER (date_vente BETWEEN ? AND ?), 0)::DOUBLE AS quantite,
+                   count(DISTINCT client) FILTER (date_vente BETWEEN ? AND ?) AS clients,
+                   max(date_vente) AS derniere,
+                   (sum(montant) FILTER (cout_revient IS NOT NULL AND date_vente BETWEEN ? AND ?)::DOUBLE
+                    - sum(cout_revient) FILTER (date_vente BETWEEN ? AND ?))
+                   / nullif(sum(montant) FILTER (cout_revient IS NOT NULL AND date_vente BETWEEN ? AND ?), 0)::DOUBLE * 100 AS marge
+            FROM ventes GROUP BY 1),
+        tous AS (SELECT produit FROM lignes UNION SELECT produit FROM catalogue)
+        SELECT t.produit AS "Produit", coalesce(c.famille, v.famille) AS "Famille", c.reference AS "Référence",
+               c.conditionnement AS "Conditionnement", c.prix AS "Prix tarif HT", c.plancher AS "Prix plancher HT",
+               v.marge AS "Marge 12 mois %", CASE WHEN c.rupture >= ? THEN c.rupture END AS "En rupture jusqu'au",
+               (SELECT count(*) FROM arguments g WHERE g.produit = t.produit) AS "Arguments",
+               coalesce(v.ca, 0) AS "CA 12 mois", coalesce(v.ancien, 0) AS "CA 12 mois précédents",
+               coalesce(v.quantite, 0) AS "Quantité 12 mois", coalesce(v.clients, 0) AS "Clients 12 mois",
+               v.derniere AS "Dernière vente", c.produit IS NOT NULL AS au_catalogue, c.presentation IS NOT NULL AS presente
+        FROM tous t LEFT JOIN vendus v ON v.produit = t.produit LEFT JOIN catalogue c ON c.produit = t.produit
+        ORDER BY "CA 12 mois" DESC, 1"#, &valeurs)?;
+    let garde = |l: &Vec<Value>, rang: usize, choix: &[String]| choix.is_empty() || l[rang].as_str().is_some_and(|x| choix.iter().any(|c| c == x));
+    let (rf, rp) = (t.col("Famille"), t.col("Produit"));
+    t.lignes.retain(|l| garde(l, rf, &f.famille) && garde(l, rp, &f.produit));
+    if avant.is_some() {
+        let (ca, ancien) = (t.col("CA 12 mois"), t.col("CA 12 mois précédents"));
+        let evolution: Vec<Value> = t.lignes.iter().map(|l| {
+            let x = |v: &Value| v.as_f64().unwrap_or(0.0);
+            variation(x(&l[ca]), x(&l[ancien])).map_or(Value::Null, Value::from)
+        }).collect();
+        t.inserer(ancien + 1, "Évolution %", evolution);
+    } else {
+        t.retirer("CA 12 mois précédents");
+    }
+    let (c, p, n) = (t.col("au_catalogue"), t.col("presente"), t.col("Arguments"));
+    let fiches: Vec<Value> = t.lignes.iter().map(|l| {
+        let oui = |v: &Value| v.as_bool().unwrap_or(false);
+        Value::from(if !oui(&l[c]) { "À créer" } else if !(oui(&l[p]) && l[n].as_i64().unwrap_or(0) > 0) { "À compléter" } else { "Complète" })
+    }).collect();
+    t.inserer(1, "Fiche", fiches);
+    for colonne in ["Prix plancher HT", "Marge 12 mois %", "En rupture jusqu'au"] {
+        if t.tout_vide(colonne) {
+            t.retirer(colonne);
+        }
+    }
+    t.retirer("au_catalogue");
+    t.retirer("presente");
+    Ok(t)
+}
+
+/// Ce que montre la page d'un produit : sa fiche, son argumentaire, et ses ventes des 12 derniers mois de la base
+/// face aux 12 mois d'avant.
+pub fn page_produit(base: &Base, produit: &str) -> R<Value> {
+    let i = infos_produit(base, produit)?;
+    let args = base.requete("SELECT levier, caracteristique, avantage, preuve FROM arguments WHERE produit = ? ORDER BY rang",
+                            &[Box::new(produit.to_string())])?;
+    let (k, quantite, evolution, periode) = chiffres(base, produit)?;
+    let mut fiche = serde_json::Map::new();
+    for (c, v) in &i.champs {
+        fiche.insert(c.to_string(), v.clone());
+    }
+    Ok(serde_json::json!({
+        "produit": produit,
+        "au_catalogue": i.au_catalogue,
+        "fiche": fiche,
+        "arguments": args.lignes.iter().map(|l| serde_json::json!({
+            "levier": l[0], "caracteristique": l[1], "avantage": l[2], "preuve": l[3],
+        })).collect::<Vec<_>>(),
+        "ventes": {
+            "debut": periode.debut, "fin": periode.fin, "lignes": k.lignes, "ca": k.ca, "evolution": evolution,
+            "clients": k.clients, "quantite": quantite,
+            "prix_moyen": (quantite > 0.0).then(|| k.ca / quantite),
+            "remise": k.remise, "taux_marge": k.taux_marge,
+        },
+    }))
+}

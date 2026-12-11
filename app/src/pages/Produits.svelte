@@ -1,65 +1,49 @@
 <script lang="ts">
+  // Catalogue : la liste et les chiffres viennent de Rust (`calculs::catalogue`), comme la page Produits de la maquette.
+  // L'écran trie, cherche et affiche ; il ne calcule aucun chiffre.
   import Icone from "../lib/Icone.svelte";
   import AnalyseRust from "../lib/AnalyseRust.svelte";
-  import { D, AUJOURDHUI, client, clientsVisibles, ventesProduitsVisibles, couleurSegment } from "../lib/donnees.svelte";
-  import { aller, ouvrirClient, ouvrirProduit } from "../lib/etat.svelte";
-  import { euros, prix, pourcent, variation, jourCourt, relatif, ecart, pluriel } from "../lib/format";
+  import { D, AUJOURDHUI, DANS_LA_FENETRE, lireCatalogue, lirePageProduit, type Catalogue, type PageProduit } from "../lib/donnees.svelte";
+  import { aller, ouvrirProduit } from "../lib/etat.svelte";
+  import { euros, prix, pourcent, jourCourt } from "../lib/format";
 
   let { onglet }: { onglet: string } = $props();
   let terminees = $state(false);
   let recherche = $state("");
   let famille = $state<string | null>(null);
-  let choisi = $state<string>(D.produits[0].produit);
+  let choisi = $state<string | null>(null);
+  let cat = $state<Catalogue | null>(null);
+  let page = $state<PageProduit | null>(null);
+  let erreur = $state("");
+  let vue = $state<"acheteurs" | "cibles" | "evolution">("acheteurs");
 
-  const familles = [...new Set(D.produits.map((p) => p.famille))];
+  $effect(() => {
+    if (!DANS_LA_FENETRE || onglet !== "catalogue") return;
+    lireCatalogue().then((c) => { cat = c; choisi ??= String(c.lignes[0]?.[0] ?? ""); }).catch((e) => (erreur = String(e)));
+  });
+  $effect(() => {
+    if (!DANS_LA_FENETRE || !choisi) return;
+    const nom = choisi;
+    lirePageProduit(nom).then((p) => { if (choisi === nom) page = p; }).catch((e) => (erreur = String(e)));
+  });
+
+  type Ligne = Record<string, string | number | boolean | null>;
+  const produits = $derived<Ligne[]>(cat ? cat.lignes.map((l) => Object.fromEntries(cat!.colonnes.map((c, i) => [c, l[i]]))) : []);
+  const familles = $derived([...new Set(produits.map((p) => String(p["Famille"] ?? "Sans famille")))].sort());
   const operationsEnCours = D.operations.filter((o) => o.debut <= AUJOURDHUI && o.fin >= AUJOURDHUI);
   const conditionsActives = D.conditions.filter((k) => !k.fin || k.fin >= AUJOURDHUI);
-  const concerne = (k: Record<string, any>, p: Record<string, any>) =>
-    (k.produits ?? []).includes(p.produit) || (k.familles ?? []).includes(p.famille) || (!k.produits?.length && !k.familles?.length);
+  const concerne = (k: Record<string, any>, nom: string, fam: unknown) =>
+    (k.produits ?? []).includes(nom) || (k.familles ?? []).includes(fam) || (!k.produits?.length && !k.familles?.length);
 
-  // Ventes du périmètre, par produit : CA, évolution, clients.
-  const ventes = $derived.by(() => {
-    const m = new Map<string, { ca: number; avant: number; clients: Set<string> }>();
-    for (const v of ventesProduitsVisibles()) {
-      const x = m.get(v.produit) ?? { ca: 0, avant: 0, clients: new Set<string>() };
-      x.ca += v.ca12 ?? 0;
-      x.avant += v.ca12_avant ?? 0;
-      if (v.ca12) x.clients.add(v.client);
-      m.set(v.produit, x);
-    }
-    return m;
-  });
-  const actifs = $derived(clientsVisibles().filter((c) => c.ca12 > 0));
+  const cherche = (p: Ligne) => `${p["Produit"]} ${p["Famille"] ?? ""} ${p["Référence"] ?? ""}`.toLowerCase().includes(recherche.toLowerCase());
+  const liste = $derived(produits.filter((p) => (!famille || (p["Famille"] ?? "Sans famille") === famille) && (!recherche || cherche(p))));
+  const parFamille = $derived(familles.map((f) => ({ f, produits: liste.filter((p) => (p["Famille"] ?? "Sans famille") === f) })).filter((g) => g.produits.length));
 
-  const liste = $derived(
-    D.produits.filter((p) => (!famille || p.famille === famille) && (!recherche || `${p.produit} ${p.famille} ${p.reference}`.toLowerCase().includes(recherche.toLowerCase()))),
-  );
-  const parFamille = $derived(familles.map((f) => ({ f, produits: liste.filter((p) => p.famille === f) })).filter((g) => g.produits.length));
-
-  const p = $derived(D.produits.find((x) => x.produit === choisi) ?? D.produits[0]);
-  const v = $derived(ventes.get(p.produit));
-  const args = $derived(D.arguments.filter((a) => a.produit === p.produit));
-  const marge = $derived(p.prix && p.cout != null ? ((p.prix - p.cout) / p.prix) * 100 : null);
-  const enRupture = $derived(p.rupture && p.rupture >= AUJOURDHUI);
-  const ops = $derived(operationsEnCours.filter((o) => concerne(o, p)));
-  const conds = $derived(conditionsActives.filter((k) => concerne(k, p) && (k.produits?.length || k.familles?.length)));
-
-  // Qui l'achète, qui a arrêté, à qui le proposer.
-  const lignes = $derived(ventesProduitsVisibles().filter((x) => x.produit === p.produit));
-  const acheteurs = $derived(lignes.filter((x) => x.ca12).sort((a, b) => (b.ca12 ?? 0) - (a.ca12 ?? 0)));
-  const arretes = $derived(lignes.filter((x) => ecart(x.derniere, AUJOURDHUI) > 90 && actifs.some((c) => c.nom === x.client)));
-  const aProposer = $derived.by(() => {
-    const deja = new Set(lignes.map((x) => x.client));
-    const caFamille = new Map<string, number>();
-    for (const x of ventesProduitsVisibles()) if (x.famille === p.famille) caFamille.set(x.client, (caFamille.get(x.client) ?? 0) + (x.ca12 ?? 0));
-    const typesAcheteurs = new Set(acheteurs.map((x) => client(x.client)?.type));
-    return actifs
-      .filter((c) => !deja.has(c.nom))
-      .map((c) => ({ c, famille: caFamille.get(c.nom) ?? 0, memeType: typesAcheteurs.has(c.type) }))
-      .filter((x) => x.famille > 0 || x.memeType)
-      .sort((a, b) => Number(b.memeType) - Number(a.memeType) || b.famille - a.famille)
-      .slice(0, 6);
-  });
+  const fiche = $derived(page?.fiche ?? {});
+  const enRupture = $derived(typeof fiche.rupture === "string" && fiche.rupture >= AUJOURDHUI);
+  const ops = $derived(page ? operationsEnCours.filter((o) => concerne(o, page!.produit, fiche.famille)) : []);
+  const conds = $derived(page ? conditionsActives.filter((k) => concerne(k, page!.produit, fiche.famille) && (k.produits?.length || k.familles?.length)) : []);
+  const nombre = (x: unknown) => (typeof x === "number" ? x : null);
 
   const onglets = [
     { id: "catalogue", libelle: "Catalogue" },
@@ -80,6 +64,11 @@
   </div>
 
   {#if onglet === "catalogue"}
+    {#if !DANS_LA_FENETRE}
+      <p class="vide">Le catalogue se calcule dans la fenêtre Shonin : ce navigateur n'a pas accès à la base.</p>
+    {:else if erreur}
+      <p class="erreur">{erreur}</p>
+    {:else if cat}
     <div class="ligne-large">
       <label class="recherche">
         <Icone nom="chercher" taille={18} /><span class="sr">Chercher un produit</span>
@@ -95,23 +84,24 @@
       <section class="carte liste" aria-label="Produits">
         {#each parFamille as g}
           <h2 class="famille">{g.f} <span class="discret">{g.produits.length}</span></h2>
-          {#each g.produits as x (x.produit)}
-            {@const vx = ventes.get(x.produit)}
-            {@const e = vx ? variation(vx.ca, vx.avant) : null}
-            <button class="produit" class:choisi={x.produit === p.produit} onclick={() => (choisi = x.produit)} aria-pressed={x.produit === p.produit}>
+          {#each g.produits as x (x["Produit"])}
+            {@const nom = String(x["Produit"])}
+            {@const e = nombre(x["Évolution %"])}
+            <button class="produit" class:choisi={nom === choisi} onclick={() => (choisi = nom)} aria-pressed={nom === choisi}>
               <span class="gauche">
-                <strong>{x.produit}</strong>
-                <span class="discret petit-texte">{x.conditionnement}</span>
+                <strong>{nom}</strong>
+                <span class="discret petit-texte">{x["Conditionnement"] ?? ""}</span>
               </span>
               <span class="marques">
-                {#if x.rupture && x.rupture >= AUJOURDHUI}<span class="pastille rouge petite">Rupture</span>{/if}
-                {#if operationsEnCours.some((o) => concerne(o, x))}<span class="pastille bleue petite">Opération</span>{/if}
-                {#if conditionsActives.some((k) => (k.produits ?? []).includes(x.produit))}<span class="pastille action petite">Condition</span>{/if}
+                {#if x["En rupture jusqu'au"]}<span class="pastille rouge petite">Rupture</span>{/if}
+                {#if x["Fiche"] !== "Complète"}<span class="pastille petite">{x["Fiche"]}</span>{/if}
+                {#if operationsEnCours.some((o) => concerne(o, nom, x["Famille"]))}<span class="pastille bleue petite">Opération</span>{/if}
+                {#if conditionsActives.some((k) => (k.produits ?? []).includes(nom))}<span class="pastille action petite">Condition</span>{/if}
               </span>
               <span class="droite">
-                <strong class="nombre">{prix(x.prix)}</strong>
+                <strong class="nombre">{prix(nombre(x["Prix tarif HT"]))}</strong>
                 <span class="petit-texte nombre">
-                  {#if vx?.ca}<span class="second">{vx.clients.size}/{actifs.length} clients</span>
+                  {#if nombre(x["CA 12 mois"])}<span class="second">{x["Clients 12 mois"]} client{Number(x["Clients 12 mois"]) > 1 ? "s" : ""}</span>
                     <span class={e == null ? "discret" : e < 0 ? "baisse" : "hausse"}>{e == null ? "nouveau" : pourcent(e)}</span>
                   {:else}<span class="discret">pas vendu</span>{/if}
                 </span>
@@ -120,30 +110,38 @@
           {/each}
         {/each}
         {#if !liste.length}<p class="vide">Aucun produit ne correspond.</p>{/if}
+        <p class="calcul petit-texte"><Icone nom="info" taille={14} /> {cat.calcul}</p>
       </section>
 
+      {#if page}
+      {@const v = page.ventes}
       <section class="carte detail" aria-live="polite">
-        <span class="etiquette">{p.famille} · {p.reference} · {p.conditionnement}</span>
+        <span class="etiquette">{[fiche.famille, fiche.reference, fiche.conditionnement].filter(Boolean).join(" · ")}</span>
         <div class="ligne-large">
-          <h2 class="titre-produit espace">{p.produit}</h2>
-          <button class="bouton petit" onclick={() => ouvrirProduit(p.produit)}>Fiche complète <Icone nom="droite" taille={16} /></button>
+          <h2 class="titre-produit espace">{page.produit}</h2>
+          <button class="bouton petit" onclick={() => ouvrirProduit(page!.produit)}>Fiche complète <Icone nom="droite" taille={16} /></button>
         </div>
-        {#if enRupture}<p class="alerte"><Icone nom="alerte" taille={18} /> En rupture jusqu'au {jourCourt(p.rupture)} : prévenir les clients qui l'achètent, proposer un produit de remplacement.</p>{/if}
+        {#if !page.au_catalogue}<p class="offre">Ce produit est vendu mais n'a pas de fiche au catalogue. Importez-la : Réglages, Catalogue produits.</p>{/if}
+        {#if enRupture}<p class="alerte"><Icone nom="alerte" taille={18} /> En rupture jusqu'au {jourCourt(String(fiche.rupture))} : prévenir les clients qui l'achètent, proposer un produit de remplacement.</p>{/if}
 
         <div class="chiffres">
-          <div><span class="etiquette">Prix tarif HT</span><span class="chiffre moyen">{prix(p.prix)}</span></div>
-          <div><span class="etiquette">Prix plancher</span><span class="chiffre moyen">{prix(p.plancher)}</span></div>
-          <div><span class="etiquette">Marge au tarif</span><span class="chiffre moyen">{pourcent(marge, false)}</span></div>
-          <div><span class="etiquette">Vendu sur 12 mois</span><span class="chiffre moyen">{euros(v?.ca)}</span>
-            {#if v?.avant}<span class="petit-texte {(variation(v.ca, v.avant) ?? 0) < 0 ? 'baisse' : 'hausse'}">{pourcent(variation(v.ca, v.avant))} sur un an</span>{/if}</div>
+          <div><span class="etiquette">Prix tarif HT</span><span class="chiffre moyen">{prix(nombre(fiche.prix))}</span></div>
+          <div><span class="etiquette">Prix plancher</span><span class="chiffre moyen">{prix(nombre(fiche.plancher))}</span></div>
+          <div><span class="etiquette">CA facturé</span><span class="chiffre moyen">{euros(v.ca)}</span>
+            {#if v.evolution != null}<span class="petit-texte {v.evolution < 0 ? 'baisse' : 'hausse'}">{pourcent(v.evolution)} sur un an</span>{/if}</div>
+          <div><span class="etiquette">Clients acheteurs</span><span class="chiffre moyen">{v.clients}</span></div>
+          <div><span class="etiquette">Prix moyen payé</span><span class="chiffre moyen">{prix(v.prix_moyen)}</span></div>
+          <div><span class="etiquette">Marge brute</span><span class="chiffre moyen">{v.taux_marge == null ? "—" : pourcent(v.taux_marge, false)}</span>
+            {#if v.taux_marge == null && v.lignes}<span class="petit-texte discret">Coût du produit inconnu</span>{/if}</div>
         </div>
+        {#if page.calcul}<p class="calcul petit-texte"><Icone nom="info" taille={14} /> {page.calcul}</p>{/if}
 
-        {#if p.presentation}<p class="presentation">{p.presentation}</p>{/if}
-        {#if p.labels || p.allergenes || p.origine}
+        {#if fiche.presentation}<p class="presentation">{fiche.presentation}</p>{/if}
+        {#if fiche.labels || fiche.allergenes || fiche.origine}
           <div class="ligne petit-texte" style="flex-wrap: wrap">
-            {#if p.labels}<span class="pastille verte">{p.labels}</span>{/if}
-            {#if p.origine}<span class="second">{p.origine}</span>{/if}
-            {#if p.allergenes}<span class="discret">· Allergènes : {p.allergenes}</span>{/if}
+            {#if fiche.labels}<span class="pastille verte">{fiche.labels}</span>{/if}
+            {#if fiche.origine}<span class="second">{fiche.origine}</span>{/if}
+            {#if fiche.allergenes}<span class="discret">· Allergènes : {fiche.allergenes}</span>{/if}
           </div>
         {/if}
 
@@ -155,43 +153,31 @@
         {/if}
 
         <h3>Pourquoi l'acheter</h3>
-        {#if args.length}
+        {#if page.arguments.length}
           <ul class="arguments">
-            {#each args as a}
-              <li><span class="pastille petite">{a.levier}</span><span><strong>{a.avantage}</strong><br /><span class="second petit-texte">{a.caracteristique}{a.preuve ? ` · preuve : ${a.preuve}` : ""}</span></span></li>
+            {#each page.arguments as a}
+              <li><span class="pastille petite">{a.levier ?? "—"}</span><span><strong>{a.avantage}</strong><br /><span class="second petit-texte">{a.caracteristique ?? ""}{a.preuve ? ` · preuve : ${a.preuve}` : ""}</span></span></li>
             {/each}
           </ul>
         {:else}
-          <p class="discret">Pas encore d'argument. <button class="lien" onclick={() => ouvrirProduit(p.produit)}>En ajouter</button></p>
+          <p class="discret">Pas encore d'argument : un fait sur le produit, ce que le client y gagne, et une preuve. Importez-les : Réglages, Arguments de vente.</p>
         {/if}
 
-        <div class="qui">
-          <div>
-            <h3>À qui le proposer</h3>
-            {#each aProposer as { c, famille: f, memeType }}
-              <button class="ligne-client" onclick={() => ouvrirClient(c.nom)}>
-                <span><strong>{c.nom}</strong><br /><span class="discret petit-texte">{memeType ? `${c.type}, comme ceux qui l'achètent` : ""}{memeType && f ? " · " : ""}{f ? `${euros(f)} en ${p.famille.toLowerCase()}` : ""}</span></span>
-                {#if c.segment}<span class="pastille petite {couleurSegment(c.segment)}">{c.segment}</span>{/if}
-              </button>
-            {:else}<p class="discret petit-texte">Tous les clients qui pourraient l'acheter l'achètent déjà.</p>{/each}
-          </div>
-          <div>
-            <h3>Qui l'achète</h3>
-            {#each acheteurs.slice(0, 6) as x}
-              {@const e = variation(x.ca12 ?? 0, x.ca12_avant ?? 0)}
-              <button class="ligne-client" onclick={() => ouvrirClient(x.client)}>
-                <span>{x.client}</span>
-                <span class="nombre petit-texte">{euros(x.ca12)} <span class={e == null ? "discret" : e < 0 ? "baisse" : "hausse"}>{e == null ? "nouveau" : pourcent(e)}</span></span>
-              </button>
-            {:else}<p class="discret petit-texte">Aucun client sur 12 mois.</p>{/each}
-            {#if arretes.length}
-              <p class="petit-texte" style="margin-top: 8px"><span class="baisse">Plus commandé depuis 3 mois :</span>
-                {#each arretes as x, i}{i ? ", " : ""}<button class="lien" onclick={() => ouvrirClient(x.client)}>{x.client}</button> <span class="discret">({relatif(x.derniere, AUJOURDHUI)})</span>{/each}</p>
-            {/if}
-          </div>
+        <div class="onglets" role="tablist">
+          <button role="tab" aria-selected={vue === "acheteurs"} onclick={() => (vue = "acheteurs")}>Qui l'achète</button>
+          <button role="tab" aria-selected={vue === "cibles"} onclick={() => (vue = "cibles")}>À qui le proposer</button>
+          <button role="tab" aria-selected={vue === "evolution"} onclick={() => (vue = "evolution")}>Évolution</button>
         </div>
+        {#key `${page.produit}-${vue}`}
+          <AnalyseRust outil={vue === "acheteurs" ? "meilleurs_clients" : vue === "cibles" ? "cibler_clients" : "evolution_mensuelle"}
+                       produit={page.produit} titre={false} />
+        {/key}
       </section>
+      {/if}
     </div>
+    {:else}
+      <p class="discret">Calcul du catalogue…</p>
+    {/if}
 
   {:else if onglet === "operations"}
     <div class="grille-cartes">
@@ -228,7 +214,7 @@
   .petite { font-size: 12px; padding: 1px 8px; min-height: 0; }
   .detail { position: sticky; top: 0; display: flex; flex-direction: column; gap: 14px; }
   .titre-produit { font-size: 24px; }
-  .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--bord); border-bottom: 1px solid var(--bord); }
+  .chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--bord); border-bottom: 1px solid var(--bord); }
   .chiffres div { display: flex; flex-direction: column; gap: 2px; }
   .presentation { font-size: 16px; }
   .alerte, .offre { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: var(--action-doux); }
@@ -238,8 +224,8 @@
   .arguments { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
   .arguments li { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: start; }
   .arguments .pastille { justify-self: start; }
-  .qui { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .ligne-client { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 7px 0; border: none; border-bottom: 1px solid var(--bord); background: none; color: var(--texte); text-align: left; cursor: pointer; font: inherit; }
-  .ligne-client:hover strong, .ligne-client:hover > span:first-child { color: var(--action); }
+  .calcul { display: flex; gap: 6px; align-items: center; color: var(--texte-3); padding: 8px 18px 0; }
+  .detail .calcul { padding: 0; }
+  .erreur { color: var(--rouge); }
   @media (max-width: 1100px) { .catalogue { grid-template-columns: 1fr; } .detail { position: static; } .chiffres { grid-template-columns: repeat(2, 1fr); } }
 </style>

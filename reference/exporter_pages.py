@@ -3,14 +3,14 @@
     python reference/exporter_pages.py C:/dev/Shonin
 
 Écrit `attendus/pages.jsonl.gz` : synthèse de l'équipe, incidents ouverts, concurrence et conditions d'un client,
-pour plusieurs filtres. « Aujourd'hui » vaut le 08/12/2026.
+pour plusieurs filtres ; liste du catalogue et page de chaque produit (fiche, arguments, ventes). « Aujourd'hui » vaut le 08/12/2026.
 """
 
 import gzip
 import json
 
 import exporter
-from exporter import AUJOURDHUI, Connexion, analyses, base, conditions, resultat, suivi, tableau
+from exporter import AUJOURDHUI, Connexion, analyses, base, catalogue, conditions, resultat, suivi, tableau, valeur
 
 dt = exporter.dt
 SORTIE = exporter.ICI / "attendus" / "pages.jsonl.gz"
@@ -41,6 +41,33 @@ cas.append({"genre": "incidents", "filtre": None, "tableau": tableau(suivi.incid
 for client in analyses.noms_clients(con)[:40] + ["Client inconnu"]:
     cas.append({"genre": "conditions", "client": client, "resultat": resultat(conditions.conditions_client(con, client))})
 cas.append({"genre": "conditions_toutes", "tableau": tableau(conditions.tableau(con, conditions.liste(con)))})
+
+
+def page_produit(produit):
+    """Comme la page d'un produit : fiche, arguments, ventes des 12 derniers mois."""
+    i, k = catalogue.infos_produit(con, produit), catalogue.chiffres(con, produit)
+    champs = ["famille", "conditionnement", "reference", "prix", "plancher", "rupture", "presentation", "origine", "conservation",
+              "allergenes", "labels", "caracteristiques"]
+    return {"au_catalogue": i["au_catalogue"], "fiche": {c: valeur(i[c]) for c in champs},
+            "arguments": [valeur(list(l)) for l in catalogue.arguments(con, produit).itertuples(index=False, name=None)],
+            "ventes": {"debut": valeur(k["periode"].debut), "fin": valeur(k["periode"].fin), "lignes": valeur(k["lignes"]),
+                       "ca": valeur(k["ca"]), "evolution": valeur(k["evolution"]), "clients": valeur(k["clients"]),
+                       "quantite": valeur(k["quantite"]), "remise": valeur(k["remise"]), "taux_marge": valeur(k["taux_marge"])}}
+
+
+# Catalogue : la liste pour plusieurs filtres, puis sur une base modifiée (un produit sans fiche, un autre sans présentation).
+for nom in ("tous", "produit", "Claire Morel"):
+    cas.append({"genre": "catalogue", "filtre": nom, "tableau": tableau(catalogue.liste(con, FILTRES[nom]))})
+for produit in catalogue.noms_produits(con) + ["Produit inconnu"]:
+    cas.append({"genre": "produit", "produit": produit, "page": page_produit(produit)})
+MODIFICATIONS = ["DELETE FROM catalogue WHERE produit = (SELECT min(produit) FROM catalogue)",
+                 "UPDATE catalogue SET presentation = NULL WHERE produit = (SELECT max(produit) FROM catalogue)",
+                 "UPDATE catalogue SET rupture = DATE '2027-01-15' WHERE produit = (SELECT max(produit) FROM catalogue)"]
+for sql in MODIFICATIONS:
+    con.execute(sql)
+cas.append({"genre": "catalogue_modifie", "modifications": MODIFICATIONS, "tableau": tableau(catalogue.liste(con, FILTRES["tous"]))})
+for produit in catalogue.noms_produits(con)[:3] + catalogue.noms_produits(con)[-2:]:
+    cas.append({"genre": "produit_modifie", "produit": produit, "page": page_produit(produit)})
 
 SORTIE.parent.mkdir(exist_ok=True)
 with gzip.open(SORTIE, "wt", encoding="utf-8") as sortie:

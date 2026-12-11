@@ -1,11 +1,12 @@
 //! Les calculs des pages redonnent ceux de la maquette (`reference/attendus/pages.jsonl.gz`, écrit par `reference/exporter_pages.py`) :
-//! synthèse de l'équipe, incidents ouverts, concurrence, conditions d'un client et tableau de toutes les conditions.
+//! synthèse de l'équipe, incidents ouverts, concurrence, conditions d'un client, tableau de toutes les conditions,
+//! liste du catalogue et page de chaque produit.
 
 use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 
 use base::{Base, Filtre, Tableau};
-use calculs::{conditions, suivi};
+use calculs::{catalogue, conditions, suivi};
 use chrono::NaiveDate;
 use serde_json::{Value, json};
 
@@ -45,13 +46,15 @@ fn en_json(t: &Tableau) -> Value {
 }
 
 /// Sans les types pandas. Deux artefacts de la maquette sans effet à l'écran sont ramenés à la forme Rust :
-/// une date passée par `astype(object)` s'écrit « 2026-12-04T00:00:00 », et un tableau vide garde les colonnes internes d'une fusion.
+/// une date passée par `astype(object)` s'écrit « 2026-12-04T00:00:00 » (et une date vide « NaT »), et un tableau vide garde les colonnes
+/// internes d'une fusion.
 fn sans_types(v: &Value) -> Value {
     if v.is_null() || v["lignes"].as_array().is_some_and(|l| l.is_empty()) && v["colonnes"].as_array().is_some_and(|c| c.iter().any(|c| c == "remarque")) {
         return Value::Null;
     }
-    let minuit = |x: &Value| match x.as_str().and_then(|s| s.strip_suffix("T00:00:00")) {
-        Some(d) => Value::String(d.into()),
+    let minuit = |x: &Value| match x.as_str() {
+        Some("NaT") => Value::Null,
+        Some(s) => s.strip_suffix("T00:00:00").map_or(x.clone(), |d| Value::String(d.into())),
         None => x.clone(),
     };
     let lignes: Vec<Value> = v["lignes"].as_array().unwrap().iter().map(|l| Value::Array(l.as_array().unwrap().iter().map(minuit).collect())).collect();
@@ -92,6 +95,29 @@ fn pages_comme_la_maquette() {
             "conditions_toutes" => {
                 let t = conditions::tableau(&base, &conditions::liste(&base).unwrap(), None, aujourdhui).unwrap();
                 ("toutes les conditions".into(), en_json(&t), sans_types(&c["tableau"]))
+            }
+            "catalogue" | "catalogue_modifie" => {
+                let nom = c["filtre"].as_str().unwrap_or("tous");
+                if genre == "catalogue_modifie" {
+                    for sql in c["modifications"].as_array().unwrap() {
+                        base.executer(sql.as_str().unwrap(), &[]).unwrap();
+                    }
+                }
+                let t = catalogue::liste(&base, &filtre(nom), aujourdhui).unwrap();
+                (format!("{genre} {nom}"), en_json(&t), sans_types(&c["tableau"]))
+            }
+            "produit" | "produit_modifie" => {
+                let produit = c["produit"].as_str().unwrap();
+                let p = catalogue::page_produit(&base, produit).unwrap();
+                let v = &p["ventes"];
+                let rust = json!({
+                    "au_catalogue": p["au_catalogue"], "fiche": p["fiche"],
+                    "arguments": p["arguments"].as_array().unwrap().iter()
+                        .map(|a| json!([a["levier"], a["caracteristique"], a["avantage"], a["preuve"]])).collect::<Vec<_>>(),
+                    "ventes": { "debut": v["debut"], "fin": v["fin"], "lignes": v["lignes"], "ca": v["ca"], "evolution": v["evolution"],
+                                "clients": v["clients"], "quantite": v["quantite"], "remise": v["remise"], "taux_marge": v["taux_marge"] },
+                });
+                (format!("{genre} {produit}"), rust, c["page"].clone())
             }
             autre => panic!("cas inconnu : {autre}"),
         };

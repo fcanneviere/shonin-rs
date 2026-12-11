@@ -1,12 +1,20 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
-  import { D, AUJOURDHUI } from "../lib/donnees.svelte";
+  import AnalyseRust from "../lib/AnalyseRust.svelte";
+  import { D, AUJOURDHUI, DANS_LA_FENETRE, lirePageProduit, type PageProduit } from "../lib/donnees.svelte";
   import { aller } from "../lib/etat.svelte";
-  import { euros, jourCourt } from "../lib/format";
+  import { euros, prix, pourcent, jourCourt } from "../lib/format";
 
   let { nom }: { nom: string } = $props();
   const p = $derived(D.produits.find((x) => x.produit === nom));
   const argumentaire = $derived(D.arguments.filter((a) => a.produit === nom));
+  // Ventes des 12 derniers mois, calculées par Rust comme la fiche produit de la maquette.
+  let page = $state<PageProduit | null>(null);
+  $effect(() => {
+    if (!DANS_LA_FENETRE) return;
+    const n = nom;
+    lirePageProduit(n).then((x) => { if (nom === n) page = x; }).catch(() => (page = null));
+  });
   const leviers: Record<string, string> = {
     "Sécurité": "bleue", "Orgueil": "action", "Nouveauté": "verte", "Confort": "action", "Argent": "ambre", "Sympathie": "verte", "Écologie": "verte",
   };
@@ -51,11 +59,21 @@
         </section>
       </div>
       <div class="pile">
-        <section class="carte">
+        <section class="carte pile-serree">
           <div class="carte-titre"><Icone nom="resultats" /><h2>Ventes sur 12 mois</h2></div>
-          <div class="chiffre">{euros(p.ca12)}</div>
-          <p class="second">{p.clients12 ?? 0} clients acheteurs</p>
-          <p class="discret petit-texte" style="margin-top: 8px">Dans le produit : la courbe, qui l'achète, et à qui le proposer (comme la fiche produit de la maquette).</p>
+          {#if page}
+            {@const v = page.ventes}
+            {#if !v.lignes}
+              <p class="discret">Aucune vente de ce produit sur 12 mois.</p>
+            {:else}
+              <div class="chiffre">{euros(v.ca)}</div>
+              <p class="second">{v.evolution == null ? "" : `${pourcent(v.evolution)} sur un an · `}{v.clients} client{v.clients > 1 ? "s" : ""} acheteur{v.clients > 1 ? "s" : ""}
+                · prix moyen payé {prix(v.prix_moyen)}{v.taux_marge == null ? "" : ` · marge brute ${pourcent(v.taux_marge, false)}`}</p>
+            {/if}
+            {#if page.calcul}<p class="discret petit-texte">{page.calcul}</p>{/if}
+          {:else}
+            <p class="discret">Les ventes se calculent dans la fenêtre Shonin.</p>
+          {/if}
         </section>
         <section class="carte">
           <div class="carte-titre"><Icone nom="info" /><h2>Caractéristiques</h2></div>
@@ -68,6 +86,20 @@
           </dl>
         </section>
       </div>
+    </div>
+    <section class="carte pile">
+      <div class="carte-titre"><Icone nom="clients" /><h2>Qui l'achète</h2></div>
+      <AnalyseRust outil="meilleurs_clients" produit={nom} titre={false} />
+    </section>
+    <div class="grille-2">
+      <section class="carte pile">
+        <div class="carte-titre"><Icone nom="etincelle" /><h2>À qui le proposer</h2></div>
+        <AnalyseRust outil="cibler_clients" produit={nom} titre={false} />
+      </section>
+      <section class="carte pile">
+        <div class="carte-titre"><Icone nom="resultats" /><h2>Évolution</h2></div>
+        <AnalyseRust outil="evolution_mensuelle" produit={nom} titre={false} />
+      </section>
     </div>
   </div>
 {/if}

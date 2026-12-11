@@ -156,6 +156,8 @@ struct Demande {
     #[serde(default)]
     commercial: Vec<String>,
     #[serde(default)]
+    produit: Vec<String>,
+    #[serde(default)]
     options: Value,
 }
 
@@ -169,6 +171,7 @@ async fn analyse(etat: tauri::State<'_, Etat>, demande: Demande) -> Reponse<Valu
     f.client = demande.client;
     f.groupement = demande.groupement;
     f.commercial = demande.commercial;
+    f.produit = demande.produit;
     let jour = aujourdhui(&base)?;
     // Pages qui ne sont pas des outils de l'assistant : équipe, conditions (toutes, ou d'un client).
     let (resultat, calcul) = match demande.outil.as_str() {
@@ -193,6 +196,34 @@ async fn analyse(etat: tauri::State<'_, Etat>, demande: Demande) -> Reponse<Valu
         "titre": resultat.titre, "texte": resultat.texte, "tableau": tableau,
         "graphique": resultat.graphique, "calcul": calcul,
     }))
+}
+
+/// La liste du catalogue : tous les produits, vendus ou au catalogue, avec leurs ventes des 12 derniers mois (toute l'équipe).
+#[tauri::command]
+async fn catalogue(etat: tauri::State<'_, Etat>) -> Reponse<Value> {
+    let base = etat.base.lock().map_err(texte)?;
+    let jour = aujourdhui(&base)?;
+    let t = calculs::catalogue::liste(&base, &base::Filtre::periode(jour, jour), jour).map_err(texte)?;
+    // Les 12 derniers mois de la base, comme la liste.
+    let fin = base.bornes().map_or(jour, |b| b.1);
+    let debut = base::il_y_a_un_an(fin) + chrono::Duration::days(1);
+    Ok(json!({
+        "colonnes": t.colonnes, "lignes": t.lignes,
+        "calcul": format!("Catalogue · {} · ventes {} · toute l'équipe", base::nb(t.lignes.len() as i64, "produit"), base::du_au(debut, fin)),
+    }))
+}
+
+/// La page d'un produit : fiche, argumentaire, ventes des 12 derniers mois face aux 12 d'avant (toute l'équipe).
+#[tauri::command]
+async fn produit(etat: tauri::State<'_, Etat>, nom: String) -> Reponse<Value> {
+    let base = etat.base.lock().map_err(texte)?;
+    let mut p = calculs::catalogue::page_produit(&base, &nom).map_err(texte)?;
+    let v = &p["ventes"];
+    let periode = |c: &str| v[c].as_str().and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok());
+    if let (Some(d), Some(f)) = (periode("debut"), periode("fin")) {
+        p["calcul"] = json!(format!("Fiche produit · {nom} · ventes {} · toute l'équipe", base::du_au(d, f)));
+    }
+    Ok(p)
 }
 
 /// Réglages enregistrés dans la base.
@@ -230,7 +261,7 @@ fn main() {
         .manage(imports::FichierLu::default())
         .manage(fiches::FichierLu::default())
         .invoke_handler(tauri::generate_handler![
-            donnees, preparation, noter_visite, action_faite, analyse, regler,
+            donnees, preparation, noter_visite, action_faite, analyse, regler, catalogue, produit,
             conversation::question, conversation::choisir, conversation::proposer, conversation::effacer,
             conversation::etat_assistant, conversation::outils_simples, conversation::choisir_outil,
             tournees::tournee, tournees::prevoir_tournee,

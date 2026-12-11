@@ -254,3 +254,17 @@ export function couleurRisque(r: string | null): string {
 }
 
 export const ETAPES = ["À contacter", "Contacté", "Rendez-vous", "Offre faite", "Perdu"];
+
+/** Liste du catalogue calculée par Rust (`calculs::catalogue::liste`) : une ligne par produit, colonnes de la maquette. */
+export interface Catalogue { colonnes: string[]; lignes: (string | number | boolean | null)[][]; calcul: string }
+export const lireCatalogue = () => invoke<Catalogue>("catalogue");
+
+/** Page d'un produit calculée par Rust : fiche, argumentaire, ventes des 12 derniers mois. */
+export interface PageProduit {
+  produit: string; au_catalogue: boolean; calcul?: string;
+  fiche: Record<string, string | number | null>;
+  arguments: { levier: string | null; caracteristique: string | null; avantage: string; preuve: string | null }[];
+  ventes: { debut: string; fin: string; lignes: number; ca: number; evolution: number | null; clients: number; quantite: number;
+            prix_moyen: number | null; remise: number | null; taux_marge: number | null };
+}
+export const lirePageProduit = (nom: string) => invoke<PageProduit>("produit", { nom });
