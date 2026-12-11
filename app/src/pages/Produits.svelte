@@ -1,10 +1,12 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
+  import AnalyseRust from "../lib/AnalyseRust.svelte";
   import { D, AUJOURDHUI, client, clientsVisibles, ventesProduitsVisibles, couleurSegment } from "../lib/donnees.svelte";
   import { aller, ouvrirClient, ouvrirProduit } from "../lib/etat.svelte";
   import { euros, prix, pourcent, variation, jourCourt, relatif, ecart, pluriel } from "../lib/format";
 
   let { onglet }: { onglet: string } = $props();
+  let terminees = $state(false);
   let recherche = $state("");
   let famille = $state<string | null>(null);
   let choisi = $state<string>(D.produits[0].produit);
@@ -205,22 +207,8 @@
     <p class="discret petit-texte">Le bilan compare les commandes pendant l'opération au rythme des 8 semaines d'avant, la même durée après, les autres produits des familles, et l'année précédente (maquette, onglet Opérations).</p>
 
   {:else if onglet === "conditions"}
-    <section class="carte" style="padding: 6px 0">
-      <table class="tableau">
-        <thead><tr><th style="padding-left: 18px">Condition</th><th>Pour</th><th>Sur</th><th>Ce qu'elle donne</th><th>Dates</th></tr></thead>
-        <tbody>
-          {#each D.conditions as k}
-            <tr>
-              <td style="padding-left: 18px"><strong>{k.libelle}</strong>{#if k.remarque}<br /><span class="discret petit-texte">{k.remarque}</span>{/if}</td>
-              <td>{k.client ?? k.groupement ?? "Tous les clients"}</td>
-              <td>{portee(k)}</td>
-              <td>{k.genre} · seuil {k.seuil}{k.remise ? ` · ${k.remise} %` : ""}{k.offerts ? ` · ${k.offerts} offert` : ""}</td>
-              <td>{k.debut || k.fin ? `${jourCourt(k.debut)} → ${jourCourt(k.fin)}` : "Sans limite"}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </section>
+    <label class="ligne petit-texte"><input type="checkbox" bind:checked={terminees} /> Voir les conditions terminées</label>
+    <section class="carte"><AnalyseRust outil="conditions" options={{ terminees }} titre={false} /></section>
   {/if}
 </div>
 

@@ -7,7 +7,7 @@ use crate::suivi::{COUVERTURE, GROS_CLIENTS, synthese_commerciaux};
 use crate::{R, Resultat, conditions};
 
 /// Pages calculées ici, en plus des outils.
-pub const PAGES: [&str; 2] = ["equipe", "conditions_client"];
+pub const PAGES: [&str; 3] = ["equipe", "conditions_client", "conditions"];
 
 /// Page Équipe, comme la maquette : tous les commerciaux, puis seulement ceux du filtre s'il y en a.
 pub fn equipe(base: &Base, f: &Filtre, aujourdhui: NaiveDate) -> R<(Resultat, String)> {
@@ -33,4 +33,27 @@ pub fn equipe(base: &Base, f: &Filtre, aujourdhui: NaiveDate) -> R<(Resultat, St
 pub fn conditions_client(base: &Base, client: &str, aujourdhui: NaiveDate) -> R<(Resultat, String)> {
     let r = conditions::conditions_client(base, client, aujourdhui)?;
     Ok((r, format!("Conditions commerciales · {client} · ses commandes des 12 derniers mois")))
+}
+
+/// Toutes les conditions, comme la page de la maquette. Les terminées ne sont montrées que si `terminees`.
+pub fn toutes_les_conditions(base: &Base, aujourdhui: NaiveDate, terminees: bool) -> R<(Resultat, String)> {
+    let tous = conditions::liste(base)?;
+    let titre = "Conditions commerciales";
+    if tous.is_empty() {
+        return Ok((Resultat::texte(titre, "Aucune condition enregistrée."), "Conditions commerciales · aucune".into()));
+    }
+    let n_terminees = tous.iter().filter(|c| conditions::etat(c, aujourdhui) == "Terminée").count();
+    let montrees: Vec<_> = tous.into_iter().filter(|c| terminees || conditions::etat(c, aujourdhui) != "Terminée").collect();
+    let mut texte = String::from("Remise sur quantité, remise sur montant, unités gratuites (12+1) : pour tous les clients, un groupement ou un client.                                   « Préparer la visite » compare chaque seuil aux commandes du client et signale les paliers à sa portée.
+
+                                  Sous le plancher : produits du catalogue dont le prix tarif, moins cette condition seule, passe sous le prix plancher.");
+    if n_terminees > 0 && !terminees {
+        texte += &format!("
+
+{} masquée{}.", base::nb(n_terminees as i64, "condition terminée"), if n_terminees > 1 { "s" } else { "" });
+    }
+    let calcul = format!("Conditions commerciales · {}{}", base::nb(montrees.len() as i64, "condition"),
+                         if terminees || n_terminees == 0 { "" } else { ", sans les terminées" });
+    let t = conditions::tableau(base, &montrees, None, aujourdhui)?;
+    Ok((Resultat::avec(titre, texte, t, &[]), calcul))
 }

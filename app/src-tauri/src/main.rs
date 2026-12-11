@@ -164,9 +164,13 @@ async fn analyse(etat: tauri::State<'_, Etat>, demande: Demande) -> Reponse<Valu
     f.groupement = demande.groupement;
     f.commercial = demande.commercial;
     let jour = aujourdhui(&base)?;
-    // Pages qui ne sont pas des outils de l'assistant : équipe, conditions d'un client.
+    // Pages qui ne sont pas des outils de l'assistant : équipe, conditions (toutes, ou d'un client).
     let (resultat, calcul) = match demande.outil.as_str() {
         "equipe" => calculs::pages::equipe(&base, &f, jour).map_err(texte)?,
+        "conditions" => {
+            let terminees = demande.options.get("terminees").and_then(Value::as_bool).unwrap_or(false);
+            calculs::pages::toutes_les_conditions(&base, jour, terminees).map_err(texte)?
+        }
         "conditions_client" => {
             let client = f.client.first().ok_or("conditions_client : client manquant")?.clone();
             calculs::pages::conditions_client(&base, &client, jour).map_err(texte)?
