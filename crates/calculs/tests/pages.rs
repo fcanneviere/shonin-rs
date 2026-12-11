@@ -1,6 +1,6 @@
 //! Les calculs des pages redonnent ceux de la maquette (`reference/attendus/pages.jsonl.gz`, écrit par `reference/exporter_pages.py`) :
 //! synthèse de l'équipe, incidents ouverts, concurrence, conditions d'un client, tableau de toutes les conditions,
-//! liste du catalogue et page de chaque produit.
+//! bilan des opérations, liste du catalogue et page de chaque produit.
 
 use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
@@ -118,6 +118,17 @@ fn pages_comme_la_maquette() {
                                 "clients": v["clients"], "quantite": v["quantite"], "remise": v["remise"], "taux_marge": v["taux_marge"] },
                 });
                 (format!("{genre} {produit}"), rust, c["page"].clone())
+            }
+            "operation" => {
+                let o = &c["operation"];
+                let date = |k: &str| NaiveDate::parse_from_str(o[k].as_str().unwrap(), "%Y-%m-%d").unwrap();
+                let liste = |k: &str| o[k].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+                let op = suivi::Operation { id: o["id"].as_i64().unwrap(), libelle: o["libelle"].as_str().unwrap().into(), debut: date("debut"),
+                                            fin: date("fin"), familles: liste("familles"), produits: liste("produits") };
+                let r = suivi::bilan_operation(&base, &op).unwrap();
+                let rust = json!({ "titre": r.titre, "texte": r.texte, "tableau": r.tableau.as_ref().map_or(Value::Null, en_json) });
+                let a = &c["resultat"];
+                (format!("bilan {}", op.libelle), rust, json!({ "titre": a["titre"], "texte": a["texte"], "tableau": sans_types(&a["tableau"]) }))
             }
             autre => panic!("cas inconnu : {autre}"),
         };

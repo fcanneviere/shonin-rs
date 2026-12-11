@@ -55,6 +55,19 @@ def page_produit(produit):
                        "quantite": valeur(k["quantite"]), "remise": valeur(k["remise"]), "taux_marge": valeur(k["taux_marge"])}}
 
 
+# Bilan des opérations : celles des données fictives, puis des cas limites.
+OPERATIONS = suivi.liste_operations(con) + [
+    {"id": 0, "libelle": "Sans produits", "debut": dt.date(2026, 10, 1), "fin": dt.date(2026, 10, 15), "familles": [], "produits": []},
+    {"id": 0, "libelle": "Après la base", "debut": dt.date(2027, 1, 1), "fin": dt.date(2027, 1, 31), "familles": ["Boissons"], "produits": []},
+    {"id": 0, "libelle": "Trop tôt", "debut": dt.date(2023, 1, 5), "fin": dt.date(2023, 1, 20), "familles": ["Boissons"], "produits": []},
+    {"id": 0, "libelle": "En cours", "debut": dt.date(2026, 11, 25), "fin": dt.date(2026, 12, 20), "familles": [],
+     "produits": ["Café en grains 1 kg", "Thé vert bio"]},
+    {"id": 0, "libelle": "Famille et produit", "debut": dt.date(2026, 6, 1), "fin": dt.date(2026, 6, 30), "familles": ["Surgelés"],
+     "produits": ["Beurre doux 5 kg"]},
+]
+for o in OPERATIONS:
+    cas.append({"genre": "operation", "operation": {k: valeur(v) for k, v in o.items()}, "resultat": resultat(suivi.bilan_operation(con, o))})
+
 # Catalogue : la liste pour plusieurs filtres, puis sur une base modifiée (un produit sans fiche, un autre sans présentation).
 for nom in ("tous", "produit", "Claire Morel"):
     cas.append({"genre": "catalogue", "filtre": nom, "tableau": tableau(catalogue.liste(con, FILTRES[nom]))})
