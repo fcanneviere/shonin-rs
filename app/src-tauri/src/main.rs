@@ -163,13 +163,25 @@ async fn analyse(etat: tauri::State<'_, Etat>, demande: Demande) -> Reponse<Valu
     f.client = demande.client;
     f.groupement = demande.groupement;
     f.commercial = demande.commercial;
-    let mut o = if demande.options.is_object() { Options::depuis_json(&demande.options).map_err(texte)? } else { Options::default() };
-    o.aujourdhui = Some(aujourdhui(&base)?);
-    let r = calculs::lancer(&base, &demande.outil, &f, &o).map_err(texte)?;
-    let tableau = r.resultat.tableau.map(|t| json!({ "colonnes": t.colonnes, "lignes": t.lignes }));
+    let jour = aujourdhui(&base)?;
+    // Pages qui ne sont pas des outils de l'assistant : équipe, conditions d'un client.
+    let (resultat, calcul) = match demande.outil.as_str() {
+        "equipe" => calculs::pages::equipe(&base, &f, jour).map_err(texte)?,
+        "conditions_client" => {
+            let client = f.client.first().ok_or("conditions_client : client manquant")?.clone();
+            calculs::pages::conditions_client(&base, &client, jour).map_err(texte)?
+        }
+        outil => {
+            let mut o = if demande.options.is_object() { Options::depuis_json(&demande.options).map_err(texte)? } else { Options::default() };
+            o.aujourdhui = Some(jour);
+            let r = calculs::lancer(&base, outil, &f, &o).map_err(texte)?;
+            (r.resultat, r.calcul)
+        }
+    };
+    let tableau = resultat.tableau.map(|t| json!({ "colonnes": t.colonnes, "lignes": t.lignes }));
     Ok(json!({
-        "titre": r.resultat.titre, "texte": r.resultat.texte, "tableau": tableau,
-        "graphique": r.resultat.graphique, "calcul": r.calcul,
+        "titre": resultat.titre, "texte": resultat.texte, "tableau": tableau,
+        "graphique": resultat.graphique, "calcul": calcul,
     }))
 }
 

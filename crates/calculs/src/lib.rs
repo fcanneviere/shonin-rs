@@ -9,6 +9,7 @@ pub mod competences;
 pub mod conditions;
 pub mod ecrans;
 pub mod outils;
+pub mod pages;
 pub mod suivi;
 pub mod tournee;
 

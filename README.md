@@ -86,8 +86,9 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Sauvegarde | Au démarrage, base fermée : une copie par jour dans `sauvegardes`, à côté de la base. Les 7 dernières sont gardées. Pour revenir en arrière : fermer Shonin et remettre une copie à la place de `shonin.duckdb` |
 | Journal | Comme la maquette : chemin suivi, fiche, durée, version et empreinte de la consigne. `essai journal <base>` affiche les dernières questions |
 | Import des commandes | Porté en Rust (`crates/import`) : CSV ou Excel, colonnes reconnues, dates, montants et remises, lignes ignorées, modes ajouter ou remplacer. Identique à la maquette sur 5 fichiers (`cargo test -p import`). Réglages > Commandes : choix du fichier, colonnes à corriger, aperçu, puis import. Sur la base fictive, l'import remplace les données fictives |
+| Pages équipe et conditions | En Rust (`calculs::pages`) : synthèse de l'équipe (Tableau de bord > Équipe) et conditions d'un client face à ses commandes (fiche > Comptes et conditions). Incidents ouverts et concurrence aussi portés. 59 cas identiques à la maquette (`cargo test -p shonin -p calculs --test pages`) |
 
-Pas encore faits : les calculs des pages conditions, catalogue et équipe, et les autres imports (clients, catalogue, visites). Le tableau de bord additionne encore dans l'interface les chiffres par client calculés par Rust (CA sur 12 mois, marge, impayés, segments, familles) : à passer en Rust.
+Pas encore faits : la page des conditions (liste de toutes, dans Produits), le catalogue, et les autres imports (clients, catalogue, visites). Le tableau de bord additionne encore dans l'interface les chiffres par client calculés par Rust (CA sur 12 mois, marge, impayés, segments, familles) : à passer en Rust.
 
 À savoir :
 

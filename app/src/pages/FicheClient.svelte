@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
+  import ConditionsClient from "../lib/ConditionsClient.svelte";
   import CommandesClient from "../lib/CommandesClient.svelte";
   import {
     D, AUJOURDHUI, client as trouver, visitesDuClient, couleurSegment, couleurRisque, prepa,
@@ -20,9 +21,6 @@
   const concurrents = $derived(D.concurrence.filter((x) => x.client === nom));
   const factures = $derived(D.factures.filter((x) => x.client === nom));
   const incidents = $derived(D.incidents.filter((x) => x.client === nom));
-  const conditions = $derived(
-    D.conditions.filter((x) => x.client === nom || (x.groupement && x.groupement === c?.groupement) || (!x.client && !x.groupement)),
-  );
   const prochaine = $derived(visites.filter((v) => v.date_visite >= AUJOURDHUI).at(-1));
   const evolution = $derived(c ? variation(c.ca12, c.ca12_avant) : null);
 
@@ -331,13 +329,7 @@
         </div>
         <section class="carte">
           <div class="carte-titre"><Icone nom="cible" /><h2>Conditions commerciales</h2></div>
-          {#each conditions as k}
-            <div class="condition">
-              <strong>{k.libelle}</strong>
-              <span class="pastille">{k.client ? "Ce client" : k.groupement ? k.groupement : "Tous les clients"}</span>
-              <p class="second petit-texte">{k.genre} · seuil {k.seuil}{k.remise ? ` · ${k.remise} % de remise` : ""}{k.offerts ? ` · ${k.offerts} offert` : ""}{k.remarque ? ` · ${k.remarque}` : ""}</p>
-            </div>
-          {/each}
+          <ConditionsClient client={nom} />
           <button class="bouton petit" style="margin-top: 8px"><Icone nom="plus" taille={18} /> Condition propre au client</button>
         </section>
       </div>

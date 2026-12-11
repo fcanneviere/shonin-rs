@@ -3,9 +3,10 @@
   import Jauge from "../lib/Jauge.svelte";
   import BarresMois from "../lib/BarresMois.svelte";
   import VueEnsemble from "./VueEnsemble.svelte";
+  import AnalyseRust from "../lib/AnalyseRust.svelte";
   import { ANNEE, AUJOURDHUI, D, ventesMoisVisibles } from "../lib/donnees.svelte";
   import { aller, perimetre, ui } from "../lib/etat.svelte";
-  import { euros, pourcent, variation, jourCourt } from "../lib/format";
+  import { jourCourt } from "../lib/format";
   import { md } from "../lib/texte";
 
   let { onglet }: { onglet: string } = $props();
@@ -22,14 +23,6 @@
       ca_avant: v.filter((x) => x.annee === ANNEE - 1 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
     }));
   });
-  const equipe = $derived(
-    D.commerciaux.map((nom) => {
-      const siens = D.clients.filter((c) => c.commercial === nom && !c.prospect);
-      const ca = siens.reduce((s, c) => s + c.ca12, 0), avant = siens.reduce((s, c) => s + c.ca12_avant, 0);
-      return { nom, clients: siens.length, ca, evolution: variation(ca, avant), impayes: siens.reduce((s, c) => s + (c.echu ?? 0), 0),
-               risque: siens.filter((c) => c.risque === "Élevé").length };
-    }).sort((a, b) => b.ca - a.ca),
-  );
   const analyses = [
     { titre: "Fidélité", texte: "Part du CA conservée d'une année sur l'autre, clients gardés, perdus et nouveaux.", question: "Quelle est la rétention de mes clients ?" },
     { titre: "Cohortes", texte: "Les clients groupés par année de première commande, et leur CA chaque année.", question: "Cohortes de clients" },
@@ -94,24 +87,7 @@
     <p class="discret petit-texte">Dans le produit : carnet de commandes, détail des commandes, remises, marges et prix plancher, avec la période et le détail (client, produit, famille, ville, groupement, commercial) choisis en haut de l'écran.</p>
 
   {:else if onglet === "equipe"}
-    <section class="carte" style="padding: 6px 0">
-      <table class="tableau">
-        <thead><tr><th style="padding-left: 18px">Commercial</th><th class="nombre">Clients</th><th class="nombre">CA 12 mois</th><th class="nombre">Sur un an</th><th class="nombre">Impayés</th><th class="nombre">Clients qui décrochent</th></tr></thead>
-        <tbody>
-          {#each equipe as e}
-            <tr class="cliquable" onclick={() => (perimetre.commercial = e.nom)}>
-              <td style="padding-left: 18px"><strong>{e.nom}</strong>{e.nom === D.moi ? " (moi)" : ""}</td>
-              <td class="nombre">{e.clients}</td>
-              <td class="nombre"><strong>{euros(e.ca)}</strong></td>
-              <td class="nombre"><span class={e.evolution != null && e.evolution < 0 ? "baisse" : "hausse"}>{pourcent(e.evolution)}</span></td>
-              <td class="nombre">{euros(e.impayes)}</td>
-              <td class="nombre">{e.risque}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </section>
-    <p class="discret petit-texte">Cliquer un commercial le choisit comme périmètre, en haut de l'écran.</p>
+    <section class="carte"><AnalyseRust outil="equipe" titre={false} /></section>
 
   {:else if onglet === "analyses"}
     <div class="grille-cartes">
