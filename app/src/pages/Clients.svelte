@@ -1,11 +1,13 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
   import Carte from "../lib/Carte.svelte";
+  import SaisieFicheClient from "../lib/SaisieFicheClient.svelte";
   import { D, AUJOURDHUI, clientsVisibles, SEGMENTS, ETAPES, couleurSegment, couleurRisque, dansPerimetre } from "../lib/donnees.svelte";
   import { nav, aller, ouvrirClient } from "../lib/etat.svelte";
   import { euros, pourcent, variation, relatif, jourCourt } from "../lib/format";
 
   let { onglet }: { onglet: string } = $props();
+  let nouveauProspect = $state(false);
 
   let recherche = $state("");
   let tri = $state<"ca" | "nom" | "silence" | "evolution">("ca");
@@ -48,7 +50,7 @@
 <div class="pile">
   <header class="ligne-large">
     <h1 class="espace">Clients</h1>
-    <button class="bouton"><Icone nom="plus" /> Nouveau prospect</button>
+    <button class="bouton" onclick={() => (nouveauProspect = true)}><Icone nom="plus" /> Nouveau prospect</button>
   </header>
 
   <div class="onglets" role="tablist">
@@ -165,6 +167,10 @@
   {/if}
 </div>
 
+
+{#if nouveauProspect}
+  <SaisieFicheClient fermer={() => (nouveauProspect = false)} enregistre={(n) => ouvrirClient(n)} />
+{/if}
 <style>
   .bascule { display: inline-flex; border: 1px solid var(--bord-fort); border-radius: 8px; overflow: hidden; }
   .bascule button { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; background: var(--surface); color: var(--texte-2); font-weight: 600; border: none; cursor: pointer; }

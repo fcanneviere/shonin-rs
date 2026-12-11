@@ -280,7 +280,8 @@ fn main() {
             saisies::noms_connus, saisies::enregistrer_operation, saisies::supprimer,
             saisies::objectifs, saisies::objectif_un_an_avant, saisies::enregistrer_objectif,
             saisies::conditions_saisies, saisies::enregistrer_condition,
-            saisies::fiche_produit_saisie, saisies::enregistrer_produit, saisies::retirer_du_catalogue
+            saisies::fiche_produit_saisie, saisies::enregistrer_produit, saisies::retirer_du_catalogue,
+            saisies::fiche_client_saisie, saisies::enregistrer_fiche_client, saisies::remplacer_lignes_client
         ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");

@@ -1,11 +1,12 @@
 //! Saisies faites dans la fenêtre : opérations commerciales, objectifs, conditions commerciales, fiches produits et argumentaire,
-//! et suppression d'un élément saisi.
+//! fiches clients (interlocuteurs, incidents, concurrence), et suppression d'un élément saisi.
 //!
 //! Chaque saisie a deux temps, comme dans la maquette (`app.py`) : `controler_…` rend le message à montrer
 //! si la saisie est incomplète, puis `enregistrer_…` ajoute ou remplace l'élément.
 
 use base::{Base, normaliser};
 use chrono::NaiveDate;
+use serde_json::{Map, Value};
 
 use crate::conditions::Condition;
 use crate::suivi::{MESURES, Objectif, Operation, PORTEES};
@@ -248,6 +249,140 @@ pub fn retirer_du_catalogue(base: &Base, produit: &str) -> R<()> {
     Ok(())
 }
 
+// --- Fiches clients ---------------------------------------------------------------------------
+
+/// Champs texte de la fiche d'un client, dans l'ordre de la maquette (`base.FICHE`), sans le nom ni la position.
+pub const TEXTES_FICHE: [&str; 15] = ["code", "type", "groupement", "adresse", "code_postal", "ville", "contact", "fonction", "telephone", "email",
+                                      "paiement", "siret", "commercial", "etape", "notes"];
+/// Champs en euros de la fiche.
+pub const MONTANTS_FICHE: [&str; 3] = ["potentiel", "plafond", "montant_offre"];
+/// Étapes d'un prospect.
+pub const ETAPES: [&str; 5] = ["À contacter", "Contacté", "Rendez-vous", "Offre faite", "Perdu"];
+/// Rôles d'un interlocuteur dans l'achat.
+pub const ROLES: [&str; 4] = ["Décideur", "Acheteur", "Utilisateur", "Autre"];
+/// Types d'incident.
+pub const TYPES_INCIDENT: [&str; 7] = ["Réclamation", "Litige", "Retard de livraison", "Erreur de livraison", "Qualité", "Rupture", "Autre"];
+
+fn texte_de(v: Option<&Value>) -> Option<String> {
+    v.and_then(Value::as_str).map(str::trim).filter(|x| !x.is_empty()).map(String::from)
+}
+
+/// Le client existant écrit comme `saisi`, s'il y en a un (fiche ou commandes) : « café des arts » retrouve « Café des Arts ».
+pub fn client_connu(base: &Base, saisi: &str) -> R<Option<String>> {
+    let cle = normaliser(saisi);
+    let connus = base.requete("SELECT nom FROM clients UNION SELECT client FROM lignes", &[])?;
+    Ok(connus.lignes.iter().filter_map(|l| l[0].as_str()).find(|n| normaliser(n) == cle).map(String::from))
+}
+
+/// Ce qui empêche d'enregistrer la fiche, avec les mots de la maquette ; `None` si elle peut l'être.
+/// `valeurs` : les champs de `TEXTES_FICHE` et `MONTANTS_FICHE` ; `position` : « latitude, longitude », ou vide.
+/// `nouveau` : un nouveau prospect, qui ne doit pas déjà exister.
+pub fn controler_fiche_client(base: &Base, nom: &str, valeurs: &Map<String, Value>, position: &str, nouveau: bool) -> R<Option<String>> {
+    if nom.trim().is_empty() {
+        return Ok(Some("Indiquez le nom du client.".into()));
+    }
+    if nouveau && let Some(existant) = client_connu(base, nom)? {
+        return Ok(Some(format!("« {existant} » existe déjà : ouvrez sa fiche pour la modifier.")));
+    }
+    if !position.trim().is_empty() && crate::tournee::lire_position(position).is_none() {
+        return Ok(Some("Position illisible. Écrivez la latitude puis la longitude, séparées par une virgule : 47.21840, -1.55360.".into()));
+    }
+    if let Some(e) = texte_de(valeurs.get("etape")) && !ETAPES.contains(&e.as_str()) {
+        return Ok(Some("Choisissez l'étape dans la liste.".into()));
+    }
+    for m in MONTANTS_FICHE {
+        if let Some(v) = valeurs.get(m).filter(|v| !v.is_null()) {
+            if v.as_f64().is_none_or(|x| x < 0.0) {
+                return Ok(Some("Les montants ne peuvent pas être négatifs.".into()));
+            }
+        }
+    }
+    Ok(None)
+}
+
+/// Crée ou remplace la fiche du client : un champ vide est enregistré vide, comme la maquette. Un changement d'étape est daté de `jour`.
+pub fn enregistrer_fiche_client(base: &Base, nom: &str, valeurs: &Map<String, Value>, position: &str, jour: NaiveDate) -> R<()> {
+    let nom = nom.trim().to_string();
+    let avant: Option<String> = base.ligne("SELECT max(etape) FROM clients WHERE nom = ?", &[Box::new(nom.clone())], |r| r.get(0))?;
+    let (latitude, longitude) = crate::tournee::lire_position(position).map_or((None, None), |(lat, lon)| (Some(lat), Some(lon)));
+    let mut champs: Vec<&str> = TEXTES_FICHE.to_vec();
+    champs.extend(MONTANTS_FICHE);
+    champs.extend(["latitude", "longitude"]);
+    let mut v: Vec<Box<dyn base::ToSql>> = vec![Box::new(nom.clone())];
+    for c in TEXTES_FICHE {
+        v.push(Box::new(texte_de(valeurs.get(c))));
+    }
+    for c in MONTANTS_FICHE {
+        v.push(Box::new(valeurs.get(c).and_then(Value::as_f64)));
+    }
+    v.push(Box::new(latitude));
+    v.push(Box::new(longitude));
+    base.executer("BEGIN TRANSACTION", &[])?;
+    let fait = (|| -> R<()> {
+        base.executer(&format!("INSERT INTO clients (nom, {}) VALUES (?{}) ON CONFLICT (nom) DO UPDATE SET {}", champs.join(", "),
+                               ", ?".repeat(champs.len()), champs.iter().map(|c| format!("{c} = excluded.{c}")).collect::<Vec<_>>().join(", ")), &v)?;
+        let apres = texte_de(valeurs.get("etape"));
+        if let Some(e) = apres.filter(|e| Some(e) != avant.as_ref()) {
+            base.executer("INSERT INTO etapes (client, etape, date_etape) VALUES (?, ?, ?)", &[Box::new(nom.clone()), Box::new(e), Box::new(jour)])?;
+        }
+        Ok(())
+    })();
+    base.executer(if fait.is_ok() { "COMMIT" } else { "ROLLBACK" }, &[])?;
+    fait
+}
+
+/// Remplace les lignes d'un client dans `table` par `lignes` (déjà triées et nettoyées), en une seule fois.
+fn remplacer(base: &Base, table: &str, client: &str, champs: &[&str], rang: bool, lignes: Vec<Vec<Box<dyn base::ToSql>>>) -> R<usize> {
+    base.executer("BEGIN TRANSACTION", &[])?;
+    let n = lignes.len();
+    let fait = (|| -> R<()> {
+        base.executer(&format!("DELETE FROM {table} WHERE client = ?"), &[Box::new(client.to_string())])?;
+        let noms: Vec<&str> = ["client"].into_iter().chain(rang.then_some("rang")).chain(champs.iter().copied()).collect();
+        let sql = format!("INSERT INTO {table} ({}) VALUES ({})", noms.join(", "), vec!["?"; noms.len()].join(", "));
+        for (i, l) in lignes.into_iter().enumerate() {
+            let mut v: Vec<Box<dyn base::ToSql>> = vec![Box::new(client.to_string())];
+            if rang {
+                v.push(Box::new(i as i64 + 1));
+            }
+            v.extend(l);
+            base.executer(&sql, &v)?;
+        }
+        Ok(())
+    })();
+    base.executer(if fait.is_ok() { "COMMIT" } else { "ROLLBACK" }, &[])?;
+    fait.map(|_| n)
+}
+
+/// Les interlocuteurs remplacent ceux du client, dans l'ordre. Une ligne sans nom est ignorée ; un rôle hors de la liste est vidé.
+pub fn remplacer_contacts(base: &Base, client: &str, lignes: &[Map<String, Value>]) -> R<usize> {
+    let gardees = lignes.iter().filter(|l| texte_de(l.get("nom")).is_some()).map(|l| {
+        let role = texte_de(l.get("role")).filter(|r| ROLES.contains(&r.as_str()));
+        vec![Box::new(texte_de(l.get("nom"))) as Box<dyn base::ToSql>, Box::new(texte_de(l.get("fonction"))), Box::new(role),
+             Box::new(texte_de(l.get("telephone"))), Box::new(texte_de(l.get("email")))]
+    }).collect();
+    remplacer(base, "contacts", client, &["nom", "fonction", "role", "telephone", "email"], true, gardees)
+}
+
+/// Les incidents remplacent ceux du client. Une ligne sans date est ignorée ; un type inconnu devient « Autre ».
+pub fn remplacer_incidents(base: &Base, client: &str, lignes: &[Map<String, Value>]) -> R<usize> {
+    let date = |l: &Map<String, Value>| texte_de(l.get("date_incident")).and_then(|d| NaiveDate::parse_from_str(&d, "%Y-%m-%d").ok());
+    let gardees = lignes.iter().filter_map(|l| date(l).map(|d| (d, l))).map(|(d, l)| {
+        let genre = texte_de(l.get("type")).filter(|t| TYPES_INCIDENT.contains(&t.as_str())).unwrap_or_else(|| "Autre".into());
+        vec![Box::new(d) as Box<dyn base::ToSql>, Box::new(genre), Box::new(texte_de(l.get("produit"))), Box::new(texte_de(l.get("description"))),
+             Box::new(l.get("regle").and_then(Value::as_bool).unwrap_or(false))]
+    }).collect();
+    remplacer(base, "incidents", client, &["date_incident", "type", "produit", "description", "regle"], false, gardees)
+}
+
+/// Les concurrents remplacent ceux du client, dans l'ordre. Une ligne sans concurrent est ignorée.
+pub fn remplacer_concurrence(base: &Base, client: &str, lignes: &[Map<String, Value>]) -> R<usize> {
+    let gardees = lignes.iter().filter(|l| texte_de(l.get("concurrent")).is_some()).map(|l| {
+        vec![Box::new(texte_de(l.get("concurrent"))) as Box<dyn base::ToSql>, Box::new(texte_de(l.get("gammes"))),
+             Box::new(texte_de(l.get("atout"))), Box::new(texte_de(l.get("remarque")))]
+    }).collect();
+    remplacer(base, "concurrence", client, &["concurrent", "gammes", "atout", "remarque"], true, gardees)
+}
+
 /// Supprime un élément saisi. Une table hors de `SAISIES` est refusée.
 pub fn supprimer(base: &Base, table: &str, id: i64) -> R<()> {
     if !SAISIES.contains(&table) {
@@ -410,6 +545,60 @@ mod tests {
                    Some("Indiquez le nom du produit.".into()));
         assert_eq!(controler_produit(&base, &FicheProduit { produit: "X".into(), cout: Some(-1.0), ..Default::default() }, true).unwrap(),
                    Some("Les prix et le coût ne peuvent pas être négatifs.".into()));
+    }
+
+    fn carte(paires: &[(&str, Value)]) -> Map<String, Value> {
+        paires.iter().map(|(k, v)| (k.to_string(), v.clone())).collect()
+    }
+
+    #[test]
+    fn prospect_cree_puis_fiche_modifiee() {
+        use serde_json::json;
+        let base = Base::en_memoire(true).unwrap();
+        let jour_ = jour("2026-12-08");
+        let existant: String = base.ligne("SELECT min(nom) FROM clients", &[], |r| r.get(0)).unwrap();
+        let vide = Map::new();
+        assert_eq!(controler_fiche_client(&base, &existant.to_uppercase(), &vide, "", true).unwrap(),
+                   Some(format!("« {existant} » existe déjà : ouvrez sa fiche pour la modifier.")));
+        assert_eq!(controler_fiche_client(&base, "X", &vide, "47.2", false).unwrap().map(|m| m.starts_with("Position illisible")), Some(true));
+        assert_eq!(controler_fiche_client(&base, "X", &carte(&[("plafond", json!(-5))]), "", false).unwrap(),
+                   Some("Les montants ne peuvent pas être négatifs.".into()));
+
+        let fiche = carte(&[("ville", json!(" Nantes ")), ("etape", json!("Contacté")), ("potentiel", json!(12000)), ("code", json!(""))]);
+        assert_eq!(controler_fiche_client(&base, "Épicerie du Marché", &fiche, "47.2184, -1.5536", true).unwrap(), None);
+        enregistrer_fiche_client(&base, "Épicerie du Marché", &fiche, "47.2184, -1.5536", jour_).unwrap();
+        let lu: (Option<String>, Option<String>, Option<f64>, Option<f64>) = base.ligne(
+            "SELECT ville, code, potentiel, latitude FROM clients WHERE nom = 'Épicerie du Marché'", &[], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap();
+        assert_eq!(lu, (Some("Nantes".into()), None, Some(12000.0), Some(47.2184)));
+        // Même étape : pas de nouvelle date ; étape changée : datée.
+        enregistrer_fiche_client(&base, "Épicerie du Marché", &fiche, "", jour_).unwrap();
+        let fiche = carte(&[("etape", json!("Rendez-vous"))]);
+        enregistrer_fiche_client(&base, "Épicerie du Marché", &fiche, "", jour_).unwrap();
+        let etapes: i64 = base.ligne("SELECT count(*) FROM etapes WHERE client = 'Épicerie du Marché'", &[], |r| r.get(0)).unwrap();
+        let ville: Option<String> = base.ligne("SELECT ville FROM clients WHERE nom = 'Épicerie du Marché'", &[], |r| r.get(0)).unwrap();
+        assert_eq!((etapes, ville), (2, None), "deux étapes datées, et la ville effacée par la saisie");
+    }
+
+    #[test]
+    fn listes_du_client_remplacees() {
+        use serde_json::json;
+        let base = Base::en_memoire(false).unwrap();
+        let contacts = [carte(&[("nom", json!("Anne Roy")), ("role", json!("Décideur"))]), carte(&[("fonction", json!("sans nom"))]),
+                        carte(&[("nom", json!("Luc")), ("role", json!("Patron"))])];
+        assert_eq!(remplacer_contacts(&base, "Café", &contacts).unwrap(), 2);
+        let roles = base.requete("SELECT nom, role, rang FROM contacts ORDER BY rang", &[]).unwrap();
+        assert_eq!(roles.lignes, vec![vec![json!("Anne Roy"), json!("Décideur"), json!(1)], vec![json!("Luc"), Value::Null, json!(2)]]);
+
+        let incidents = [carte(&[("date_incident", json!("2026-12-01")), ("type", json!("Bizarre")), ("regle", json!(true))]),
+                         carte(&[("type", json!("Litige"))])];
+        assert_eq!(remplacer_incidents(&base, "Café", &incidents).unwrap(), 1);
+        let i = base.requete("SELECT type, regle FROM incidents", &[]).unwrap();
+        assert_eq!(i.lignes, vec![vec![json!("Autre"), json!(true)]]);
+
+        assert_eq!(remplacer_concurrence(&base, "Café", &[carte(&[("concurrent", json!(" Promocash "))]), carte(&[("atout", json!("prix"))])]).unwrap(), 1);
+        assert_eq!(remplacer_concurrence(&base, "Café", &[]).unwrap(), 0);
+        let n: i64 = base.ligne("SELECT count(*) FROM concurrence", &[], |r| r.get(0)).unwrap();
+        assert_eq!(n, 0, "une liste vide efface tout");
     }
 
     #[test]

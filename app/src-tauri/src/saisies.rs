@@ -332,3 +332,73 @@ pub async fn retirer_du_catalogue(etat: tauri::State<'_, Etat>, produit: String)
     let base = etat.base.lock().map_err(texte)?;
     calculs::saisies::retirer_du_catalogue(&base, &produit).map_err(texte)
 }
+
+// --- Fiches clients -------------------------------------------------------------------------
+
+/// Ce qu'il faut pour saisir la fiche d'un client (`nom` absent : nouveau prospect) : ses champs, sa position, ses interlocuteurs,
+/// incidents et concurrents, et les listes de la saisie.
+#[tauri::command]
+pub async fn fiche_client_saisie(etat: tauri::State<'_, Etat>, nom: Option<String>) -> Reponse<Value> {
+    use calculs::saisies::{ETAPES, MONTANTS_FICHE, ROLES, TEXTES_FICHE, TYPES_INCIDENT};
+    let base = etat.base.lock().map_err(texte)?;
+    let client = nom.clone().unwrap_or_default();
+    let mut valeurs = serde_json::Map::new();
+    let mut position = String::new();
+    let t = base.requete(&format!("SELECT {}, {}, latitude, longitude FROM clients WHERE nom = ?", TEXTES_FICHE.join(", "), MONTANTS_FICHE.join(", ")),
+                         &[Box::new(client.clone())]).map_err(texte)?;
+    for (i, c) in TEXTES_FICHE.iter().chain(&MONTANTS_FICHE).enumerate() {
+        valeurs.insert(c.to_string(), t.lignes.first().map_or(Value::Null, |l| l[i].clone()));
+    }
+    if let Some(l) = t.lignes.first() {
+        let n = TEXTES_FICHE.len() + MONTANTS_FICHE.len();
+        if let (Some(lat), Some(lon)) = (l[n].as_f64(), l[n + 1].as_f64()) && (-90.0..=90.0).contains(&lat) && (-180.0..=180.0).contains(&lon) {
+            position = format!("{lat:.5}, {lon:.5}");
+        }
+    }
+    let lignes = |sql: &str| -> Reponse<Vec<Value>> {
+        let t = base.requete(sql, &[Box::new(client.clone())]).map_err(texte)?;
+        Ok(t.lignes.iter().map(|l| Value::Object(t.colonnes.iter().cloned().zip(l.iter().cloned()).collect())).collect())
+    };
+    let contacts = lignes("SELECT nom, fonction, role, telephone, email FROM contacts WHERE client = ? ORDER BY rang")?;
+    let incidents = lignes("SELECT date_incident::VARCHAR AS date_incident, type, produit, description, regle FROM incidents WHERE client = ? \
+                            ORDER BY date_incident DESC, id DESC")?;
+    let concurrence = lignes("SELECT concurrent, gammes, atout, remarque FROM concurrence WHERE client = ? ORDER BY rang")?;
+    let noms = assistant::reponse::noms_connus(&base).map_err(texte)?;
+    let sauf = |cle: &str, retire: &str| -> Vec<String> { noms.get(cle).into_iter().flatten().filter(|n| *n != retire).cloned().collect() };
+    let types: Vec<String> = base.requete("SELECT DISTINCT type FROM clients WHERE type IS NOT NULL ORDER BY 1", &[]).map_err(texte)?
+        .lignes.iter().filter_map(|l| l[0].as_str().map(String::from)).collect();
+    Ok(json!({
+        "nom": client, "valeurs": valeurs, "position": position, "contacts": contacts, "incidents": incidents, "concurrence": concurrence,
+        "listes": {
+            "groupements": sauf("groupement", calculs::analyses::INDEPENDANTS), "commerciaux": sauf("commercial", calculs::analyses::NON_ATTRIBUE),
+            "types": types, "etapes": ETAPES, "roles": ROLES, "types_incident": TYPES_INCIDENT, "produits": noms.get("produit").cloned().unwrap_or_default(),
+        },
+        "aujourdhui": aujourdhui(&base)?.to_string(),
+    }))
+}
+
+/// Enregistre la fiche d'un client. `nouveau` : un prospect qui ne doit pas déjà exister. Rend le nom enregistré.
+#[tauri::command]
+pub async fn enregistrer_fiche_client(etat: tauri::State<'_, Etat>, nom: String, valeurs: serde_json::Map<String, Value>, position: String,
+                                      nouveau: bool) -> Reponse<String> {
+    let base = etat.base.lock().map_err(texte)?;
+    if let Some(manque) = calculs::saisies::controler_fiche_client(&base, &nom, &valeurs, &position, nouveau).map_err(texte)? {
+        return Err(manque);
+    }
+    let jour = aujourdhui(&base)?;
+    calculs::saisies::enregistrer_fiche_client(&base, &nom, &valeurs, &position, jour).map_err(texte)?;
+    Ok(nom.trim().to_string())
+}
+
+/// Remplace les interlocuteurs, les incidents ou les concurrents d'un client. Rend le nombre de lignes gardées.
+#[tauri::command]
+pub async fn remplacer_lignes_client(etat: tauri::State<'_, Etat>, client: String, table: String, lignes: Vec<serde_json::Map<String, Value>>)
+                                     -> Reponse<usize> {
+    let base = etat.base.lock().map_err(texte)?;
+    match table.as_str() {
+        "contacts" => calculs::saisies::remplacer_contacts(&base, &client, &lignes),
+        "incidents" => calculs::saisies::remplacer_incidents(&base, &client, &lignes),
+        "concurrence" => calculs::saisies::remplacer_concurrence(&base, &client, &lignes),
+        autre => return Err(format!("table inconnue : {autre}")),
+    }.map_err(texte)
+}

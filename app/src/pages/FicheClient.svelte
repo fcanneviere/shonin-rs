@@ -2,6 +2,9 @@
   import Icone from "../lib/Icone.svelte";
   import ConditionsClient from "../lib/ConditionsClient.svelte";
   import GererConditions from "../lib/GererConditions.svelte";
+  import SaisieFicheClient from "../lib/SaisieFicheClient.svelte";
+  import EditeurLignes from "../lib/EditeurLignes.svelte";
+  import { lireFicheClientSaisie, type FicheClientSaisie } from "../lib/donnees.svelte";
   import CommandesClient from "../lib/CommandesClient.svelte";
   import {
     D, AUJOURDHUI, client as trouver, visitesDuClient, couleurSegment, couleurRisque, prepa,
@@ -13,6 +16,15 @@
   import { questionsCochees } from "../lib/visite.svelte";
 
   let { nom, onglet }: { nom: string; onglet: string } = $props();
+
+  // Saisies : la fiche, ou une liste (interlocuteurs, incidents, concurrents) lue par Rust au moment de l'ouvrir.
+  let modifierFiche = $state(false);
+  let editeur = $state<{ table: "contacts" | "incidents" | "concurrence"; ajouter: boolean; saisie: FicheClientSaisie } | null>(null);
+  let erreurSaisie = $state("");
+  function editer(table: "contacts" | "incidents" | "concurrence", ajouter = false) {
+    erreurSaisie = "";
+    lireFicheClientSaisie(nom).then((saisie) => (editeur = { table, ajouter, saisie })).catch((e) => (erreurSaisie = String(e)));
+  }
 
   const c = $derived(trouver(nom));
   const p = $derived(preparation(nom));
@@ -64,7 +76,8 @@
           {#if (c.echu ?? 0) > 0}<span class="pastille rouge">{euros(c.echu)} échus</span>{/if}
         </div>
         <p class="second">
-          {c.type}{c.groupement ? ` · ${c.groupement}` : " · indépendant"} · {c.adresse}, {c.code_postal} {c.ville}
+          {[c.type, c.groupement ?? "indépendant", [c.adresse, [c.code_postal, c.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ")]
+            .filter(Boolean).join(" · ")}
         </p>
         <p class="second">
           {c.contact}{c.fonction ? `, ${c.fonction.toLowerCase()}` : ""}
@@ -76,6 +89,7 @@
       <div class="actions">
         <button class="bouton principal" onclick={() => (ui.modeVisite = c.nom)}><Icone nom="visite" /> Mode visite</button>
         <button class="bouton" onclick={() => (ui.noter = { client: c.nom })}><Icone nom="crayon" /> Noter une visite</button>
+        <button class="bouton" onclick={() => (modifierFiche = true)}><Icone nom="crayon" /> Modifier la fiche</button>
       </div>
     </header>
 
@@ -264,7 +278,7 @@
     {:else if onglet === "contacts"}
       <div class="grille-2">
         <section class="carte">
-          <div class="carte-titre"><Icone nom="personne" /><h2>Interlocuteurs</h2></div>
+          <div class="carte-titre"><Icone nom="personne" /><h2>Interlocuteurs</h2><button class="bouton petit" onclick={() => editer("contacts")}><Icone nom="crayon" taille={16} /> Modifier</button></div>
           {#if !contacts.length}
             <p>{c.contact}{c.fonction ? `, ${c.fonction}` : ""} · {c.telephone} · {c.email}</p>
             <p class="conseil"><Icone nom="info" taille={18} /> Une seule personne connue : si elle part, le client peut partir avec elle. Qui décide des achats ?</p>
@@ -279,7 +293,7 @@
         </section>
         <div class="pile">
           <section class="carte">
-            <div class="carte-titre"><Icone nom="concurrence" /><h2>Concurrence</h2></div>
+            <div class="carte-titre"><Icone nom="concurrence" /><h2>Concurrence</h2><button class="bouton petit" onclick={() => editer("concurrence")}><Icone nom="crayon" taille={16} /> Modifier</button></div>
             {#if !concurrents.length}<p class="discret">Aucun concurrent noté.</p>{/if}
             {#each concurrents as x}
               <p><strong>{x.concurrent}</strong> · {x.gammes ?? "gammes non précisées"}<br /><span class="second petit-texte">Atout : {x.atout ?? "—"}{x.remarque ? ` · ${x.remarque}` : ""}</span></p>
@@ -321,7 +335,9 @@
             {/if}
           </section>
           <section class="carte">
-            <div class="carte-titre"><Icone nom="alerte" /><h2>Incidents</h2><button class="bouton petit"><Icone nom="plus" taille={18} /> Noter</button></div>
+            <div class="carte-titre"><Icone nom="alerte" /><h2>Incidents</h2><button class="bouton petit" onclick={() => editer("incidents", true)}><Icone nom="plus" taille={18} /> Noter</button>
+              {#if incidents.length}<button class="bouton petit discret" onclick={() => editer("incidents")}><Icone nom="crayon" taille={16} /> Modifier</button>{/if}</div>
+            {#if erreurSaisie}<p class="erreur">{erreurSaisie}</p>{/if}
             {#if !incidents.length}<p class="discret">Aucun incident.</p>{/if}
             {#each incidents as i}
               <p><span class="pastille {i.regle ? 'verte' : 'ambre'}">{i.regle ? "Réglé" : "Ouvert"}</span> <strong>{i.type}</strong> · {jourCourt(i.date_incident)}{i.produit ? ` · ${i.produit}` : ""}<br /><span class="second">{i.description}</span></p>
@@ -339,6 +355,32 @@
   </div>
 {/if}
 
+
+{#if modifierFiche}
+  <SaisieFicheClient {nom} fermer={() => (modifierFiche = false)} />
+{/if}
+{#if editeur}
+  {@const l = editeur.saisie.listes}
+  {#if editeur.table === "contacts"}
+    <EditeurLignes client={nom} table="contacts" titre="Interlocuteurs" lignes={editeur.saisie.contacts} fermer={() => (editeur = null)}
+      aide="Notez chaque personne qui compte dans l'achat : qui décide, qui achète, qui utilise. « Préparer la visite » signale l'absence de décideur."
+      colonnes={[{ cle: "nom", titre: "Nom", requis: true }, { cle: "fonction", titre: "Fonction" },
+                 { cle: "role", titre: "Rôle dans l'achat", genre: "choix", options: l.roles }, { cle: "telephone", titre: "Téléphone" },
+                 { cle: "email", titre: "E-mail" }]} />
+  {:else if editeur.table === "incidents"}
+    <EditeurLignes client={nom} table="incidents" titre="Incidents" lignes={editeur.saisie.incidents} ajouter={editeur.ajouter} fermer={() => (editeur = null)}
+      aide="Réclamations, litiges, retards : ils remontent dans « Préparer la visite » tant qu'ils ne sont pas réglés."
+      colonnes={[{ cle: "date_incident", titre: "Date", genre: "date", requis: true, defaut: editeur.saisie.aujourdhui },
+                 { cle: "type", titre: "Type", genre: "choix", options: l.types_incident, requis: true, defaut: "Réclamation" },
+                 { cle: "produit", titre: "Produit", genre: "liste", options: l.produits }, { cle: "description", titre: "Description" },
+                 { cle: "regle", titre: "Réglé", genre: "case" }]} />
+  {:else}
+    <EditeurLignes client={nom} table="concurrence" titre="Concurrence" lignes={editeur.saisie.concurrence} fermer={() => (editeur = null)}
+      aide="Chez qui ce client achète-t-il ce qu'il ne prend pas chez vous, et pourquoi ? « Préparer la visite » en tire une question."
+      colonnes={[{ cle: "concurrent", titre: "Concurrent", requis: true }, { cle: "gammes", titre: "Produits achetés chez lui" },
+                 { cle: "atout", titre: "Son atout (prix, service, proximité, gamme…)" }, { cle: "remarque", titre: "Remarque" }]} />
+  {/if}
+{/if}
 <style>
   .fil { display: flex; align-items: center; gap: 4px; color: var(--texte-3); }
   .fil a { color: var(--texte-3); }

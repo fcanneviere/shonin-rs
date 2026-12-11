@@ -80,7 +80,8 @@ export let AUJOURDHUI = "";
 export let ANNEE = 0;
 
 let parNom = new Map<string, Client>();
-export const client = (nom: string) => parNom.get(nom);
+/** La fiche d'un client. Lit `D.clients` pour que l'écran suive les saisies (la table de recherche, elle, n'est pas suivie). */
+export const client = (nom: string) => (void D.clients, parNom.get(nom));
 
 /** Lit les données une fois, avant d'afficher quoi que ce soit. */
 export async function charger() {
@@ -216,6 +217,33 @@ export async function retirerDuCatalogue(produit: string) {
   if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";
   await invoke("retirer_du_catalogue", { produit });
   await recharger();
+}
+
+export type FicheClientSaisie = {
+  nom: string; valeurs: Record<string, string | number | null>; position: string;
+  contacts: Record<string, any>[]; incidents: Record<string, any>[]; concurrence: Record<string, any>[];
+  listes: Record<string, string[]>; aujourdhui: string;
+};
+
+/** Fiche d'un client à saisir (`nom` absent : nouveau prospect), avec ses interlocuteurs, incidents, concurrents et les listes de choix. */
+export function lireFicheClientSaisie(nom: string | null): Promise<FicheClientSaisie> {
+  return invoke("fiche_client_saisie", { nom });
+}
+
+/** Enregistre la fiche d'un client. Rend le nom enregistré. */
+export async function enregistrerFicheClient(nom: string, valeurs: FicheClientSaisie["valeurs"], position: string, nouveau: boolean): Promise<string> {
+  if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";
+  const n = await invoke<string>("enregistrer_fiche_client", { nom, valeurs, position, nouveau });
+  await recharger();
+  return n;
+}
+
+/** Remplace les interlocuteurs, les incidents ou les concurrents d'un client. */
+export async function remplacerLignesClient(client: string, table: "contacts" | "incidents" | "concurrence", lignes: Record<string, any>[]) {
+  if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";
+  const n = await invoke<number>("remplacer_lignes_client", { client, table, lignes });
+  await recharger();
+  return n;
 }
 
 /** Supprime un élément saisi : visite, objectif, opération ou condition. */
