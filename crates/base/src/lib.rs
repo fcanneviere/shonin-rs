@@ -148,7 +148,10 @@ impl Base {
         let fait = (|| -> Resultat<()> {
             self.con.execute_batch(&schema)?;
             if demo {
-                let dossier = std::env::temp_dir().join(format!("shonin-demo-{}", std::process::id()));
+                // Un dossier par chargement : deux bases chargées en même temps (tests en parallèle) ne se marchent pas dessus.
+                static RANG: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+                let rang = RANG.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let dossier = std::env::temp_dir().join(format!("shonin-demo-{}-{rang}", std::process::id()));
                 std::fs::create_dir_all(&dossier)?;
                 let copie = (|| -> Resultat<()> {
                     for (table, octets) in DEMO {

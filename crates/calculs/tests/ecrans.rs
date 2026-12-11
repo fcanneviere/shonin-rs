@@ -65,7 +65,9 @@ fn donnees_comme_le_prototype() {
         base.executer("INSERT INTO visites (client, date_visite, type, commercial) VALUES (?, DATE '2026-12-08', 'Visite', ?)", &v)
             .unwrap();
     }
-    let rust = donnees(&base, NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(), MOI, true).unwrap();
+    let mut rust = donnees(&base, NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(), MOI, true).unwrap();
+    // Les totaux du tableau de bord n'existaient pas dans le prototype : vérifiés à part, dans `totaux_du_tableau_de_bord`.
+    rust.as_object_mut().unwrap().remove("tableau_de_bord");
     let mut attendu: Value = serde_json::from_str(&std::fs::read_to_string(racine.join("app/src/lib/donnees.json")).unwrap()).unwrap();
     for v in attendu["visites"].as_array_mut().unwrap() {
         v.as_object_mut().unwrap().remove("heure");
@@ -73,4 +75,52 @@ fn donnees_comme_le_prototype() {
     if let Some(e) = ecart("", &rust, &attendu) {
         panic!("écart avec le prototype {e}");
     }
+}
+
+fn somme_sql(base: &Base, sql: &str) -> f64 {
+    base.ligne(sql, &[], |r| r.get::<_, Option<f64>>(0)).unwrap().unwrap_or(0.0)
+}
+
+fn egal(quoi: &str, a: f64, b: f64) {
+    assert!((a - b).abs() <= 1e-6 * a.abs().max(b.abs()).max(1.0), "{quoi} : tableau de bord {a}, calcul direct {b}");
+}
+
+/// Les totaux du tableau de bord redonnent les sommes faites directement sur la base, pour l'équipe et pour chaque commercial.
+#[test]
+fn totaux_du_tableau_de_bord() {
+    let base = Base::en_memoire(true).unwrap();
+    base.executer("SET threads = 1", &[]).ok();
+    let d = donnees(&base, NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(), MOI, false).unwrap();
+    let t = &d["tableau_de_bord"];
+    let x = |v: &Value, k: &str| v[k].as_f64().unwrap_or_else(|| panic!("{k} absent"));
+    let jour = "DATE '2026-12-08'";
+    let quoi = |qui: &str| if qui.is_empty() { "1 = 1".to_string() } else { format!("c.commercial = '{qui}'") };
+    let mut qui: Vec<String> = d["commerciaux"].as_array().unwrap().iter().map(|c| c.as_str().unwrap().to_string()).collect();
+    qui.insert(0, String::new());
+    for nom in &qui {
+        let v = &t[nom.as_str()];
+        let ou = quoi(nom);
+        let de = format!("FROM ventes v LEFT JOIN clients c ON c.nom = v.client WHERE {ou}");
+        egal(&format!("{nom} CA 12 mois"), x(v, "ca12"), somme_sql(&base, &format!("SELECT sum(montant)::DOUBLE {de} AND date_vente > {jour} - INTERVAL 365 DAY")));
+        egal(&format!("{nom} CA 12 mois d'avant"), x(v, "ca12_avant"), somme_sql(&base, &format!(
+            "SELECT sum(montant)::DOUBLE {de} AND date_vente <= {jour} - INTERVAL 365 DAY AND date_vente > {jour} - INTERVAL 730 DAY")));
+        egal(&format!("{nom} CA de l'année"), x(v, "ca_annee"), somme_sql(&base, &format!("SELECT sum(montant)::DOUBLE {de} AND year(date_vente) = 2026")));
+        egal(&format!("{nom} marge de l'année"), x(v, "marge_annee"),
+             somme_sql(&base, &format!("SELECT sum(montant - cout_revient)::DOUBLE {de} AND year(date_vente) = 2026")));
+        let mois: f64 = v["mois"].as_array().unwrap().iter().map(|m| x(m, "ca")).sum();
+        egal(&format!("{nom} mois"), mois, x(v, "ca_annee"));
+        let actifs = somme_sql(&base, &format!("SELECT count(DISTINCT client)::DOUBLE {de} AND date_vente > {jour} - INTERVAL 365 DAY"));
+        egal(&format!("{nom} clients actifs"), x(v, "actifs"), actifs);
+        let par_client = format!("SELECT coalesce(sum(montant) FILTER (date_vente > {jour} - INTERVAL 365 DAY), 0) AS a,
+            coalesce(sum(montant) FILTER (date_vente <= {jour} - INTERVAL 365 DAY AND date_vente > {jour} - INTERVAL 730 DAY), 0) AS b {de} GROUP BY client");
+        egal(&format!("{nom} nouveaux"), x(v, "nouveaux"), somme_sql(&base, &format!("SELECT count(*)::DOUBLE FROM ({par_client}) WHERE a > 0 AND b = 0")));
+        egal(&format!("{nom} perdus"), x(v, "perdus"), somme_sql(&base, &format!("SELECT count(*)::DOUBLE FROM ({par_client}) WHERE a = 0 AND b > 0")));
+        let familles: f64 = v["familles"].as_array().unwrap().iter().map(|f| x(f, "ca")).sum();
+        egal(&format!("{nom} familles"), familles, x(v, "ca12"));
+        egal(&format!("{nom} carnet"), x(v, "carnet"), somme_sql(&base, &format!(
+            "SELECT sum(montant)::DOUBLE FROM lignes v LEFT JOIN clients c ON c.nom = v.client WHERE {ou} AND date_facture IS NULL")));
+    }
+    // Chaque client a un commercial dans les données fictives : les commerciaux réunis font toute l'équipe.
+    let ca: f64 = qui[1..].iter().map(|n| x(&t[n.as_str()], "ca12")).sum();
+    egal("somme des commerciaux", ca, x(&t[""], "ca12"));
 }

@@ -36,6 +36,8 @@ interface Donnees {
   produits: Ligne[]; arguments: Ligne[]; operations: Ligne[]; conditions: Ligne[]; objectifs: Ligne[]; prospects: Ligne[];
   ca_mois: { mois: number; ca: number | null; ca_avant: number | null }[];
   ventes_mois: { client: string; annee: number; mois: number; ca: number; ca_cout: number | null; marge: number | null }[];
+  /** Totaux du tableau de bord calculés par Rust : clé vide pour toute l'équipe, sinon le nom du commercial. */
+  tableau_de_bord?: Record<string, Totaux>;
   ventes_produits: { client: string; produit: string; famille: string; ca12: number | null; ca12_avant: number | null; derniere: string }[];
   carnet: { client: string; montant: number }[];
   commandes: {
@@ -49,7 +51,28 @@ interface Donnees {
   depart?: string;
 }
 
+export type Totaux = {
+  ca12: number; ca12_avant: number; evolution: number | null; actifs: number; clients: number; nouveaux: number; perdus: number;
+  ca_annee: number; marge_annee: number; ca_cout: number; carnet: number; echu: number; impayes: number; risque: number; en_jeu: number;
+  mois: { mois: number; ca: number; ca_avant: number }[];
+  segments: { nom: string; n: number; ca: number }[];
+  familles: { nom: string; ca: number; avant: number; evolution: number | null }[];
+  hausses: { client: string; ecart: number }[];
+  baisses: { client: string; ecart: number }[];
+};
+
 export const D: Donnees = $state({} as Donnees);
+
+const SANS_TOTAUX: Totaux = {
+  ca12: 0, ca12_avant: 0, evolution: null, actifs: 0, clients: 0, nouveaux: 0, perdus: 0, ca_annee: 0, marge_annee: 0, ca_cout: 0,
+  carnet: 0, echu: 0, impayes: 0, risque: 0, en_jeu: 0, mois: [], segments: [], familles: [], hausses: [], baisses: [],
+};
+
+/** Totaux du périmètre choisi en haut de l'écran. Hors de la fenêtre (données du prototype), il n'y en a pas : tout vaut zéro. */
+export function totaux(): Totaux {
+  const t = D.tableau_de_bord;
+  return t?.[perimetre.commercial ?? ""] ?? t?.[""] ?? SANS_TOTAUX;
+}
 export let AUJOURDHUI = "";
 /** Année du jour : celle des ventes « de l'année » calculées par Rust. */
 export let ANNEE = 0;

@@ -5,75 +5,35 @@
   import Jauge from "../lib/Jauge.svelte";
   import Carte from "../lib/Carte.svelte";
   import BarresMois from "../lib/BarresMois.svelte";
-  import { ANNEE, D, AUJOURDHUI, SEGMENTS, couleurSegment, clientsVisibles, ventesMoisVisibles, ventesProduitsVisibles, carnetVisible } from "../lib/donnees.svelte";
+  import { D, AUJOURDHUI, couleurSegment, clientsVisibles, totaux } from "../lib/donnees.svelte";
   import { aller, ouvrirClient, perimetre } from "../lib/etat.svelte";
-  import { euros, eurosCourt, pourcent, variation, jourCourt, ajouterJours, pluriel } from "../lib/format";
+  import { euros, eurosCourt, pourcent, jourCourt, ajouterJours, pluriel } from "../lib/format";
 
+  // Tous les totaux viennent de Rust (`ecrans::tableau_de_bord`) : la page ne fait que les afficher.
+  const t = $derived(totaux());
+  // La carte place les clients du périmètre : affichage seul, sans calcul.
   const clients = $derived(clientsVisibles());
-  const actifs = $derived(clients.filter((c) => c.ca12 > 0));
-  const ca12 = $derived(clients.reduce((s, c) => s + c.ca12, 0));
-  const ca12Avant = $derived(clients.reduce((s, c) => s + c.ca12_avant, 0));
-  const nouveaux = $derived(clients.filter((c) => c.ca12 > 0 && !c.ca12_avant).length);
-  const perdus = $derived(clients.filter((c) => !c.ca12 && c.ca12_avant > 0).length);
-
-  const annee = $derived(ventesMoisVisibles().filter((v) => v.annee === ANNEE));
-  const caAnnee = $derived(annee.reduce((s, v) => s + v.ca, 0));
-  // Comme la maquette : la marge ne porte que sur les ventes dont le coût est connu.
-  const margeAnnee = $derived(annee.reduce((s, v) => s + (v.marge ?? 0), 0));
-  const caCout = $derived(annee.reduce((s, v) => s + (v.ca_cout ?? 0), 0));
-
-  const impayes = $derived(clients.filter((c) => (c.echu ?? 0) > 0));
-  const echu = $derived(impayes.reduce((s, c) => s + (c.echu ?? 0), 0));
-  const risque = $derived(clients.filter((c) => c.risque === "Élevé"));
-  const enJeu = $derived(risque.reduce((s, c) => s + (c.ca_en_jeu ?? 0), 0));
-  const carnet = $derived(carnetVisible());
-
-  const mois = $derived.by(() => {
-    const v = ventesMoisVisibles();
-    return Array.from({ length: 12 }, (_, i) => ({
-      mois: i + 1,
-      ca: v.filter((x) => x.annee === ANNEE && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
-      ca_avant: v.filter((x) => x.annee === ANNEE - 1 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
-    }));
-  });
-
-  const segments = $derived(
-    SEGMENTS.map((s) => {
-      const ici = actifs.filter((c) => c.segment === s);
-      return { nom: s, n: ici.length, ca: ici.reduce((t, c) => t + c.ca12, 0) };
-    }).filter((s) => s.n),
-  );
-
-  const familles = $derived.by(() => {
-    const parFamille = new Map<string, { ca: number; avant: number }>();
-    for (const v of ventesProduitsVisibles()) {
-      const f = parFamille.get(v.famille) ?? { ca: 0, avant: 0 };
-      f.ca += v.ca12 ?? 0;
-      f.avant += v.ca12_avant ?? 0;
-      parFamille.set(v.famille, f);
-    }
-    return [...parFamille].map(([nom, f]) => ({ nom, ...f, evolution: variation(f.ca, f.avant) })).sort((a, b) => b.ca - a.ca);
-  });
+  const mois = $derived(t.mois);
+  const segments = $derived(t.segments);
+  const familles = $derived(t.familles);
   const maxFamille = $derived(Math.max(1, ...familles.map((f) => f.ca)));
-
-  const ecarts = $derived(actifs.filter((c) => c.ca12_avant > 0).map((c) => ({ c, d: c.ca12 - c.ca12_avant })));
-  const hausses = $derived([...ecarts].filter((e) => e.d > 0).sort((a, b) => b.d - a.d).slice(0, 5));
-  const baisses = $derived([...ecarts].filter((e) => e.d < 0).sort((a, b) => a.d - b.d).slice(0, 5));
+  const hausses = $derived(t.hausses);
+  const baisses = $derived(t.baisses);
 
   const objectifs = $derived(
     D.objectifs.filter((o) => !perimetre.commercial || o["Périmètre"] === "Global" || String(o["Périmètre"]).includes(perimetre.commercial)),
   );
   const enRetard = $derived(objectifs.filter((o) => o["Statut"] === "En retard").length);
 
-  const evolution = $derived(variation(ca12, ca12Avant));
+
   const tuiles = $derived([
-    { titre: "CA sur 12 mois", valeur: eurosCourt(ca12), detail: `${pourcent(evolution)} sur un an`, sens: evolution, aller: ["resultats", "chiffres"] },
-    { titre: "Marge brute depuis janvier", valeur: pourcent(caCout ? (margeAnnee / caCout) * 100 : null, false),
-      detail: !caCout ? "Coût des produits inconnu" : caCout < caAnnee ? `${euros(margeAnnee)} sur ${eurosCourt(caCout)}, coût connu pour ${pourcent((caCout / caAnnee) * 100, false)} du CA` : `${euros(margeAnnee)} sur ${eurosCourt(caAnnee)}`, sens: null, aller: ["resultats", "chiffres"] },
-    { titre: "Clients actifs", valeur: String(actifs.length), detail: `${pluriel(nouveaux, "nouveau", "nouveaux")} · ${pluriel(perdus, "perdu")}`, sens: null, aller: ["clients", "liste"] },
-    { titre: "Carnet de commandes", valeur: eurosCourt(carnet), detail: "commandé, pas encore facturé", sens: null, aller: ["resultats", "chiffres"] },
-    { titre: "Impayés échus", valeur: eurosCourt(echu), detail: pluriel(impayes.length, "client"), sens: echu > 0 ? -1 : null, aller: ["clients", "liste", "impayes"] },
-    { titre: "Clients à risque élevé", valeur: String(risque.length), detail: `${euros(enJeu)} par an en jeu`, sens: risque.length ? -1 : null, aller: ["clients", "liste", "risque"] },
+    { titre: "CA sur 12 mois", valeur: eurosCourt(t.ca12), detail: `${pourcent(t.evolution)} sur un an`, sens: t.evolution, aller: ["resultats", "chiffres"] },
+    { titre: "Marge brute depuis janvier", valeur: pourcent(t.ca_cout ? (t.marge_annee / t.ca_cout) * 100 : null, false),
+      detail: !t.ca_cout ? "Coût des produits inconnu" : t.ca_cout < t.ca_annee ? `${euros(t.marge_annee)} sur ${eurosCourt(t.ca_cout)}, coût connu pour ${pourcent((t.ca_cout / t.ca_annee) * 100, false)} du CA` : `${euros(t.marge_annee)} sur ${eurosCourt(t.ca_annee)}`, sens: null, aller: ["resultats", "chiffres"] },
+    { titre: "Clients actifs", valeur: String(t.actifs), detail: `${pluriel(t.nouveaux, "nouveau", "nouveaux")} · ${pluriel(t.perdus, "perdu")}`, sens: null, aller: ["clients", "liste"] },
+    { titre: "Carnet de commandes", valeur: eurosCourt(t.carnet), detail: "commandé, pas encore facturé", sens: null, aller: ["resultats", "chiffres"] },
+    { titre: "Impayés échus", valeur: eurosCourt(t.echu), detail: pluriel(t.impayes, "client"), sens: t.echu > 0 ? -1 : null, aller: ["clients", "liste", "impayes"] },
+    { titre: "Clients à risque élevé", valeur: String(t.risque), detail: `${euros(t.en_jeu)} par an en jeu`, sens: t.risque ? -1 : null, aller: ["clients", "liste", "risque"] },
   ]);
 </script>
 
@@ -126,7 +86,7 @@
               <td><span class="rond s-{couleurSegment(s.nom) || 'neutre'}"></span> {s.nom}</td>
               <td class="nombre">{s.n}</td>
               <td class="nombre">{euros(s.ca)}</td>
-              <td class="nombre">{pourcent(ca12 ? (s.ca / ca12) * 100 : null, false)}</td>
+              <td class="nombre">{pourcent(t.ca12 ? (s.ca / t.ca12) * 100 : null, false)}</td>
             </tr>
           {/each}
         </tbody>
@@ -153,14 +113,14 @@
       <div class="bouge">
         <div>
           <h3 class="petit-titre hausse">En hausse</h3>
-          {#each hausses as { c, d }}
-            <button class="ligne-client" onclick={() => ouvrirClient(c.nom)}><span>{c.nom}</span><span class="hausse nombre">+{euros(d)}</span></button>
+          {#each hausses as { client, ecart }}
+            <button class="ligne-client" onclick={() => ouvrirClient(client)}><span>{client}</span><span class="hausse nombre">+{euros(ecart)}</span></button>
           {/each}
         </div>
         <div>
           <h3 class="petit-titre baisse">En baisse</h3>
-          {#each baisses as { c, d }}
-            <button class="ligne-client" onclick={() => ouvrirClient(c.nom)}><span>{c.nom}</span><span class="baisse nombre">−{euros(-d)}</span></button>
+          {#each baisses as { client, ecart }}
+            <button class="ligne-client" onclick={() => ouvrirClient(client)}><span>{client}</span><span class="baisse nombre">−{euros(-ecart)}</span></button>
           {/each}
         </div>
       </div>

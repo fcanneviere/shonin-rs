@@ -87,8 +87,9 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Journal | Comme la maquette : chemin suivi, fiche, durée, version et empreinte de la consigne. `essai journal <base>` affiche les dernières questions |
 | Import des commandes | Porté en Rust (`crates/import`) : CSV ou Excel, colonnes reconnues, dates, montants et remises, lignes ignorées, modes ajouter ou remplacer. Identique à la maquette sur 5 fichiers (`cargo test -p import`). Réglages > Commandes : choix du fichier, colonnes à corriger, aperçu, puis import. Sur la base fictive, l'import remplace les données fictives |
 | Pages équipe et conditions | En Rust (`calculs::pages`) : synthèse de l'équipe (Tableau de bord > Équipe) et conditions d'un client face à ses commandes (fiche > Comptes et conditions). Incidents ouverts et concurrence aussi portés. 59 cas identiques à la maquette (`cargo test -p shonin -p calculs --test pages`) |
+| Totaux du tableau de bord | En Rust (`ecrans::tableau_de_bord`), pour toute l'équipe et pour chaque commercial : CA sur 12 mois, marge depuis janvier, clients actifs, nouveaux et perdus, carnet, impayés, risque, mois, segments, familles, hausses et baisses. Vérifiés contre des sommes faites directement sur la base (`cargo test -p shonin -p calculs --test ecrans`) |
 
-Pas encore faits : la page des conditions (liste de toutes, dans Produits), le catalogue, et les autres imports (clients, catalogue, visites). Le tableau de bord additionne encore dans l'interface les chiffres par client calculés par Rust (CA sur 12 mois, marge, impayés, segments, familles) : à passer en Rust.
+Pas encore faits : la page des conditions (liste de toutes, dans Produits), le catalogue, et les autres imports (clients, catalogue, visites).
 
 À savoir :
 

@@ -4,7 +4,7 @@
   import BarresMois from "../lib/BarresMois.svelte";
   import VueEnsemble from "./VueEnsemble.svelte";
   import AnalyseRust from "../lib/AnalyseRust.svelte";
-  import { ANNEE, AUJOURDHUI, D, ventesMoisVisibles } from "../lib/donnees.svelte";
+  import { ANNEE, AUJOURDHUI, D, totaux } from "../lib/donnees.svelte";
   import { aller, perimetre, ui } from "../lib/etat.svelte";
   import { jourCourt } from "../lib/format";
   import { md } from "../lib/texte";
@@ -15,14 +15,7 @@
   const objectifs = $derived(
     D.objectifs.filter((o) => !perimetre.commercial || o["Périmètre"] === "Global" || String(o["Périmètre"]).includes(perimetre.commercial)),
   );
-  const mois = $derived.by(() => {
-    const v = ventesMoisVisibles();
-    return Array.from({ length: 12 }, (_, i) => ({
-      mois: i + 1,
-      ca: v.filter((x) => x.annee === ANNEE && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
-      ca_avant: v.filter((x) => x.annee === ANNEE - 1 && x.mois === i + 1).reduce((s, x) => s + x.ca, 0),
-    }));
-  });
+  const mois = $derived(totaux().mois);
   const analyses = [
     { titre: "Fidélité", texte: "Part du CA conservée d'une année sur l'autre, clients gardés, perdus et nouveaux.", question: "Quelle est la rétention de mes clients ?" },
     { titre: "Cohortes", texte: "Les clients groupés par année de première commande, et leur CA chaque année.", question: "Cohortes de clients" },

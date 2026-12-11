@@ -139,7 +139,7 @@ pub fn donnees(base: &Base, aujourdhui: NaiveDate, moi: &str, preparations: bool
         .collect();
     let ca = analyses::chiffre_affaires(base, &annee)?;
 
-    Ok(json!({
+    let mut d = json!({
         "aujourdhui": aujourdhui.format("%Y-%m-%d").to_string(),
         "moi": moi,
         "commerciaux": commerciaux,
@@ -182,5 +182,97 @@ pub fn donnees(base: &Base, aujourdhui: NaiveDate, moi: &str, preparations: bool
         "chiffre_affaires": { "titre": ca.titre, "texte": ca.texte },
         "segments_resume": segments_r.texte,
         "risques_resume": risques_r.texte,
-    }))
+    });
+    // Totaux du tableau de bord : toute l'équipe (clé vide), puis chaque commercial.
+    let mut totaux = Map::new();
+    totaux.insert(String::new(), tableau_de_bord(&d, None, an));
+    for c in d["commerciaux"].as_array().cloned().unwrap_or_default() {
+        if let Some(nom) = c.as_str() {
+            totaux.insert(nom.to_string(), tableau_de_bord(&d, Some(nom), an));
+        }
+    }
+    d["tableau_de_bord"] = Value::Object(totaux);
+    Ok(d)
+}
+
+/// Ordre des segments sur le tableau de bord.
+pub const SEGMENTS: [&str; 7] = ["Piliers", "Réguliers", "Nouveaux", "À reconquérir", "À surveiller", "Occasionnels", "Perdus"];
+
+fn variation(actuel: f64, avant: f64) -> Value {
+    if avant > 0.0 { base::tableau::nombre((actuel - avant) / avant * 100.0) } else { Value::Null }
+}
+
+/// Totaux du tableau de bord pour un périmètre : toute l'équipe (`None`) ou un commercial.
+/// Un client compte pour le commercial de sa fiche ; une vente d'un client inconnu compte pour tous.
+/// `d` : les données des écrans (`donnees`), dont les chiffres par client.
+pub fn tableau_de_bord(d: &Value, commercial: Option<&str>, an: i32) -> Value {
+    let vide = vec![];
+    let liste = |cle: &str| d[cle].as_array().unwrap_or(&vide);
+    let commercial_de: Map<String, Value> =
+        liste("clients").iter().filter_map(|c| Some((c["nom"].as_str()?.to_string(), c["commercial"].clone()))).collect();
+    let visible = |nom: &Value| match (commercial, nom.as_str().and_then(|n| commercial_de.get(n))) {
+        (None, _) | (_, None) => true,
+        (Some(qui), Some(c)) => c.as_str() == Some(qui),
+    };
+    let x = |v: &Value, k: &str| v[k].as_f64().unwrap_or(0.0);
+
+    let clients: Vec<&Value> = liste("clients").iter().filter(|c| visible(&c["nom"])).collect();
+    let actifs: Vec<&&Value> = clients.iter().filter(|c| x(c, "ca12") > 0.0).collect();
+    let somme = |l: &[&Value], k: &str| l.iter().fold(0.0, |s, c| s + x(c, k));
+    let (ca12, ca12_avant) = (somme(&clients, "ca12"), somme(&clients, "ca12_avant"));
+    let nouveaux = clients.iter().filter(|c| x(c, "ca12") > 0.0 && x(c, "ca12_avant") == 0.0).count();
+    let perdus = clients.iter().filter(|c| x(c, "ca12") == 0.0 && x(c, "ca12_avant") > 0.0).count();
+
+    let ventes_mois: Vec<&Value> = liste("ventes_mois").iter().filter(|v| visible(&v["client"])).collect();
+    let annee: Vec<&Value> = ventes_mois.iter().copied().filter(|v| v["annee"].as_i64() == Some(an as i64)).collect();
+    let mois: Vec<Value> = (1..=12).map(|m| {
+        let du = |a: i32| ventes_mois.iter().filter(|v| v["annee"].as_i64() == Some(a as i64) && v["mois"].as_i64() == Some(m))
+            .fold(0.0, |s, v| s + x(v, "ca"));
+        json!({ "mois": m, "ca": du(an), "ca_avant": du(an - 1) })
+    }).collect();
+
+    let impayes: Vec<&Value> = clients.iter().copied().filter(|c| x(c, "echu") > 0.0).collect();
+    let risque: Vec<&Value> = clients.iter().copied().filter(|c| c["risque"].as_str() == Some("Élevé")).collect();
+    let carnet = liste("carnet").iter().filter(|v| visible(&v["client"])).fold(0.0, |s, v| s + x(v, "montant"));
+
+    let segments: Vec<Value> = SEGMENTS.iter().filter_map(|s| {
+        let ici: Vec<&Value> = actifs.iter().map(|c| **c).filter(|c| c["segment"].as_str() == Some(s)).collect();
+        (!ici.is_empty()).then(|| json!({ "nom": s, "n": ici.len(), "ca": somme(&ici, "ca12") }))
+    }).collect();
+
+    let mut familles: Vec<(String, f64, f64)> = Vec::new();
+    for v in liste("ventes_produits").iter().filter(|v| visible(&v["client"])) {
+        let nom = v["famille"].as_str().unwrap_or_default().to_string();
+        let i = familles.iter().position(|f| f.0 == nom).unwrap_or_else(|| {
+            familles.push((nom, 0.0, 0.0));
+            familles.len() - 1
+        });
+        familles[i].1 += x(v, "ca12");
+        familles[i].2 += x(v, "ca12_avant");
+    }
+    familles.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let familles: Vec<Value> = familles.into_iter().map(|(nom, ca, avant)| json!({ "nom": nom, "ca": ca, "avant": avant, "evolution": variation(ca, avant) }))
+        .collect();
+
+    let ecarts: Vec<(&str, f64)> = actifs.iter().filter(|c| x(c, "ca12_avant") > 0.0)
+        .map(|c| (c["nom"].as_str().unwrap_or_default(), x(c, "ca12") - x(c, "ca12_avant"))).collect();
+    let mut hausses: Vec<(&str, f64)> = ecarts.iter().copied().filter(|e| e.1 > 0.0).collect();
+    hausses.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let mut baisses: Vec<(&str, f64)> = ecarts.iter().copied().filter(|e| e.1 < 0.0).collect();
+    baisses.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let ecart = |l: Vec<(&str, f64)>| l.into_iter().take(5).map(|(c, d)| json!({ "client": c, "ecart": d })).collect::<Vec<_>>();
+
+    json!({
+        "ca12": ca12, "ca12_avant": ca12_avant, "evolution": variation(ca12, ca12_avant),
+        "actifs": actifs.len(), "clients": clients.iter().filter(|c| c["prospect"] != Value::Bool(true)).count(),
+        "nouveaux": nouveaux, "perdus": perdus,
+        "ca_annee": annee.iter().fold(0.0, |s, v| s + x(v, "ca")),
+        "marge_annee": annee.iter().fold(0.0, |s, v| s + x(v, "marge")),
+        "ca_cout": annee.iter().fold(0.0, |s, v| s + x(v, "ca_cout")),
+        "carnet": carnet,
+        "echu": somme(&impayes, "echu"), "impayes": impayes.len(),
+        "risque": risque.len(), "en_jeu": somme(&risque, "ca_en_jeu"),
+        "mois": mois, "segments": segments, "familles": familles,
+        "hausses": ecart(hausses), "baisses": ecart(baisses),
+    })
 }

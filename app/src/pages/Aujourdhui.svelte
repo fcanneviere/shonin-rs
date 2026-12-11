@@ -5,10 +5,10 @@
   import Carte from "../lib/Carte.svelte";
   import {
     D, AUJOURDHUI, client, clientsVisibles, visitesDuJour, comptesRendusAEcrire, prospectsARelancer,
-    incidentsOuverts, ruptures, couleurSegment, couleurRisque, dansPerimetre, marquerFaite, visitesVisibles, DANS_LA_FENETRE,
+    incidentsOuverts, ruptures, couleurSegment, couleurRisque, dansPerimetre, marquerFaite, visitesVisibles, DANS_LA_FENETRE, totaux,
   } from "../lib/donnees.svelte";
   import { ouvrirClient, ouvrirProduit, aller, ui, perimetre, annoncer } from "../lib/etat.svelte";
-  import { euros, pourcent, variation, jourLong, jourCourt, relatif, pluriel } from "../lib/format";
+  import { euros, pourcent, jourLong, jourCourt, relatif, pluriel } from "../lib/format";
   import { pointCle } from "../lib/preparation";
   import { enLigne } from "../lib/texte";
 
@@ -23,12 +23,10 @@
   const relances = $derived(prospectsARelancer());
   const clients = $derived(clientsVisibles());
   const impayes = $derived(clients.filter((c) => (c.echu ?? 0) > 0).sort((a, b) => (b.echu ?? 0) - (a.echu ?? 0)));
-  const totalEchu = $derived(impayes.reduce((s, c) => s + (c.echu ?? 0), 0));
+  const t = $derived(totaux());
   const decrochent = $derived(clients.filter((c) => c.risque === "Élevé").sort((a, b) => (b.ca_en_jeu ?? 0) - (a.ca_en_jeu ?? 0)));
   const incidents = $derived(incidentsOuverts());
   const enRupture = ruptures();
-  const ca12 = $derived(clients.reduce((s, c) => s + c.ca12, 0));
-  const ca12Avant = $derived(clients.reduce((s, c) => s + c.ca12_avant, 0));
   const objectifs = $derived(
     D.objectifs
       .filter((o) => !perimetre.commercial || o["Périmètre"] === "Global" || String(o["Périmètre"]).includes(perimetre.commercial))
@@ -163,7 +161,7 @@
         <div class="pile">
           {#if impayes.length}
             <div>
-              <div class="ligne"><span class="pastille rouge">Impayés</span><span class="espace"></span><strong class="nombre">{euros(totalEchu)}</strong></div>
+              <div class="ligne"><span class="pastille rouge">Impayés</span><span class="espace"></span><strong class="nombre">{euros(t.echu)}</strong></div>
               <ul class="petite-liste">
                 {#each impayes.slice(0, 3) as c}
                   <li><button class="lien" onclick={() => ouvrirClient(c.nom, "comptes")}>{c.nom}</button> <span class="nombre">{euros(c.echu)}</span> <span class="discret">· {c.retard} j</span></li>
@@ -220,11 +218,11 @@
 
       <section class="carte" aria-labelledby="annee">
         <div class="carte-titre"><Icone nom="resultats" /><h2 id="annee">Sur 12 mois</h2></div>
-        <div class="chiffre">{euros(ca12)}</div>
+        <div class="chiffre">{euros(t.ca12)}</div>
         <p class="second">
           facturés,
-          {#if variation(ca12, ca12Avant) != null}
-            <span class={variation(ca12, ca12Avant)! >= 0 ? "hausse" : "baisse"}>{pourcent(variation(ca12, ca12Avant))}</span> sur un an
+          {#if t.evolution != null}
+            <span class={t.evolution >= 0 ? "hausse" : "baisse"}>{pourcent(t.evolution)}</span> sur un an
           {/if}
           · {pluriel(clients.filter((c) => !c.prospect).length, "client")}
         </p>
