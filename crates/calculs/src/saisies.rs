@@ -1,11 +1,11 @@
-//! Saisies faites dans la fenêtre : opérations commerciales, et suppression d'un élément saisi.
+//! Saisies faites dans la fenêtre : opérations commerciales, objectifs, et suppression d'un élément saisi.
 //!
 //! Chaque saisie a deux temps, comme dans la maquette (`app.py`) : `controler_…` rend le message à montrer
 //! si la saisie est incomplète, puis `enregistrer_…` ajoute ou remplace l'élément.
 
 use base::Base;
 
-use crate::suivi::Operation;
+use crate::suivi::{MESURES, Objectif, Operation, PORTEES};
 use crate::R;
 
 /// Une liste de noms passée en un seul texte : DuckDB la redécoupe (voir `liste`).
@@ -43,6 +43,42 @@ pub fn enregistrer_operation(base: &Base, o: &Operation) -> R<i64> {
     let mut v = valeurs;
     v.push(Box::new(o.id));
     base.executer(&format!("UPDATE operations SET libelle = ?, debut = ?, fin = ?, familles = {LISTE}, produits = {LISTE} WHERE id = ?"), &v)?;
+    Ok(o.id)
+}
+
+/// Ce qui manque à un objectif, avec les mots de la maquette ; `None` s'il peut être enregistré.
+/// Une cible nulle ou négative compte comme absente, comme dans la maquette (« Cible » part de 0).
+pub fn controler_objectif(o: &Objectif) -> Option<&'static str> {
+    if o.libelle.trim().is_empty() || o.cible.is_nan() || o.cible <= 0.0 {
+        return Some("Indiquez le nom, la cible et les deux dates de la période.");
+    }
+    if o.debut > o.fin {
+        return Some("La fin de la période est avant son début.");
+    }
+    if !MESURES.iter().any(|m| m.0 == o.mesure) {
+        return Some("Choisissez la mesure de l'objectif.");
+    }
+    None
+}
+
+/// Ajoute l'objectif (`id` à 0) ou remplace celui qui porte cet identifiant. Rend son identifiant.
+/// Une visite n'a ni famille ni produit : pour cette mesure, ces portées sont vidées.
+pub fn enregistrer_objectif(base: &Base, o: &Objectif) -> R<i64> {
+    let mut valeurs: Vec<Box<dyn base::ToSql>> =
+        vec![Box::new(o.libelle.trim().to_string()), Box::new(o.debut), Box::new(o.fin), Box::new(o.mesure.clone()), Box::new(o.cible)];
+    for p in PORTEES {
+        let sans = o.mesure == "visites" && matches!(p, "familles" | "produits");
+        valeurs.push(Box::new(if sans { String::new() } else { liste(o.portee(p)) }));
+    }
+    if o.id == 0 {
+        let sql = format!("INSERT INTO objectifs (libelle, debut, fin, mesure, cible, {}) VALUES (?, ?, ?, ?, ?, {}) RETURNING id",
+                          PORTEES.join(", "), [LISTE; 7].join(", "));
+        return Ok(base.requete(&sql, &valeurs)?.lignes.first().and_then(|l| l[0].as_i64()).unwrap_or(0));
+    }
+    valeurs.push(Box::new(o.id));
+    let champs: Vec<String> = PORTEES.iter().map(|p| format!("{p} = {LISTE}")).collect();
+    base.executer(&format!("UPDATE objectifs SET libelle = ?, debut = ?, fin = ?, mesure = ?, cible = ?, {} WHERE id = ?", champs.join(", ")),
+                  &valeurs)?;
     Ok(o.id)
 }
 
@@ -85,6 +121,42 @@ mod tests {
         supprimer(&base, "operations", o.id).unwrap();
         assert!(liste_operations(&base).unwrap().is_empty());
         assert!(supprimer(&base, "lignes", 1).is_err());
+    }
+
+    #[test]
+    fn objectif_ajoute_modifie_puis_supprime() {
+        use crate::suivi::liste_objectifs;
+        let base = Base::en_memoire(false).unwrap();
+        let mut portees: [Vec<String>; 7] = Default::default();
+        portees[PORTEES.iter().position(|p| *p == "familles").unwrap()] = vec!["Surgelés".into()];
+        portees[PORTEES.iter().position(|p| *p == "villes").unwrap()] = vec!["Nantes".into(), "".into()];
+        let mut o = Objectif { id: 0, libelle: "Surgelés à Nantes".into(), debut: jour("2027-01-01"), fin: jour("2027-12-31"),
+                               mesure: "ca".into(), cible: 25_000.0, portees };
+        assert_eq!(controler_objectif(&o), None);
+        o.id = enregistrer_objectif(&base, &o).unwrap();
+        let lu = &liste_objectifs(&base).unwrap()[0];
+        assert_eq!((lu.portee("familles").clone(), lu.portee("villes").clone(), lu.portee("clients").len(), lu.cible),
+                   (vec!["Surgelés".to_string()], vec!["Nantes".to_string()], 0, 25_000.0));
+
+        // Des visites : la famille est retirée.
+        o.mesure = "visites".into();
+        o.cible = 120.0;
+        enregistrer_objectif(&base, &o).unwrap();
+        let tous = liste_objectifs(&base).unwrap();
+        assert_eq!((tous.len(), tous[0].mesure.as_str(), tous[0].portee("familles").len(), tous[0].portee("villes").len()), (1, "visites", 0, 1));
+
+        supprimer(&base, "objectifs", o.id).unwrap();
+        assert!(liste_objectifs(&base).unwrap().is_empty());
+    }
+
+    #[test]
+    fn objectif_incomplet_refuse() {
+        let o = Objectif { id: 0, libelle: "CA".into(), debut: jour("2027-01-01"), fin: jour("2027-12-31"), mesure: "ca".into(), cible: 0.0,
+                           portees: Default::default() };
+        assert_eq!(controler_objectif(&o), Some("Indiquez le nom, la cible et les deux dates de la période."));
+        assert_eq!(controler_objectif(&Objectif { cible: 10.0, mesure: "marge".into(), ..o.clone() }), Some("Choisissez la mesure de l'objectif."));
+        assert_eq!(controler_objectif(&Objectif { cible: 10.0, libelle: " ".into(), ..o }),
+                   Some("Indiquez le nom, la cible et les deux dates de la période."));
     }
 
     #[test]

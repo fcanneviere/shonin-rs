@@ -277,7 +277,8 @@ fn main() {
             imports::lire_commandes, imports::colonnes_commandes, imports::importer_commandes,
             fiches::lire_fiches, fiches::revoir_fiches, fiches::importer_fiches,
             sauvegardes::sauvegarder_maintenant, sauvegardes::sauvegardes, sauvegardes::restaurer_copie,
-            saisies::noms_connus, saisies::enregistrer_operation, saisies::supprimer
+            saisies::noms_connus, saisies::enregistrer_operation, saisies::supprimer,
+            saisies::objectifs, saisies::objectif_un_an_avant, saisies::enregistrer_objectif
         ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");

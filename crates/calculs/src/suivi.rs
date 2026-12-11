@@ -715,7 +715,7 @@ pub const MESURES: [(&str, &str); 4] = [("ca", "CA facturé HT"), ("quantite", "
 /// Portées d'un objectif, dans l'ordre des colonnes.
 pub const PORTEES: [&str; 7] = ["commerciaux", "types", "groupements", "familles", "produits", "villes", "clients"];
 /// Ordre d'affichage des objectifs.
-const ORDRE_PORTEES: [&str; 7] = ["commerciaux", "familles", "produits", "types", "groupements", "villes", "clients"];
+pub const ORDRE_PORTEES: [&str; 7] = ["commerciaux", "familles", "produits", "types", "groupements", "villes", "clients"];
 
 #[derive(Debug, Clone)]
 pub struct Objectif {
@@ -738,7 +738,7 @@ impl Objectif {
     }
 }
 
-fn forme(mesure: &str, valeur: f64) -> String {
+pub fn forme(mesure: &str, valeur: f64) -> String {
     match mesure {
         "ca" => euros(valeur),
         "quantite" => unites(valeur),
@@ -762,7 +762,7 @@ fn clients_vises(base: &Base, o: &Objectif) -> R<Vec<String>> {
     Ok(if l.is_empty() { vec![String::new()] } else { l })
 }
 
-fn perimetre_objectif(o: &Objectif) -> String {
+pub fn perimetre_objectif(o: &Objectif) -> String {
     let morceaux: Vec<String> = o.portees.iter().filter(|l| !l.is_empty()).map(|l| {
         let debut = l.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
         if l.len() > 3 { format!("{debut} et {} autres", l.len() - 3) } else { debut }
@@ -803,7 +803,7 @@ fn ans_avant(mut jour_: NaiveDate, ans: i32) -> NaiveDate {
 }
 
 /// Réalisé de la même période `ans` ans plus tôt. None si les données ne la couvrent pas.
-fn un_an_avant(base: &Base, o: &Objectif, ans: i32, aujourdhui: NaiveDate) -> R<Option<f64>> {
+pub fn un_an_avant(base: &Base, o: &Objectif, ans: i32, aujourdhui: NaiveDate) -> R<Option<f64>> {
     let (debut, fin) = (ans_avant(o.debut, ans), ans_avant(o.fin, ans));
     let source = if o.mesure == "visites" { "SELECT min(date_visite) FROM visites" } else { "SELECT min(date_facture) FROM lignes" };
     let premiere: Option<NaiveDate> = base.ligne(source, &[], |r| r.get(0))?;

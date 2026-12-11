@@ -1,20 +1,17 @@
 <script lang="ts">
   import Icone from "../lib/Icone.svelte";
-  import Jauge from "../lib/Jauge.svelte";
   import BarresMois from "../lib/BarresMois.svelte";
   import VueEnsemble from "./VueEnsemble.svelte";
   import AnalyseRust from "../lib/AnalyseRust.svelte";
+  import PageObjectifs from "../lib/PageObjectifs.svelte";
   import { ANNEE, AUJOURDHUI, D, totaux } from "../lib/donnees.svelte";
-  import { aller, perimetre, ui } from "../lib/etat.svelte";
+  import { aller, ui } from "../lib/etat.svelte";
   import { jourCourt } from "../lib/format";
   import { md } from "../lib/texte";
 
   let { onglet }: { onglet: string } = $props();
+  let nouvelObjectif = $state(0);
 
-  const statuts = ["En retard", "En cours", "Dans les temps", "Atteint"];
-  const objectifs = $derived(
-    D.objectifs.filter((o) => !perimetre.commercial || o["Périmètre"] === "Global" || String(o["Périmètre"]).includes(perimetre.commercial)),
-  );
   const mois = $derived(totaux().mois);
   const analyses = [
     { titre: "Fidélité", texte: "Part du CA conservée d'une année sur l'autre, clients gardés, perdus et nouveaux.", question: "Quelle est la rétention de mes clients ?" },
@@ -42,7 +39,7 @@
 <div class="pile">
   <header class="ligne-large">
     <h1 class="espace">Tableau de bord</h1>
-    {#if onglet === "objectifs"}<button class="bouton"><Icone nom="plus" /> Nouvel objectif</button>{/if}
+    {#if onglet === "objectifs"}<button class="bouton" onclick={() => nouvelObjectif++}><Icone nom="plus" /> Nouvel objectif</button>{/if}
   </header>
 
   <div class="onglets" role="tablist">
@@ -53,17 +50,7 @@
     <VueEnsemble />
 
   {:else if onglet === "objectifs"}
-    {#each statuts as s}
-      {@const ici = objectifs.filter((o) => o["Statut"] === s)}
-      {#if ici.length}
-        <section>
-          <h2 class="ligne" style="margin-bottom: 10px">{s} <span class="pastille">{ici.length}</span></h2>
-          <div class="grille-objectifs">
-            {#each ici as o}<div class="carte"><Jauge objectif={o} detail /></div>{/each}
-          </div>
-        </section>
-      {/if}
-    {/each}
+    <PageObjectifs nouveau={nouvelObjectif} />
 
   {:else if onglet === "chiffres"}
     <div class="grille-2">
@@ -99,6 +86,5 @@
 </div>
 
 <style>
-  .grille-objectifs { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; margin-bottom: 20px; }
   .calcul { font-size: 12px; color: var(--texte-3); border-top: 1px dashed var(--bord); padding-top: 8px; margin-top: 12px; }
 </style>

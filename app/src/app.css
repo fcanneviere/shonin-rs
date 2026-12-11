@@ -96,6 +96,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .carte.rouge { border-left: 4px solid var(--rouge); }
 .carte.ambre { border-left: 4px solid var(--ambre); }
 .carte.verte { border-left: 4px solid var(--vert); }
+.carte.bleue { border-left: 4px solid var(--bleu); }
 .carte.cliquable { cursor: pointer; transition: border-color .15s; text-align: left; width: 100%; font: inherit; color: inherit; }
 .carte.cliquable:hover { border-color: var(--bord-fort); }
 

@@ -136,6 +136,38 @@ export async function enregistrerOperation(operation: OperationSaisie) {
   await recharger();
 }
 
+export type ObjectifSaisie = {
+  id: number; libelle: string; debut: string | null; fin: string | null; mesure: string; cible: number | null;
+  commerciaux: string[]; types: string[]; groupements: string[]; familles: string[]; produits: string[]; villes: string[]; clients: string[];
+};
+export type CarteObjectif = {
+  id: number; libelle: string; statut: string; mesure: string; perimetre: string; periode: string; progression: number;
+  texte: string; projection: string | null; un_an_avant: string | null; saisie: ObjectifSaisie;
+};
+export type PageObjectifs = {
+  groupes: { nom: string; nombre: number; sections: { section: string; objectifs: CarteObjectif[] }[] }[];
+  periodes: { nom: string; debut: string; fin: string }[];
+  mesures: { code: string; libelle: string }[];
+  aide: string; avec_groupements: boolean; avec_commerciaux: boolean; listes: Record<string, string[]>;
+};
+
+/** Page des objectifs calculée par Rust : avancement, phrases, périodes proposées et listes de la saisie. */
+export function lireObjectifs(commercial: string | null): Promise<PageObjectifs> {
+  return invoke("objectifs", { commercial });
+}
+
+/** Le même périmètre un an plus tôt, pendant la saisie d'un objectif. */
+export function objectifUnAnAvant(objectif: ObjectifSaisie): Promise<string | null> {
+  return DANS_LA_FENETRE ? invoke("objectif_un_an_avant", { objectif }) : Promise.resolve(null);
+}
+
+/** Ajoute ou modifie un objectif. Rust contrôle la saisie et rend le message à montrer s'il manque quelque chose. */
+export async function enregistrerObjectif(objectif: ObjectifSaisie) {
+  if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";
+  await invoke("enregistrer_objectif", { objectif });
+  await recharger();
+}
+
 /** Supprime un élément saisi : visite, objectif, opération ou condition. */
 export async function supprimer(table: "visites" | "objectifs" | "operations" | "conditions", id: number) {
   if (!DANS_LA_FENETRE) throw "le navigateur n'enregistre rien";

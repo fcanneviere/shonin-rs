@@ -3,7 +3,8 @@
     python reference/exporter_pages.py C:/dev/Shonin
 
 Écrit `attendus/pages.jsonl.gz` : synthèse de l'équipe, incidents ouverts, concurrence et conditions d'un client,
-pour plusieurs filtres ; liste du catalogue et page de chaque produit (fiche, arguments, ventes). « Aujourd'hui » vaut le 08/12/2026.
+pour plusieurs filtres ; liste du catalogue et page de chaque produit (fiche, arguments, ventes) ; bilan des opérations ;
+page des objectifs, avec le chiffre d'un an plus tôt et les périodes proposées à la saisie. « Aujourd'hui » vaut le 08/12/2026.
 """
 
 import gzip
@@ -81,6 +82,89 @@ for sql in MODIFICATIONS:
 cas.append({"genre": "catalogue_modifie", "modifications": MODIFICATIONS, "tableau": tableau(catalogue.liste(con, FILTRES["tous"]))})
 for produit in catalogue.noms_produits(con)[:3] + catalogue.noms_produits(con)[-2:]:
     cas.append({"genre": "produit_modifie", "produit": produit, "page": page_produit(produit)})
+
+
+# Objectifs : la page comme la maquette (groupes, sections, cartes), puis avec des objectifs de chaque mesure, portée et statut.
+SECTIONS = (("Globaux", ()), ("Par commercial", ("commerciaux",)), ("Par famille", ("familles",)), ("Par produit", ("produits",)),
+            ("Par type de client", ("types",)), ("Par groupement", ("groupements",)), ("Par ville", ("villes",)), ("Par client", ("clients",)))
+
+
+def carte_objectif(o):
+    """Ce que montre une carte d'objectif (`carte_objectif` de app.py), et ce qu'il faut pour le modifier."""
+    texte = suivi.phrase(o)
+    avant = suivi.un_an_avant(con, o)
+    return {"id": o["id"], "libelle": o["libelle"], "statut": o["statut"], "mesure": suivi.MESURES[o["mesure"]],
+            "perimetre": suivi.perimetre_objectif(o), "periode": analyses.periode_courte(o["debut"], o["fin"]),
+            "progression": min(max(o["atteint"] / 100, 0.0), 1.0), "texte": texte[0].upper() + texte[1:] + ".",
+            "projection": suivi.phrase_projection(o) or None,
+            "un_an_avant": None if avant is None else suivi.forme(o["mesure"], avant),
+            "saisie": {"id": o["id"], "libelle": o["libelle"], "debut": valeur(o["debut"]), "fin": valeur(o["fin"]), "mesure": o["mesure"],
+                       "cible": o["cible"], **{c: list(o[c]) for c in suivi.PORTEES}}}
+
+
+def page_objectifs(commercial=None):
+    """Comme `page_objectifs` de app.py : en cours, à venir, terminés ; dans chacun, une section par portée."""
+    tous = [suivi.avancement(con, o) for o in suivi.liste_objectifs(con)]
+    if commercial:
+        tous = [o for o in tous if not o["commerciaux"] or commercial in o["commerciaux"]]
+    groupes = {"En cours": [o for o in tous if suivi.en_cours(con, o)], "À venir": [o for o in tous if o["statut"] == "À venir"]}
+    groupes["Terminés"] = [o for o in tous if o not in groupes["En cours"] and o not in groupes["À venir"]]
+    page = []
+    for nom, objectifs in groupes.items():
+        sections = []
+        for section, colonnes in SECTIONS:
+            retenus = [o for o in objectifs if next(((c,) for c in suivi.ORDRE_PORTEES if o[c]), ()) == colonnes]
+            if retenus:
+                sections.append({"section": section, "objectifs": [carte_objectif(o) for o in retenus]})
+        page.append({"nom": nom, "nombre": len(objectifs), "sections": sections})
+    return page
+
+
+COMMERCIAL = next(c for c in analyses.commerciaux(con) if c != base.NON_ATTRIBUE)
+for qui in (None, COMMERCIAL):
+    cas.append({"genre": "objectifs", "commercial": qui, "page": page_objectifs(qui)})
+VIDE = "[]::VARCHAR[]"
+PORTEES_SQL = "types, familles, produits, villes, clients, groupements, commerciaux"
+
+
+def objectif(libelle, debut, fin, mesure, cible, **portees):
+    listes = ", ".join(portees.get(c, VIDE) for c in PORTEES_SQL.split(", "))
+    return (f"INSERT INTO objectifs (libelle, debut, fin, mesure, cible, {PORTEES_SQL}) "
+            f"VALUES ('{libelle.replace("'", "''")}', DATE '{debut}', DATE '{fin}', '{mesure}', {cible}, {listes})")
+
+
+AJOUTS = [
+    objectif("Visites du trimestre", "2026-10-01", "2026-12-31", "visites", 40, commerciaux=f"['{COMMERCIAL}']"),
+    objectif("Visites de l'an prochain", "2027-01-01", "2027-12-31", "visites", 300),
+    objectif("Clients surgelés", "2026-01-01", "2026-12-31", "clients", 30, familles="['Surgelés']"),
+    objectif("Café de décembre", "2026-12-01", "2026-12-31", "quantite", 200, produits="['Café en grains 1 kg']"),
+    objectif("CA 2027", "2027-01-01", "2027-12-31", "ca", 900000),
+    objectif("Nantes 2025", "2025-01-01", "2025-12-31", "ca", 50000, villes="['Nantes']"),
+    objectif("Novembre impossible", "2026-11-01", "2026-11-30", "ca", 10000000),
+    objectif("Premier type", "2026-01-01", "2026-12-31", "ca", 100000, types="list_value((SELECT min(type) FROM clients))"),
+    objectif("Premier groupement", "2026-07-01", "2026-12-31", "ca", 20000,
+             groupements="list_value((SELECT min(groupement) FROM clients WHERE groupement <> ''))"),
+    objectif("Premier client", "2026-01-01", "2026-12-31", "quantite", 50, clients="list_value((SELECT min(nom) FROM clients))"),
+    objectif("Type et ville", "2026-01-01", "2026-12-31", "ca", 30000, types="list_value((SELECT min(type) FROM clients))",
+             villes="['Nantes']"),
+    objectif("Quatre familles", "2026-09-01", "2026-12-31", "ca", 120000, familles="['Boissons', 'Crèmerie', 'Épicerie', 'Surgelés']"),
+]
+for sql in AJOUTS:
+    con.execute(sql)
+for qui in (None, COMMERCIAL):
+    cas.append({"genre": "objectifs_ajoutes", "ajouts": AJOUTS, "commercial": qui, "page": page_objectifs(qui)})
+
+# Périodes proposées à la saisie d'un objectif : année, trimestre et mois en cours, et les suivants.
+# `app.py` lance les écrans à l'import : on n'en prend que cette fonction.
+import ast  # noqa: E402
+
+source = (exporter.MAQUETTE / "app" / "app.py").read_text(encoding="utf-8")
+fonction = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == "periodes_objectif")
+espace = {"date": dt.date, "timedelta": dt.timedelta}
+exec(compile(ast.Module([fonction], []), "app.py", "exec"), espace)
+for ref in (AUJOURDHUI, dt.date(2026, 1, 15), dt.date(2026, 11, 30), dt.date(2027, 3, 31), dt.date(2024, 2, 29)):
+    cas.append({"genre": "periodes_objectif", "reference": valeur(ref),
+                "periodes": [[nom, valeur(d), valeur(f)] for nom, (d, f) in espace["periodes_objectif"](ref).items()]})
 
 SORTIE.parent.mkdir(exist_ok=True)
 with gzip.open(SORTIE, "wt", encoding="utf-8") as sortie:

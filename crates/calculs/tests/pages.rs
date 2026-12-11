@@ -6,7 +6,7 @@ use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 
 use base::{Base, Filtre, Tableau};
-use calculs::{catalogue, conditions, suivi};
+use calculs::{catalogue, conditions, pages, suivi};
 use chrono::NaiveDate;
 use serde_json::{Value, json};
 
@@ -70,6 +70,7 @@ fn pages_comme_la_maquette() {
     let aujourdhui = jour(2026, 12, 8);
 
     let (mut n, mut ecarts) = (0, Vec::new());
+    let mut ajoutes = false; // les objectifs ajoutés ne sont insérés qu'une fois
     for ligne in BufReader::new(flate2::read::GzDecoder::new(fichier)).lines() {
         let c: Value = serde_json::from_str(&ligne.unwrap()).unwrap();
         n += 1;
@@ -129,6 +130,21 @@ fn pages_comme_la_maquette() {
                 let rust = json!({ "titre": r.titre, "texte": r.texte, "tableau": r.tableau.as_ref().map_or(Value::Null, en_json) });
                 let a = &c["resultat"];
                 (format!("bilan {}", op.libelle), rust, json!({ "titre": a["titre"], "texte": a["texte"], "tableau": sans_types(&a["tableau"]) }))
+            }
+            "objectifs" | "objectifs_ajoutes" => {
+                if genre == "objectifs_ajoutes" && !ajoutes {
+                    for sql in c["ajouts"].as_array().unwrap() {
+                        base.executer(sql.as_str().unwrap(), &[]).unwrap();
+                    }
+                    ajoutes = true;
+                }
+                let qui = c["commercial"].as_str();
+                (format!("{genre} {qui:?}"), pages::objectifs(&base, aujourdhui, qui).unwrap(), c["page"].clone())
+            }
+            "periodes_objectif" => {
+                let r = NaiveDate::parse_from_str(c["reference"].as_str().unwrap(), "%Y-%m-%d").unwrap();
+                let rust: Vec<Value> = pages::periodes_objectif(r).into_iter().map(|(n, d, f)| json!([n, d.to_string(), f.to_string()])).collect();
+                (format!("périodes {r}"), json!(rust), c["periodes"].clone())
             }
             autre => panic!("cas inconnu : {autre}"),
         };
