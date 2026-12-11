@@ -1,0 +1,2 @@
+# Fichiers de test de l import : lus octet pour octet, ne pas toucher aux fins de ligne.
+reference/attendus/import/* -text
