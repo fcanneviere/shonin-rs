@@ -2,6 +2,7 @@
 //! dates, montants et remises lus comme les écrivent les logiciels de gestion, puis remplacement des lignes en base.
 //! Réimporter le même fichier ne double rien.
 
+pub mod fiches;
 pub mod lecture;
 
 use std::collections::BTreeSet;
@@ -62,15 +63,20 @@ pub const COLONNES: &[Colonne] = &[
 /// Colonne attendue → en-tête du fichier choisi (ou aucun).
 pub type Choix = Vec<(&'static str, Option<String>)>;
 
-fn choisi<'a>(choix: &'a Choix, colonne: &str) -> Option<&'a str> {
+pub(crate) fn choisi<'a>(choix: &'a Choix, colonne: &str) -> Option<&'a str> {
     choix.iter().find(|(c, _)| *c == colonne).and_then(|(_, e)| e.as_deref())
 }
 
-/// Associe chaque colonne attendue à l'en-tête du fichier qui lui ressemble.
+/// Associe chaque colonne d'une ligne de commande à l'en-tête du fichier qui lui ressemble.
 pub fn deviner_colonnes(entetes: &[String]) -> Choix {
+    deviner(entetes, COLONNES)
+}
+
+/// Associe chaque colonne attendue à l'en-tête du fichier qui lui ressemble.
+pub fn deviner(entetes: &[String], colonnes: &'static [Colonne]) -> Choix {
     let normes: Vec<String> = entetes.iter().map(|e| normaliser(e)).collect();
     let mut choix: Choix = Vec::new();
-    for c in COLONNES {
+    for c in colonnes {
         let pris: BTreeSet<&str> = choix.iter().filter_map(|(_, e)| e.as_deref()).collect();
         let trouve = c.noms.iter().find_map(|nom| {
             entetes.iter().zip(&normes).find(|(e, n)| !pris.contains(e.as_str()) && n == nom).map(|(e, _)| e.clone())

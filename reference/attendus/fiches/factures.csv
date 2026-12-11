@@ -1,0 +1,6 @@
+Client;N° facture;Date pièce;Date d'échéance;Reste dû
+Boulangerie Martin;F1;01/10/2026;31/10/2026;1 200,50
+BOULANGERIE MARTIN;F2;;15/12/2026;300
+Café X;F3;01/11/2026;;50
+Café X;F4;01/11/2026;30/11/2026;abc
+Café X;12345.0;00/00/0000;01/12/2026;(20,00)

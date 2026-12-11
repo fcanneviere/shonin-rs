@@ -2,8 +2,14 @@
 
 const entier = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0, useGrouping: "always" });
 
+/** Arrondi à l'entier, moitié au pair comme la maquette (Python) : 2 500,5 → 2 500 ; 2 501,5 → 2 502. Jamais « -0 ». */
+export function arrondi(x: number): number {
+  const r = Math.round(x);
+  return (Math.abs(x % 1) === 0.5 && r % 2 !== 0 ? r - 1 : r) || 0;
+}
+
 export function euros(n: number | null | undefined): string {
-  return `${entier.format(Math.round(n ?? 0)).replace(/\s/g, " ")} €`;
+  return `${entier.format(arrondi(n ?? 0)).replace(/\s/g, " ")} €`;
 }
 
 const decimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });

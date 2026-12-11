@@ -1,0 +1,10 @@
+Condition,Client,Groupement,Familles,Produits,Type,À partir de,Remise,Offerts,Du,Au,Remarque
+12+1 sur le beurre,,Fournils de l'Ouest,,Beurre doux 5 kg,12+1,,,,,,Accord
+Remise volume,BOULANGERIE MARTIN,,"Surgelés; Glaces",,remise quantité,10,5%,,01/01/2027,31/12/2027,
+Promo montant,,Tous,,,remise sur montant,500,0.03,,,,
+Mauvaise,Boulangerie Martin,Fournils de l'Ouest,,,quantité,10,5,,,,
+Sans seuil,,,,,quantité,,5,,,,
+Type inconnu,,,,,bonus,10,5,,,,
+Gratuit sans offert,,,,,gratuité,10,,,,,
+Remise 150,,,,,montant,100,150,,,,
+Dates à l'envers,,,,,montant,100,2,,01/02/2027,01/01/2027,

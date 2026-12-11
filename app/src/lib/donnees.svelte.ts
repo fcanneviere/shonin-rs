@@ -31,6 +31,8 @@ export type Ligne = Record<string, any>;
 
 interface Donnees {
   aujourdhui: string; moi: string; commerciaux: string[]; clients: Client[];
+  /** Base de démonstration : données fictives, effacées au premier import des commandes. Absent du jeu de l'interface seule. */
+  demo?: boolean;
   preparations: Record<string, { titre: string; texte: string; produits: Ligne[] }>; // vides au départ dans la fenêtre : voir `prepa`
   visites: Visite[]; contacts: Ligne[]; concurrence: Ligne[]; incidents: Ligne[]; factures: Ligne[];
   produits: Ligne[]; arguments: Ligne[]; operations: Ligne[]; conditions: Ligne[]; objectifs: Ligne[]; prospects: Ligne[];
