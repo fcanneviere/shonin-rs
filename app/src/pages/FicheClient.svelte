@@ -4,12 +4,13 @@
   import GererConditions from "../lib/GererConditions.svelte";
   import SaisieFicheClient from "../lib/SaisieFicheClient.svelte";
   import EditeurLignes from "../lib/EditeurLignes.svelte";
-  import { lireFicheClientSaisie, type FicheClientSaisie } from "../lib/donnees.svelte";
+  import { lireFicheClientSaisie, supportVisite, copiePourLeClient, type FicheClientSaisie } from "../lib/donnees.svelte";
   import CommandesClient from "../lib/CommandesClient.svelte";
+  import PlanSupport from "../lib/PlanSupport.svelte";
   import {
     D, AUJOURDHUI, client as trouver, visitesDuClient, couleurSegment, couleurRisque, prepa,
   } from "../lib/donnees.svelte";
-  import { aller, ouvrirClient, ouvrirProduit, ui } from "../lib/etat.svelte";
+  import { aller, annoncer, ouvrirClient, ouvrirProduit, ui } from "../lib/etat.svelte";
   import { euros, pourcent, variation, jourCourt, relatif, initiales } from "../lib/format";
   import { preparation, derniereVisite } from "../lib/preparation";
   import { md, enLigne, puces, titreEtTexte, paragraphes } from "../lib/texte";
@@ -24,6 +25,37 @@
   function editer(table: "contacts" | "incidents" | "concurrence", ajouter = false) {
     erreurSaisie = "";
     lireFicheClientSaisie(nom).then((saisie) => (editeur = { table, ajouter, saisie })).catch((e) => (erreurSaisie = String(e)));
+  }
+
+  // Support de visite : une présentation à montrer au client, ouverte dans une fenêtre de Shonin.
+  // Si des données du client ont changé depuis le support du jour, Shonin demande quoi faire (`supportAChoisir`).
+  let preparationSupport = $state(false);
+  let supportAChoisir = $state(false);
+  let planOuvert = $state(false);
+  // La question vaut pour ce client seulement.
+  $effect(() => {
+    nom;
+    supportAChoisir = false;
+  });
+  function preparerSupport(choix?: "garder" | "nouveau") {
+    preparationSupport = true;
+    supportAChoisir = false;
+    supportVisite(nom, choix)
+      .then(({ chemin, rouvert, a_choisir }) => {
+        if (a_choisir) supportAChoisir = true;
+        else if (rouvert) annoncer("Support du jour rouvert, avec vos retouches.");
+        else annoncer(`Nouveau support ouvert. Le bouton Enregistrer de la présentation écrit dans ${chemin}`, 10000);
+      })
+      .catch((e) => annoncer(String(e), 10000))
+      .finally(() => (preparationSupport = false));
+  }
+  // Copie sans les notes, en lecture seule, tirée du dernier support retouché.
+  function preparerCopie() {
+    preparationSupport = true;
+    copiePourLeClient(nom)
+      .then((chemin) => annoncer(`Copie pour le client, sans vos notes : ${chemin}`, 10000))
+      .catch((e) => annoncer(String(e), 10000))
+      .finally(() => (preparationSupport = false));
   }
 
   const c = $derived(trouver(nom));
@@ -88,10 +120,30 @@
       </div>
       <div class="actions">
         <button class="bouton principal" onclick={() => (ui.modeVisite = c.nom)}><Icone nom="visite" /> Mode visite</button>
+        <button class="bouton" onclick={() => preparerSupport()} disabled={preparationSupport}><Icone nom="resultats" /> {preparationSupport ? "Préparation…" : "Support à montrer"}</button>
+        <button class="bouton" onclick={() => (planOuvert = true)} disabled={preparationSupport}><Icone nom="liste" /> Plan du support</button>
+        <button class="bouton" onclick={preparerCopie} disabled={preparationSupport}><Icone nom="message" /> Copie pour le client</button>
         <button class="bouton" onclick={() => (ui.noter = { client: c.nom })}><Icone nom="crayon" /> Noter une visite</button>
         <button class="bouton" onclick={() => (modifierFiche = true)}><Icone nom="crayon" /> Modifier la fiche</button>
       </div>
     </header>
+
+    {#if planOuvert}
+      <PlanSupport client={nom} fermer={() => (planOuvert = false)} applique={() => annoncer("Plan appliqué : le support est ouvert.")} />
+    {/if}
+
+    {#if supportAChoisir}
+      <div class="carte ambre choix-support" role="alert">
+        <p><strong>Des données de ce client ont changé</strong> depuis la préparation du support du jour (commande, visite, condition…).
+          Le support enregistré, avec vos retouches, montre les chiffres d'avant.</p>
+        <div class="ligne">
+          <button class="bouton principal" onclick={() => preparerSupport("nouveau")}>Repartir des chiffres à jour</button>
+          <button class="bouton" onclick={() => preparerSupport("garder")}>Ouvrir le support retouché</button>
+          <button class="bouton discret" onclick={() => (supportAChoisir = false)}>Annuler</button>
+        </div>
+        <p class="discret petit-texte">Repartir des chiffres à jour crée un nouveau support. Le support retouché reste enregistré.</p>
+      </div>
+    {/if}
 
     <div class="onglets" role="tablist">
       {#each onglets as o}
@@ -413,4 +465,5 @@
   .fiche dt { color: var(--texte-3); }
   .fiche dd { margin: 0; }
   .condition { padding: 10px 0; border-top: 1px solid var(--bord); }
+  .choix-support { margin: 0 0 16px; display: grid; gap: 10px; }
 </style>

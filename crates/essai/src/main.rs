@@ -7,6 +7,7 @@
 //!   essai question "<texte>"            le modèle remplit la fiche ; si c'est le CA, Rust le calcule
 //!   essai ecrans                        temps de calcul des données des écrans
 //!   essai journal <base.duckdb> [n]     dernières questions posées à l'assistant, et par où elles sont passées
+//!   essai support [demandes.json]       évalue le plan du support réglé par le modèle (`reference/support/demandes.json`)
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -140,6 +141,39 @@ fn question(texte: &str) {
     }
 }
 
+/// Évalue le plan du support réglé d'une phrase : le modèle remplit la fiche, Rust l'applique au plan type.
+/// JUSTE : le plan attendu (ou un refus attendu). REFUS : Shonin demande alors qu'un plan était attendu.
+/// FAUX : un plan qui n'est pas celui demandé, ou un plan alors qu'il fallait demander. Le pire : en garder zéro.
+fn support(fichier: &Path) {
+    use assistant::support as s;
+    let cas: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(fichier).expect("demandes")).unwrap();
+    let moteur = ia::Moteur::charger(&chemin_modele()).unwrap();
+    let mut session = moteur.session(ia::fils_par_defaut()).unwrap();
+    let depart = Instant::now();
+    let reprise = session.lire_consigne(&s::debut_prompt(), &dossier_cache()).unwrap();
+    println!("consigne du support {} en {:.1?}", if reprise { "reprise du disque" } else { "lue et enregistrée" }, depart.elapsed());
+    let grammaire = ia::grammaire(&s::FORMAT.to_string()).unwrap();
+    let plan = s::plan_type();
+    let (mut juste, mut refus, mut faux) = (0, 0, 0);
+    let depart = Instant::now();
+    for c in &cas {
+        let demande = c["demande"].as_str().unwrap();
+        let sortie = session.completer(&s::prompt(demande), &grammaire).unwrap();
+        let fiche: Value = serde_json::from_str(&sortie.texte).unwrap_or(Value::Null);
+        let obtenu = s::appliquer(&plan, &fiche, demande);
+        let attendu: Option<Vec<&str>> = c["montrees"].as_array().map(|l| l.iter().map(|v| v.as_str().unwrap()).collect());
+        let (verdict, detail) = match (&obtenu, &attendu) {
+            (Err(_), None) => ("JUSTE", "refus attendu".to_string()),
+            (Err(e), Some(_)) => ("REFUS", e.clone()),
+            (Ok(p), Some(a)) if p.choix.iter().filter(|x| x.1).map(|x| x.0.as_str()).eq(a.iter().copied()) => ("JUSTE", String::new()),
+            (Ok(p), _) => ("FAUX", format!("montrées : {}", p.choix.iter().filter(|x| x.1).map(|x| x.0.as_str()).collect::<Vec<_>>().join(" "))),
+        };
+        match verdict { "JUSTE" => juste += 1, "REFUS" => refus += 1, _ => faux += 1 }
+        println!("{verdict:5}  {demande}\n       fiche : {}{}", sortie.texte, if detail.is_empty() { String::new() } else { format!("\n       {detail}") });
+    }
+    println!("\n{} demandes en {:.0?} : {juste} JUSTE, {refus} REFUS, {faux} FAUX", cas.len(), depart.elapsed());
+}
+
 /// Temps de calcul des données des écrans, en tout et par morceau.
 fn ecrans() {
     let base = Base::en_memoire(true).unwrap();
@@ -196,6 +230,7 @@ fn main() {
         }
         Some("question") => question(&args[1..].join(" ")),
         Some("ecrans") => ecrans(),
+        Some("support") => support(&args.get(1).map(PathBuf::from).unwrap_or_else(|| racine().join("reference/support/demandes.json"))),
         Some("journal") => journal(Path::new(&args[1]), args.get(2).and_then(|n| n.parse().ok()).unwrap_or(20)),
         _ => eprintln!("essai ca | essai fiches <fichier> [n] [--sortie f.jsonl] | essai question \"<texte>\" | essai ecrans                         | essai journal <base> [n]"),
     }

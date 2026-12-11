@@ -32,10 +32,10 @@ export const ui = $state<{
 }>({ assistant: false, question: "", noter: null, modeVisite: null, message: null });
 
 let minuteur: ReturnType<typeof setTimeout> | undefined;
-export function annoncer(texte: string) {
+export function annoncer(texte: string, duree = 4000) {
   ui.message = texte;
   clearTimeout(minuteur);
-  minuteur = setTimeout(() => (ui.message = null), 4000);
+  minuteur = setTimeout(() => (ui.message = null), duree);
 }
 
 export const theme = $state({ sombre: matchMedia("(prefers-color-scheme: dark)").matches });

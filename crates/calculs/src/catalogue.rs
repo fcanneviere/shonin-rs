@@ -18,23 +18,23 @@ const CHAMPS: [&str; 12] = ["famille", "conditionnement", "reference", "prix", "
                             "allergenes", "labels", "caracteristiques"];
 
 /// Fiche du catalogue d'un produit.
-struct Infos {
-    au_catalogue: bool,
-    champs: BTreeMap<&'static str, Value>,
+pub(crate) struct Infos {
+    pub(crate) au_catalogue: bool,
+    pub(crate) champs: BTreeMap<&'static str, Value>,
 }
 
 impl Infos {
     /// Texte non vide du champ.
-    fn texte(&self, c: &str) -> Option<String> {
+    pub(crate) fn texte(&self, c: &str) -> Option<String> {
         self.champs.get(c).and_then(Value::as_str).filter(|s| !s.is_empty()).map(String::from)
     }
-    fn nombre(&self, c: &str) -> Option<f64> {
+    pub(crate) fn nombre(&self, c: &str) -> Option<f64> {
         self.champs.get(c).and_then(Value::as_f64)
     }
 }
 
 /// Fiche du catalogue, vide si le produit n'y est pas. La famille vient des ventes si la fiche ne la donne pas.
-fn infos_produit(base: &Base, produit: &str) -> R<Infos> {
+pub(crate) fn infos_produit(base: &Base, produit: &str) -> R<Infos> {
     let t = base.requete(&format!("SELECT {} FROM catalogue WHERE produit = ?", CHAMPS.join(", ")), &[Box::new(produit.to_string())])?;
     let ligne = t.lignes.first();
     let mut champs: BTreeMap<&'static str, Value> = CHAMPS.iter().enumerate()

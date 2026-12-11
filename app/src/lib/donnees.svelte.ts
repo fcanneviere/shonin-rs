@@ -448,3 +448,40 @@ export function telecharger(texte: string, fichier: string, type = "text/csv") {
 
 /** Axes des écrans « Par … » : groupement et commercial seulement s'ils servent. */
 export const lireAxes = () => invoke<Axe[]>("axes_ecran");
+
+/** Ouvre dans une fenêtre Shonin le support de visite du jour (présentation Bento) : celui déjà enregistré, retouches comprises,
+ *  sinon un nouveau. Si des données du client ont changé depuis, rien n'est ouvert et `a_choisir` est vrai :
+ *  le commercial choisit de « garder » le support retouché ou d'en calculer un « nouveau ». */
+export async function supportVisite(client: string, choix?: "garder" | "nouveau"): Promise<{ chemin: string; rouvert: boolean; a_choisir: boolean }> {
+  if (!DANS_LA_FENETRE) throw new Error("Le support de visite se prépare dans l'application installée.");
+  return invoke("support_visite", { client, choix: choix ?? null });
+}
+
+/** La copie à laisser au client, sans les notes, tirée de son dernier support. Renvoie le chemin du fichier. */
+export async function copiePourLeClient(client: string): Promise<string> {
+  if (!DANS_LA_FENETRE) throw new Error("La copie pour le client se prépare dans l'application installée.");
+  return invoke("copie_pour_le_client", { client });
+}
+
+/** Une diapositive du plan du support : son genre (couverture, habituels, proposition, conditions, operations, recapitulatif,
+ *  achats, ajoutee), son titre, et si elle est montrée au client. */
+export interface DiapoPlan { id: string; genre: string; titre: string; montree: boolean }
+
+/** Le plan du support du jour de ce client (calculé s'il n'existe pas encore). */
+export async function planSupport(client: string): Promise<{ chemin: string; diapos: DiapoPlan[] }> {
+  if (!DANS_LA_FENETRE) throw new Error("Le plan du support se règle dans l'application installée.");
+  return invoke("plan_support", { client });
+}
+
+/** Applique le plan (chaque diapositive dans l'ordre voulu, et si elle est montrée), puis ouvre le support. */
+export async function appliquerPlanSupport(client: string, chemin: string, choix: [string, boolean][]) {
+  if (!DANS_LA_FENETRE) throw new Error("Le plan du support se règle dans l'application installée.");
+  await invoke("appliquer_plan_support", { client, chemin, choix });
+}
+
+/** Une phrase du commercial sur le plan : le plan proposé (à confirmer) et ce qui change, ou la raison d'un refus. */
+export interface PropositionPlan { choix?: [string, boolean][]; changements?: string[]; remarques?: string[]; refus?: string }
+export async function demandePlanSupport(demande: string, diapos: DiapoPlan[]): Promise<PropositionPlan> {
+  if (!DANS_LA_FENETRE) throw new Error("L'assistant du support répond dans l'application installée.");
+  return invoke("demande_plan_support", { demande, diapos });
+}

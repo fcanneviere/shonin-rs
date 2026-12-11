@@ -11,6 +11,7 @@ mod modele;
 mod saisies;
 mod exports;
 mod sauvegardes;
+mod supports;
 mod tournees;
 
 use std::path::PathBuf;
@@ -270,6 +271,11 @@ fn main() {
         .manage(conversation::Conversation::default())
         .manage(imports::FichierLu::default())
         .manage(fiches::FichierLu::default())
+        // Les supports de visite, servis à leur fenêtre et enregistrés par elle (voir `supports`).
+        .register_uri_scheme_protocol("support", |ctx, requete| match supports::dossier_supports(ctx.app_handle()) {
+            Some(dossier) => supports::protocole(&dossier, &requete),
+            None => tauri::http::Response::builder().status(500).body(b"Dossier Documents introuvable.".to_vec()).expect("réponse valide"),
+        })
         .invoke_handler(tauri::generate_handler![
             donnees, preparation, noter_visite, action_faite, analyse, regler, catalogue, produit,
             conversation::question, conversation::choisir, conversation::proposer, conversation::effacer,
@@ -283,7 +289,9 @@ fn main() {
             saisies::conditions_saisies, saisies::enregistrer_condition,
             saisies::fiche_produit_saisie, saisies::enregistrer_produit, saisies::retirer_du_catalogue,
             saisies::fiche_client_saisie, saisies::enregistrer_fiche_client, saisies::remplacer_lignes_client,
-            exports::croise, exports::lignes_detail, exports::questions_posees, exports::en_csv, exports::axes_ecran
+            exports::croise, exports::lignes_detail, exports::questions_posees, exports::en_csv, exports::axes_ecran,
+            supports::support_visite, supports::copie_pour_le_client, supports::plan_support, supports::appliquer_plan_support,
+            supports::demande_plan_support
         ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");

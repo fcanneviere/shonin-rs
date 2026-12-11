@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 base = { path = "../base" }
-chrono = "0.4.46"
+chrono = { version = "0.4.46", features = ["serde"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 thiserror = "2.0.21"
 

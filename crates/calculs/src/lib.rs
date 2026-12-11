@@ -12,6 +12,7 @@ pub mod outils;
 pub mod pages;
 pub mod saisies;
 pub mod suivi;
+pub mod support;
 pub mod tournee;
 
 use base::{Base, Filtre, Tableau, du_au, pluriel};

@@ -1291,6 +1291,7 @@ dependencies = [
 name = "essai"
 version = "0.1.0"
 dependencies = [
+ "assistant",
  "base",
  "calculs",
  "chrono",

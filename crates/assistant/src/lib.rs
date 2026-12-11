@@ -11,5 +11,6 @@ pub mod journal;
 pub mod texte;
 pub mod traduction;
 pub mod reponse;
+pub mod support;
 
 pub use reponse::{Contexte, Erreur, Reponse, repondre};

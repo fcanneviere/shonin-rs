@@ -1,0 +1,396 @@
+[
+ {
+  "demande": "Vire les conditions",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "pas de promos cette fois",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "conditions",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Il n'a que cinq minutes, montre seulement ce qu'il doit recommander",
+  "montrees": [
+   "couverture",
+   "habituels"
+  ]
+ },
+ {
+  "demande": "Juste les produits à lui proposer et le récap",
+  "montrees": [
+   "couverture",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Commence par ses conditions",
+  "montrees": [
+   "couverture",
+   "conditions",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Ouvre sur les opérations en cours",
+  "montrees": [
+   "couverture",
+   "operations",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "conditions",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Montre aussi ses achats de l'année",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "conditions",
+   "operations",
+   "recapitulatif",
+   "achats"
+  ]
+ },
+ {
+  "demande": "Ajoute le graphique de ses commandes et enlève le récapitulatif",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "conditions",
+   "operations",
+   "achats"
+  ]
+ },
+ {
+  "demande": "Mets l'huile d'olive en premier",
+  "montrees": [
+   "couverture",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "habituels",
+   "conditions",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Seulement l'huile d'olive",
+  "montrees": [
+   "couverture",
+   "proposition0"
+  ]
+ },
+ {
+  "demande": "Je ne veux parler que du sucre et de la pâte feuilletée",
+  "montrees": [
+   "couverture",
+   "proposition1",
+   "proposition2"
+  ]
+ },
+ {
+  "demande": "Pas le sucre, il en achète déjà ailleurs",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition0",
+   "proposition2",
+   "conditions",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Il connaît ses habitudes, saute ses produits habituels",
+  "montrees": [
+   "couverture",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "conditions",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Retire la conclusion",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "conditions",
+   "operations"
+  ]
+ },
+ {
+  "demande": "Fais court : les nouveautés et les promos",
+  "montrees": [
+   "couverture",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "operations"
+  ]
+ },
+ {
+  "demande": "Rien que les remises",
+  "montrees": [
+   "couverture",
+   "conditions"
+  ]
+ },
+ {
+  "demande": "On parle du 12+1 d'abord",
+  "montrees": [
+   "couverture",
+   "conditions",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Démarre par ce qu'il doit recommander",
+  "refus": true
+ },
+ {
+  "demande": "Ajoute une diapo sur notre nouvelle gamme bio",
+  "refus": true
+ },
+ {
+  "demande": "Écris une accroche pour la couverture",
+  "refus": true
+ },
+ {
+  "demande": "Mets un prix barré sur l'huile",
+  "refus": true
+ },
+ {
+  "demande": "Combien il a acheté cette année ?",
+  "refus": true
+ },
+ {
+  "demande": "Change la couleur en vert",
+  "refus": true
+ },
+ {
+  "demande": "Traduis la présentation en anglais",
+  "refus": true
+ },
+ {
+  "demande": "Baisse le prix du sucre de 5 %",
+  "refus": true
+ },
+ {
+  "demande": "Enlève tout sauf les conditions et les opérations",
+  "montrees": [
+   "couverture",
+   "conditions",
+   "operations"
+  ]
+ },
+ {
+  "demande": "Garde que l'essentiel : ses produits habituels et les propositions",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2"
+  ]
+ },
+ {
+  "demande": "Il veut voir l'évolution de ses commandes, mets-la en premier",
+  "montrees": [
+   "couverture",
+   "achats",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "conditions",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Pas de promo ni de conditions, il est en litige",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Mets en avant la pâte feuilletée",
+  "montrees": [
+   "couverture",
+   "proposition2",
+   "proposition0",
+   "proposition1",
+   "habituels",
+   "conditions",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Remets le récap",
+  "refus": true
+ },
+ {
+  "demande": "Supprime les opérations et commence par les nouveautés",
+  "montrees": [
+   "couverture",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "habituels",
+   "conditions",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "La pâte feuilletée et le sucre seulement, avec les conditions",
+  "montrees": [
+   "couverture",
+   "proposition2",
+   "proposition1",
+   "conditions"
+  ]
+ },
+ {
+  "demande": "Il n'aime pas les graphiques, enlève-les",
+  "refus": true
+ },
+ {
+  "demande": "Il est pressé",
+  "refus": true
+ },
+ {
+  "demande": "Prépare-moi ça bien",
+  "refus": true
+ },
+ {
+  "demande": "Montre-lui uniquement les promos du moment",
+  "montrees": [
+   "couverture",
+   "operations"
+  ]
+ },
+ {
+  "demande": "Laisse tomber le café",
+  "refus": true
+ },
+ {
+  "demande": "Commence par le sucre puis l'huile",
+  "montrees": [
+   "couverture",
+   "proposition1",
+   "proposition0",
+   "proposition2",
+   "habituels",
+   "conditions",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Pas les habituels ni le récap",
+  "montrees": [
+   "couverture",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "conditions",
+   "operations"
+  ]
+ },
+ {
+  "demande": "Juste la couverture et le récap",
+  "montrees": [
+   "couverture",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Enlève l'huile et le sucre",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition2",
+   "conditions",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Ajoute ses achats à la fin",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "proposition0",
+   "proposition1",
+   "proposition2",
+   "conditions",
+   "operations",
+   "recapitulatif",
+   "achats"
+  ]
+ },
+ {
+  "demande": "Sans les produits à proposer, il ne veut rien de nouveau",
+  "montrees": [
+   "couverture",
+   "habituels",
+   "conditions",
+   "operations",
+   "recapitulatif"
+  ]
+ },
+ {
+  "demande": "Mets les opérations à la fin",
+  "refus": true
+ }
+]

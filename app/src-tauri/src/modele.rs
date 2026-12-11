@@ -9,8 +9,15 @@ use std::time::Duration;
 use assistant::traduction::{FORMAT, debut_prompt, prompt, verifier};
 use serde_json::Value;
 
-/// Une question, et où rendre la fiche.
-type Demande = (String, mpsc::Sender<Result<Value, String>>);
+/// Ce que le modèle traduit : une question pour l'assistant, ou une demande sur le plan d'un support de visite.
+#[derive(Clone, Copy, PartialEq)]
+enum Genre {
+    Question,
+    Support,
+}
+
+/// Une question ou une demande, et où rendre la fiche.
+type Demande = (Genre, String, mpsc::Sender<Result<Value, String>>);
 
 const DEMARRE: u8 = 0;
 const PRET: u8 = 1;
@@ -51,7 +58,7 @@ impl Modele {
                     if let Ok(mut r) = r.lock() {
                         *r = texte.clone();
                     }
-                    for (_, retour) in reception {
+                    for (_, _, retour) in reception {
                         let _ = retour.send(Err(texte.clone()));
                     }
                 }
@@ -62,6 +69,15 @@ impl Modele {
 
     /// La fiche du modèle pour une question, contrôlée, ou la raison de son échec.
     pub fn traduire(&self, question: &str) -> Result<Value, String> {
+        self.demander(Genre::Question, question)
+    }
+
+    /// La fiche du modèle pour une demande sur le plan d'un support (`assistant::support`), contrôlée.
+    pub fn traduire_support(&self, demande: &str) -> Result<Value, String> {
+        self.demander(Genre::Support, demande)
+    }
+
+    fn demander(&self, genre: Genre, question: &str) -> Result<Value, String> {
         if self.etat.load(Ordering::SeqCst) == ABSENT {
             return Err(self.raison.lock().map(|r| r.clone()).unwrap_or_default());
         }
@@ -69,7 +85,7 @@ impl Modele {
         self.envoi
             .lock()
             .map_err(|e| e.to_string())?
-            .send((question.to_string(), retour))
+            .send((genre, question.to_string(), retour))
             .map_err(|_| "le modèle s'est arrêté".to_string())?;
         attente.recv_timeout(DELAI).map_err(|_| "le modèle n'a pas répondu à temps".to_string())?
     }
@@ -96,12 +112,38 @@ fn servir(reception: &mpsc::Receiver<Demande>, etat: &AtomicU8) -> Result<(), St
     let mut session = moteur.session(ia::fils_par_defaut()).map_err(texte)?;
     session.lire_consigne(&debut_prompt(), &local().join("cache")).map_err(texte)?;
     etat.store(PRET, Ordering::SeqCst);
-    for (question, retour) in reception {
-        let fiche = session
-            .completer(&prompt(&question), &grammaire)
-            .map_err(texte)
-            .and_then(|s| serde_json::from_str::<Value>(&s.texte).map_err(|e| format!("Fiche illisible : {e}")))
-            .and_then(|f| verifier(&f).map(|()| f));
+    // Le support a sa propre session : sa consigne reste lue, et celle de l'assistant aussi.
+    // Ouverte à la première demande, pour ne rien coûter à qui ne s'en sert pas.
+    let mut support: Option<(ia::Session<'_>, String)> = None;
+    for (genre, question, retour) in reception {
+        let fiche = match genre {
+            Genre::Question => session
+                .completer(&prompt(&question), &grammaire)
+                .map_err(texte)
+                .and_then(|s| serde_json::from_str::<Value>(&s.texte).map_err(|e| format!("Fiche illisible : {e}")))
+                .and_then(|f| verifier(&f).map(|()| f)),
+            Genre::Support => {
+                if support.is_none() {
+                    let ouverte = moteur.session(ia::fils_par_defaut()).map_err(texte).and_then(|mut s| {
+                        s.lire_consigne(&assistant::support::debut_prompt(), &local().join("cache")).map_err(texte)?;
+                        let g = ia::grammaire(&assistant::support::FORMAT.to_string()).map_err(texte)?;
+                        Ok((s, g))
+                    });
+                    match ouverte {
+                        Ok(o) => support = Some(o),
+                        Err(e) => {
+                            let _ = retour.send(Err(e));
+                            continue;
+                        }
+                    }
+                }
+                let (s, g) = support.as_mut().expect("session du support ouverte");
+                s.completer(&assistant::support::prompt(&question), g)
+                    .map_err(texte)
+                    .and_then(|s| serde_json::from_str::<Value>(&s.texte).map_err(|e| format!("Fiche illisible : {e}")))
+                    .and_then(|f| assistant::support::verifier(&f).map(|()| f))
+            }
+        };
         let _ = retour.send(fiche);
     }
     Ok(())
