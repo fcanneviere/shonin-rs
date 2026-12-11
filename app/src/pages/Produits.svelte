@@ -16,6 +16,7 @@
   let page = $state<PageProduit | null>(null);
   let erreur = $state("");
   let vue = $state<"acheteurs" | "cibles" | "evolution">("acheteurs");
+  let operation = $state<number | null>(null);
 
   $effect(() => {
     if (!DANS_LA_FENETRE || onglet !== "catalogue") return;
@@ -180,17 +181,24 @@
     {/if}
 
   {:else if onglet === "operations"}
+    <p class="discret petit-texte">Promotion, quinzaine, lancement : notez les dates et les produits concernés. Le bilan compare les commandes pendant l'opération, puis juste après, au rythme des 8 semaines d'avant.</p>
+    {#if !D.operations.length}<p class="vide">Aucune opération enregistrée.</p>{/if}
     <div class="grille-cartes">
       {#each D.operations as o}
         {@const enCours = o.debut <= AUJOURDHUI && o.fin >= AUJOURDHUI}
         <section class="carte pile-serree">
           <div class="ligne"><strong class="espace">{o.libelle}</strong><span class="pastille {enCours ? 'verte' : ''}">{enCours ? "En cours" : o.fin < AUJOURDHUI ? "Terminée" : "À venir"}</span></div>
           <span class="second petit-texte">du {jourCourt(o.debut)} au {jourCourt(o.fin)} · {portee(o)}</span>
-          <button class="bouton petit" style="align-self: flex-start">Bilan de l'opération</button>
+          <button class="bouton petit {operation === o.id ? 'principal' : ''}" style="align-self: flex-start"
+            onclick={() => (operation = operation === o.id ? null : o.id)}>Bilan de l'opération</button>
         </section>
       {/each}
     </div>
-    <p class="discret petit-texte">Le bilan compare les commandes pendant l'opération au rythme des 8 semaines d'avant, la même durée après, les autres produits des familles, et l'année précédente (maquette, onglet Opérations).</p>
+    {#if operation !== null}
+      {#key operation}
+        <section class="carte"><AnalyseRust outil="operation" options={{ id: operation }} /></section>
+      {/key}
+    {/if}
 
   {:else if onglet === "conditions"}
     <label class="ligne petit-texte"><input type="checkbox" bind:checked={terminees} /> Voir les conditions terminées</label>

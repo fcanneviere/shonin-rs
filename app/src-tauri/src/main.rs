@@ -184,6 +184,14 @@ async fn analyse(etat: tauri::State<'_, Etat>, demande: Demande) -> Reponse<Valu
             let client = f.client.first().ok_or("conditions_client : client manquant")?.clone();
             calculs::pages::conditions_client(&base, &client, jour).map_err(texte)?
         }
+        // Bilan d'une opération choisie dans Produits > Opérations : ses dates et ses produits, toute l'équipe (comme la maquette).
+        "operation" => {
+            let id = demande.options.get("id").and_then(Value::as_i64).ok_or("operation : identifiant manquant")?;
+            let o = calculs::suivi::liste_operations(&base).map_err(texte)?.into_iter().find(|o| o.id == id)
+                .ok_or("Cette opération n'existe plus.")?;
+            let calcul = format!("Bilan de l'opération : {} · {} · produits de l'opération · toute l'équipe", o.libelle, base::du_au(o.debut, o.fin));
+            (calculs::suivi::bilan_operation(&base, &o).map_err(texte)?, calcul)
+        }
         outil => {
             let mut o = if demande.options.is_object() { Options::depuis_json(&demande.options).map_err(texte)? } else { Options::default() };
             o.aujourdhui = Some(jour);

@@ -92,7 +92,7 @@ La fenêtre est branchée sur Rust. L'interface ne calcule rien : elle trie, fil
 | Pages équipe et conditions | En Rust (`calculs::pages`) : synthèse de l'équipe (Tableau de bord > Équipe), toutes les conditions (Produits > Conditions, terminées masquées) et conditions d'un client face à ses commandes (fiche > Comptes et conditions). Incidents ouverts et concurrence aussi portés. 59 cas identiques à la maquette (`cargo test -p shonin -p calculs --test pages`) |
 | Totaux du tableau de bord | En Rust (`ecrans::tableau_de_bord`), pour toute l'équipe et pour chaque commercial : CA sur 12 mois, marge depuis janvier, clients actifs, nouveaux et perdus, carnet, impayés, risque, mois, segments, familles, hausses et baisses. Vérifiés contre des sommes faites directement sur la base (`cargo test -p shonin -p calculs --test ecrans`) |
 
-Tous les écrans de la maquette sont portés. Restent des saisies (nouveau produit, nouvelle opération, bilan d'une opération) encore en prototype dans la fenêtre.
+Tous les écrans de la maquette sont portés. Restent des saisies (nouveau produit, nouvelle opération, nouvelle condition) encore en prototype dans la fenêtre.
 
 À savoir :
 
