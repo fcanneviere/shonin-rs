@@ -188,7 +188,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             donnees, preparation, noter_visite, action_faite, analyse, regler,
             conversation::question, conversation::choisir, conversation::proposer, conversation::effacer,
-            conversation::etat_assistant
+            conversation::etat_assistant, conversation::outils_simples, conversation::choisir_outil
         ])
         .run(tauri::generate_context!())
         .expect("la fenêtre Shonin n'a pas pu s'ouvrir");

@@ -3,7 +3,7 @@
   // et que l'utilisateur confirme. Tout chiffre vient d'un calcul de Rust sur la base du poste.
   import Icone from "./Icone.svelte";
   import TableauResultat from "./TableauResultat.svelte";
-  import { DANS_LA_FENETRE, poser, preciser, lancerProposition, effacerConversation, etatAssistant,
+  import { DANS_LA_FENETRE, poser, preciser, lancerProposition, effacerConversation, etatAssistant, outilsSimples, choisirOutil,
            type MessageAssistant } from "./donnees.svelte";
   import { ui } from "./etat.svelte";
   import { md } from "./texte";
@@ -13,16 +13,23 @@
   let fil = $state<Ligne[]>([]);
   let attente = $state(false);
   let modele = $state<{ etat: string; raison: string }>({ etat: "prêt", raison: "" });
+  let outils = $state<{ nom: string; libelle: string; aide: string }[]>([]);
+  let choisirSoiMeme = $state(false);
   let champ: HTMLInputElement | undefined = $state();
   let bas: HTMLDivElement | undefined = $state();
   const exemples = ["Quel est mon chiffre d'affaires ce trimestre ?", "Quels clients sont en baisse ?", "Où en sont mes objectifs ?",
     "Quel est mon carnet de commandes ?", "À qui proposer une promotion sur le comté ?"];
+
+  // L'interface repart d'un fil vide (démarrage, rechargement) : la conversation gardée par Rust aussi,
+  // sinon une réponse qui n'est plus affichée servirait de contexte à la question suivante.
+  if (DANS_LA_FENETRE) effacerConversation().catch(() => {});
 
   $effect(() => {
     if (!ui.assistant) return;
     setTimeout(() => champ?.focus(), 30);
     if (!DANS_LA_FENETRE) return;
     // Tant que le modèle démarre, on revérifie : les questions simples marchent déjà.
+    if (!outils.length) outilsSimples().then((o) => (outils = o)).catch(() => {});
     const verifier = () => etatAssistant().then((e) => (modele = e)).catch(() => {});
     verifier();
     const minuterie = setInterval(() => { if (modele.etat === "démarre") verifier(); }, 5000);
@@ -138,6 +145,22 @@
         {/if}
       {/each}
       {#if attente}<p class="discret petit-texte">Recherche de la bonne analyse…</p>{/if}
+      {#if outils.length}
+        <div>
+          <button class="bouton petit discret" onclick={() => (choisirSoiMeme = !choisirSoiMeme)} aria-expanded={choisirSoiMeme}>
+            Choisir l'analyse moi-même
+          </button>
+          {#if choisirSoiMeme}
+            <p class="discret petit-texte">Utile si l'assistant a mal compris. La période et les filtres de la dernière réponse sont gardés.</p>
+            <div class="ligne" style="flex-wrap: wrap">
+              {#each outils as o}
+                <button class="pastille" title={o.aide} disabled={attente}
+                        onclick={() => { choisirSoiMeme = false; attendre(o.libelle, () => choisirOutil(o.nom)); }}>{o.libelle}</button>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      {/if}
       {#if modele.etat === "démarre"}
         <p class="discret petit-texte">L'assistant démarre : les questions libres auront une réponse d'ici une à deux minutes.
           Les questions simples marchent déjà.</p>

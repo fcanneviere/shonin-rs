@@ -139,6 +139,36 @@ pub async fn proposer(etat: tauri::State<'_, Etat>, conversation: tauri::State<'
     ajouter(&base, &mut messages, Reponse { demande, chemin: chemin.into(), ..r })
 }
 
+/// Les analyses que l'utilisateur peut choisir lui-même : toutes, sauf celles qui demandent une question.
+#[tauri::command]
+pub async fn outils_simples() -> Result<Value, String> {
+    Ok(calculs::outils::OUTILS
+        .iter()
+        .filter(|o| !matches!(o.nom, "nombre" | "comparer"))
+        .map(|o| json!({ "nom": o.nom, "libelle": o.libelle, "aide": o.aide }))
+        .collect())
+}
+
+/// Une analyse choisie par l'utilisateur, sans passer par le modèle. Utile s'il a été mal compris :
+/// la période et les filtres de la dernière réponse sont gardés, comme le nombre de lignes demandé.
+#[tauri::command]
+pub async fn choisir_outil(etat: tauri::State<'_, Etat>, conversation: tauri::State<'_, Conversation>, outil: String,
+                           commercial: Option<String>) -> Result<Value, String> {
+    let mut messages = conversation.messages.lock().map_err(texte)?;
+    let base = etat.base.lock().map_err(texte)?;
+    let libelle = calculs::outils::outil(&outil).ok_or("analyse inconnue")?.libelle;
+    let dernier = messages.iter().rev().find(|m| m.filtre.is_some());
+    let cible = match dernier.and_then(|m| m.filtre.clone()) {
+        Some(f) => f,
+        None => filtre(&base, commercial)?,
+    };
+    let garde = dernier
+        .map(|m| m.options.iter().filter(|(k, _)| matches!(k.as_str(), "limite" | "explicite")).map(|(k, v)| (k.clone(), v.clone())).collect())
+        .unwrap_or_default();
+    let r = assistant::reponse::lancer(&base, &outil, &cible, &garde, libelle, aujourdhui(&base)?).map_err(texte)?;
+    ajouter(&base, &mut messages, Reponse { chemin: "choix manuel".into(), ..r })
+}
+
 /// Efface la conversation. Le journal, lui, garde tout.
 #[tauri::command]
 pub async fn effacer(conversation: tauri::State<'_, Conversation>) -> Result<(), String> {

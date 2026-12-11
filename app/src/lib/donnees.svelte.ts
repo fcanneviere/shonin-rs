@@ -142,6 +142,9 @@ export const preciser = (numero: number, choix: number) =>
   invoke<MessageAssistant>("choisir", { numero, choix, commercial: commercialChoisi() });
 export const lancerProposition = (numero: number, choix: number) => invoke<MessageAssistant>("proposer", { numero, choix });
 export const effacerConversation = () => invoke("effacer");
+/** Analyses à choisir soi-même, et leur lancement sur la période et les filtres de la dernière réponse. */
+export const outilsSimples = () => invoke<{ nom: string; libelle: string; aide: string }[]>("outils_simples");
+export const choisirOutil = (outil: string) => invoke<MessageAssistant>("choisir_outil", { outil, commercial: commercialChoisi() });
 /** « démarre », « prêt » ou « absent » (avec la raison). */
 export const etatAssistant = () => invoke<{ etat: string; raison: string }>("etat_assistant");
 
