@@ -1,0 +1,11 @@
+N° commande;Date facture;Client;Ville;Article;Famille;Qté;Prix tarif;Remise;Montant HT
+C001;03/11/2026;Boulangerie Durand;Nantes;Farine T55;Épicerie;10;12,50;10 %;112,50
+C001;03/11/2026;Boulangerie  Durand ;Nantes;Levure;Épicerie;2;4,00;;8,00
+C002;15/11/2026;Café du Port;Saint-Nazaire;Café grains;Boissons;5;20;5%;95
+C003;20/11/2026;Café du Port;Saint-Nazaire;Café grains;Boissons;1;20;;20,00-
+C004;31/02/2026;Hôtel Rive;Nantes;Sucre;Épicerie;3;2;;6
+C005;00/00/0000;Hôtel Rive;Nantes;Sucre;Épicerie;3;2;;6
+C006;01/12/2026;;Nantes;Sucre;Épicerie;3;2;;6
+C007;02/12/2026;Hôtel Rive;Nantes;Thé;Boissons;1 000;1,5;;1 500,00 €
+C008;03/12/2026;Hôtel Rive;Nantes;Thé;Boissons;2;1,5;150%;(3,00)
+;;;;;;;;;

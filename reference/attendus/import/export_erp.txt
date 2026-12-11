@@ -1,0 +1,5 @@
+Numéro de commande	Date de commande	Date de livraison	Date de facturation	Raison sociale	Commune	Désignation	Gamme	Quantité	PU HT	Taux remise	Montant net HT	Coût unitaire
+12345.0	2026-11-02 08:00:00	2026-11-04	2026-11-05	Restaurant Bellevue	Nantes	Crème	Crèmerie	4	10	0,1	36	6
+12346	2026-12-01T10:30:00	2026-12-20		Restaurant Bellevue	Nantes	Beurre	Crèmerie	2	5	0	10	3
+12347	2026-12-02			Restaurant Bellevue	Nantes	Lait	Crèmerie	6	1,2		7,2	0,8
+12348	20261203	20261204	01/01/1900	Traiteur Dubois	Angers	Crème	Crèmerie	1	10	0,05	9,5	6
